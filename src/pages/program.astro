@@ -37,8 +37,11 @@ const waDaftarUrl = buildWhatsAppUrl(
       </div>
 
       <div class="modules-grid">
-        {programData.modules.map((mod) => (
-          <article class:list={['card module-card', { 'module-highlight': mod.highlight }]}>
+        {programData.modules.map((mod, idx) => (
+          <article
+            class:list={['card module-card reveal', { 'module-highlight': mod.highlight }]}
+            style={`--reveal-delay: ${(idx % 2) * 80}ms`}
+          >
             <div class="module-top">
               <div class="module-icon">
                 <Icon name={mod.icon as IconName} size={22} />
@@ -75,8 +78,8 @@ const waDaftarUrl = buildWhatsAppUrl(
       </div>
 
       <div class="methods-grid">
-        {programData.methods.map((m) => (
-          <article class="card method-card">
+        {programData.methods.map((m, idx) => (
+          <article class="card method-card reveal" style={`--reveal-delay: ${idx * 80}ms`}>
             <div class:list={['method-icon', `tone-${m.tone}`]}>
               <Icon name={m.icon as IconName} size={22} />
             </div>
@@ -99,8 +102,8 @@ const waDaftarUrl = buildWhatsAppUrl(
       </div>
 
       <div class="steps-grid">
-        {programData.registrationSteps.map((s) => (
-          <div class="card step-card">
+        {programData.registrationSteps.map((s, idx) => (
+          <div class="card step-card reveal" style={`--reveal-delay: ${idx * 80}ms`}>
             <span class="step-num">{s.step}</span>
             <h3>{s.title}</h3>
             <p>{s.description}</p>
@@ -131,8 +134,8 @@ const waDaftarUrl = buildWhatsAppUrl(
       </div>
 
       <div class="faq-list">
-        {programData.faqs.map((faq) => (
-          <details class="faq-item">
+        {programData.faqs.map((faq, idx) => (
+          <details class="faq-item reveal" style={`--reveal-delay: ${idx * 50}ms`}>
             <summary>{faq.question}</summary>
             <p>{faq.answer}</p>
           </details>
@@ -330,10 +333,11 @@ const waDaftarUrl = buildWhatsAppUrl(
     font-size: 1.25rem;
     color: var(--blue-lt);
     flex-shrink: 0;
+    transition: transform 0.25s var(--ease);
   }
 
   .faq-item[open] summary::after {
-    content: '−';
+    transform: rotate(45deg);
   }
 
   .faq-item p {

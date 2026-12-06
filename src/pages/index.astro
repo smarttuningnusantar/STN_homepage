@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LegalCard from '../components/LegalCard.astro';
 import ArticleCard from '../components/ArticleCard.astro';
+import EcuStreamPanel from '../components/EcuStreamPanel.astro';
 import Icon from '../components/Icon.astro';
 import type { IconName } from '../data/icons';
 import { site, buildWhatsAppUrl } from '../data/site';
@@ -30,34 +31,42 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
   <section class="hero">
     <div class="hero-grid-bg" aria-hidden="true"></div>
     <div class="container hero-inner">
-      <div class="hero-badge">
-        <span class="dot-live" aria-hidden="true"></span>
-        <span>Terdaftar Resmi Kemenkumham RI · {site.legalitas.skKemenkumham}</span>
+      <div class="hero-layout">
+        <div class="hero-copy">
+          <div class="hero-badge hero-stagger" style="--stagger: 0ms">
+            <span class="dot-live" aria-hidden="true"></span>
+            <span>Terdaftar Resmi Kemenkumham RI · {site.legalitas.skKemenkumham}</span>
+          </div>
+
+          <h1 class="hero-title hero-stagger" style="--stagger: 80ms">
+            <span class="text-gradient">Transformasi</span> Mekanik Tradisional Menjadi{' '}
+            <span class="text-gradient">Teknisi Digital Profesional</span>
+          </h1>
+
+          <p class="hero-subtitle hero-stagger" style="--stagger: 150ms">
+            Pusat pelatihan vokasi otomotif non-formal nirlaba berbasis analisis{' '}
+            <strong>Data Stream ECU</strong> dan teknologi kendaraan modern untuk mencetak teknisi
+            mandiri dan presisi.
+          </p>
+
+          <div class="hero-actions hero-stagger" style="--stagger: 220ms">
+            <a href="/program" class="btn btn-primary">
+              <Icon name="graduation-cap" size={18} />
+              <span>Lihat Program 6 Bulan</span>
+            </a>
+            <a href={waConsultUrl} target="_blank" rel="noopener" class="btn btn-outline">
+              <Icon name="whatsapp" size={18} />
+              <span>Konsultasi Sekarang</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-visual hero-stagger" style="--stagger: 260ms">
+          <EcuStreamPanel />
+        </div>
       </div>
 
-      <h1 class="hero-title">
-        <span class="text-gradient">Transformasi</span> Mekanik Tradisional Menjadi{' '}
-        <span class="text-gradient">Teknisi Digital Profesional</span>
-      </h1>
-
-      <p class="hero-subtitle">
-        Pusat pelatihan vokasi otomotif non-formal nirlaba berbasis analisis{' '}
-        <strong>Data Stream ECU</strong> dan teknologi kendaraan modern untuk mencetak teknisi
-        mandiri dan presisi.
-      </p>
-
-      <div class="hero-actions">
-        <a href="/program" class="btn btn-primary">
-          <Icon name="graduation-cap" size={18} />
-          <span>Lihat Program 6 Bulan</span>
-        </a>
-        <a href={waConsultUrl} target="_blank" rel="noopener" class="btn btn-outline">
-          <Icon name="whatsapp" size={18} />
-          <span>Konsultasi Sekarang</span>
-        </a>
-      </div>
-
-      <div class="hero-stats">
+      <div class="hero-stats hero-stagger" style="--stagger: 340ms">
         <div class="stat-item">
           <span class="stat-num">6 Bulan</span>
           <span class="stat-label">Durasi Program Intensif</span>
@@ -81,7 +90,7 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
   <!-- TENTANG & LEGALITAS RINGKAS -->
   <section class="sect">
     <div class="container two-col">
-      <div>
+      <div class="reveal">
         <div class="section-tag">Tentang Yayasan</div>
         <h2 class="section-title">Demokratisasi Akses Ilmu Otomotif Tingkat Lanjut</h2>
         <div class="title-bar"></div>
@@ -103,7 +112,7 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
         </div>
       </div>
 
-      <div>
+      <div class="reveal" style="--reveal-delay: 120ms">
         <LegalCard />
       </div>
     </div>
@@ -112,14 +121,14 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
   <!-- CUPLIKAN PROGRAM -->
   <section class="sect-alt">
     <div class="container">
-      <div class="section-header-center">
+      <div class="section-header-center reveal">
         <div class="section-tag">Program Unggulan</div>
         <h2 class="section-title">{programData.programTitle}</h2>
         <div class="title-bar center"></div>
         <p class="section-desc">{programData.programDesc}</p>
       </div>
 
-      <div class="card highlight-box">
+      <div class="card highlight-box reveal">
         <div class="highlight-head">
           <span class="mod-num">{highlightModule.num}</span>
           <span class="badge-star">{highlightModule.badge ?? 'Keahlian Utama'}</span>
@@ -134,8 +143,8 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
       </div>
 
       <div class="module-mini-grid">
-        {coreModules.map((mod) => (
-          <article class="card module-mini-card">
+        {coreModules.map((mod, idx) => (
+          <article class="card module-mini-card reveal" style={`--reveal-delay: ${idx * 70}ms`}>
             <div class="mini-top">
               <span class="mini-icon">
                 <Icon name={mod.icon as IconName} size={20} />
@@ -148,7 +157,7 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
         ))}
       </div>
 
-      <div class="center-cta">
+      <div class="center-cta reveal">
         <a href="/program" class="btn btn-primary">
           <span>Pelajari Silabus, Metode &amp; FAQ</span>
           <Icon name="chevron-right" size={16} />
@@ -160,7 +169,7 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
   <!-- ARTIKEL TERBARU -->
   <section class="sect">
     <div class="container">
-      <div class="section-top-row">
+      <div class="section-top-row reveal">
         <div>
           <div class="section-tag">Edukasi &amp; Kabar STN</div>
           <h2 class="section-title">Artikel &amp; <span class="text-accent">Studi Kasus Terbaru</span></h2>
@@ -173,8 +182,10 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
       </div>
 
       <div class="articles-grid">
-        {latestPosts.map((post) => (
-          <ArticleCard post={post} />
+        {latestPosts.map((post, idx) => (
+          <div class="reveal" style={`--reveal-delay: ${idx * 80}ms`}>
+            <ArticleCard post={post} />
+          </div>
         ))}
       </div>
     </div>
@@ -183,7 +194,7 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
   <!-- CTA JARINGAN ANGGOTA -->
   <section class="sect-alt">
     <div class="container">
-      <div class="network-banner">
+      <div class="network-banner reveal">
         <div class="section-tag">Jaringan Nasional</div>
         <h2 class="section-title">
           Jaringan <span class="text-accent">{totalBengkel} Bengkel Anggota</span> di Indonesia
@@ -233,7 +244,18 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
   .hero-inner {
     position: relative;
     z-index: 1;
-    max-width: 900px;
+  }
+
+  .hero-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 2.75rem;
+    align-items: center;
+  }
+
+  .hero-stagger {
+    animation: fadeSlideUp 0.55s var(--ease) both;
+    animation-delay: var(--stagger, 0ms);
   }
 
   .hero-badge {
@@ -251,12 +273,21 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
   }
 
   .dot-live {
+    position: relative;
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: var(--green);
-    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.2);
     flex-shrink: 0;
+  }
+
+  .dot-live::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1.5px solid var(--green);
+    animation: livePulse 2.4s var(--ease) infinite;
   }
 
   .hero-title {
@@ -463,6 +494,10 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
   }
 
   @media (max-width: 1024px) {
+    .hero-layout {
+      grid-template-columns: 1fr;
+      gap: 2.25rem;
+    }
     .module-mini-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }

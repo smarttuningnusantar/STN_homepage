@@ -1,0 +1,281 @@
+---
+---
+
+<div class="ecu-panel" data-pause-offscreen aria-label="Simulasi Grafik Live Data Stream ECU">
+  <div class="ecu-header">
+    <div class="ecu-status">
+      <span class="ecu-dot" aria-hidden="true"></span>
+      <span class="ecu-title">OBD-II LIVE STREAM</span>
+    </div>
+    <span class="ecu-badge">ECU · CONNECTED</span>
+  </div>
+
+  <div class="ecu-chart-box">
+    <div class="ecu-legend">
+      <span class="legend-item"><i class="dot-blue" aria-hidden="true"></i> O2 B1S1 (V)</span>
+      <span class="legend-item"><i class="dot-green" aria-hidden="true"></i> MAP Tracking</span>
+    </div>
+
+    <div class="ecu-viewport">
+      <svg
+        class="ecu-wave ecu-wave-blue"
+        viewBox="0 0 600 110"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <defs>
+          <linearGradient id="ecuBlueFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.34" />
+            <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <path
+          d="M0,55 C20,18 30,18 50,55 C70,92 80,92 100,55 C120,18 130,18 150,55 C170,92 180,92 200,55 C220,18 230,18 250,55 C270,92 280,92 300,55 C320,18 330,18 350,55 C370,92 380,92 400,55 C420,18 430,18 450,55 C470,92 480,92 500,55 C520,18 530,18 550,55 C570,92 580,92 600,55 L600,110 L0,110 Z"
+          fill="url(#ecuBlueFill)"
+        />
+        <path
+          d="M0,55 C20,18 30,18 50,55 C70,92 80,92 100,55 C120,18 130,18 150,55 C170,92 180,92 200,55 C220,18 230,18 250,55 C270,92 280,92 300,55 C320,18 330,18 350,55 C370,92 380,92 400,55 C420,18 430,18 450,55 C470,92 480,92 500,55 C520,18 530,18 550,55 C570,92 580,92 600,55"
+          fill="none"
+          stroke="#60a5fa"
+          stroke-width="2.2"
+        />
+      </svg>
+
+      <svg
+        class="ecu-wave ecu-wave-green"
+        viewBox="0 0 600 110"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M0,62 C35,44 45,44 75,62 C105,80 115,80 150,62 C185,44 195,44 225,62 C255,80 265,80 300,62 C335,44 345,44 375,62 C405,80 415,80 450,62 C485,44 495,44 525,62 C555,80 565,80 600,62"
+          fill="none"
+          stroke="#22c55e"
+          stroke-width="1.9"
+          stroke-opacity="0.9"
+        />
+      </svg>
+    </div>
+  </div>
+
+  <div class="ecu-metrics">
+    <div class="metric-card">
+      <span class="metric-label">RPM</span>
+      <strong class="metric-value">820</strong>
+      <span class="metric-note">Idle Stabil</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">MAP</span>
+      <strong class="metric-value">31 kPa</strong>
+      <span class="metric-note">Vakum Normal</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">STFT</span>
+      <strong class="metric-value ok">+1.2%</strong>
+      <span class="metric-note">Campuran Ideal</span>
+    </div>
+    <div class="metric-card">
+      <span class="metric-label">ECT</span>
+      <strong class="metric-value">89 °C</strong>
+      <span class="metric-note">Suhu Kerja</span>
+    </div>
+  </div>
+
+  <div class="ecu-footer">
+    <span>DTC: 0 Faults</span>
+    <span>Data Stream Analysis Ready</span>
+  </div>
+</div>
+
+<style>
+  .ecu-panel {
+    background: linear-gradient(155deg, rgba(10, 30, 53, 0.94), rgba(4, 17, 31, 0.96));
+    border: 1px solid var(--border-accent);
+    border-radius: var(--radius-lg);
+    padding: 1.25rem;
+    box-shadow: 0 24px 54px -26px rgba(2, 11, 22, 0.95), 0 0 0 1px rgba(126, 179, 255, 0.06);
+  }
+
+  .ecu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .ecu-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+
+  .ecu-dot {
+    position: relative;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--green);
+    flex-shrink: 0;
+  }
+
+  .ecu-dot::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1.5px solid var(--green);
+    animation: livePulse 2.2s var(--ease) infinite;
+  }
+
+  .ecu-title {
+    font-family: var(--font-head);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--text-1);
+  }
+
+  .ecu-badge {
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    color: #86efac;
+    font-family: var(--font-head);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  .ecu-chart-box {
+    position: relative;
+    border-radius: var(--radius-md);
+    background:
+      linear-gradient(to right, rgba(126, 179, 255, 0.06) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(126, 179, 255, 0.06) 1px, transparent 1px),
+      var(--bg-0);
+    background-size: 28px 28px;
+    border: 1px solid var(--border-2);
+    padding: 0.65rem 0.75rem 0.35rem;
+  }
+
+  .ecu-legend {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    font-size: 0.72rem;
+    color: var(--text-2);
+    margin-bottom: 0.25rem;
+  }
+
+  .legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .dot-blue,
+  .dot-green {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .dot-blue { background: #60a5fa; }
+  .dot-green { background: #22c55e; }
+
+  .ecu-viewport {
+    position: relative;
+    height: 98px;
+    overflow: hidden;
+  }
+
+  .ecu-wave {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 200%;
+    height: 100%;
+    will-change: transform;
+  }
+
+  .ecu-wave-blue {
+    animation: ecuWaveSlide 7s linear infinite;
+  }
+
+  .ecu-wave-green {
+    animation: ecuWaveSlide 11s linear infinite;
+  }
+
+  @keyframes ecuWaveSlide {
+    from {
+      transform: translate3d(0, 0, 0);
+    }
+    to {
+      transform: translate3d(-50%, 0, 0);
+    }
+  }
+
+  .ecu-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+    margin-top: 0.9rem;
+  }
+
+  .metric-card {
+    background: rgba(2, 11, 22, 0.68);
+    border: 1px solid var(--border-1);
+    border-radius: var(--radius-sm);
+    padding: 0.65rem 0.8rem;
+  }
+
+  .metric-label {
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--text-3);
+  }
+
+  .metric-value {
+    display: block;
+    font-family: var(--font-head);
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--text-1);
+    margin: 0.1rem 0;
+  }
+
+  .metric-value.ok {
+    color: #86efac;
+  }
+
+  .metric-note {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--text-2);
+  }
+
+  .ecu-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 0.85rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--border-1);
+    font-size: 0.73rem;
+    color: var(--text-3);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ecu-wave,
+    .ecu-dot::after {
+      animation: none !important;
+    }
+  }
+</style>
+

@@ -86,6 +86,11 @@ const jsonLd = JSON.stringify(schema ?? defaultSchema);
   />
 
   <script type="application/ld+json" set:html={jsonLd} />
+  <script is:inline>
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+      document.documentElement.classList.add('js-reveal');
+    }
+  </script>
   <slot name="head" />
 </head>
 <body>
@@ -94,6 +99,48 @@ const jsonLd = JSON.stringify(schema ?? defaultSchema);
     <slot />
   </main>
   <Footer />
+  <script>
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduced && 'IntersectionObserver' in window) {
+      const revealEls = document.querySelectorAll('.reveal');
+      if (revealEls.length) {
+        const revealObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                revealObserver.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+        );
+        revealEls.forEach((el) => revealObserver.observe(el));
+      }
+
+      const pauseEls = document.querySelectorAll('[data-pause-offscreen]');
+      if (pauseEls.length) {
+        const pauseState = new WeakMap<Element, boolean>();
+        const syncPause = (el: Element) => {
+          const inView = pauseState.get(el) !== false;
+          el.classList.toggle('anim-paused', document.hidden || !inView);
+        };
+        const pauseObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              pauseState.set(entry.target, entry.isIntersecting);
+              syncPause(entry.target);
+            });
+          },
+          { threshold: 0.05 }
+        );
+        pauseEls.forEach((el) => pauseObserver.observe(el));
+        document.addEventListener('visibilitychange', () => {
+          pauseEls.forEach((el) => syncPause(el));
+        });
+      }
+    }
+  </script>
 </body>
 </html>
 
