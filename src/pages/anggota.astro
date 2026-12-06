@@ -101,9 +101,9 @@ const totalMapped = (anggotaData as Anggota[]).filter(
           <thead>
             <tr>
               <th class="col-no">No</th>
-              <th>Nama Bengkel</th>
-              <th>Alamat</th>
-              <th>Nama Pemilik</th>
+              <th class="col-nama">Nama Bengkel</th>
+              <th class="col-alamat">Alamat</th>
+              <th class="col-pemilik">Nama Pemilik</th>
             </tr>
           </thead>
           <tbody id="anggotaTableBody">
@@ -710,26 +710,58 @@ const totalMapped = (anggotaData as Anggota[]).filter(
     background: var(--bg-0);
     color: var(--text-1);
     font-family: var(--font-head);
-    font-size: 0.84rem;
+    font-size: 0.82rem;
     text-transform: uppercase;
     letter-spacing: 0.04em;
     border-bottom: 1px solid var(--border-2);
   }
 
-  .anggota-table td {
+  .anggota-table th.col-no {
+    width: 60px;
+    text-align: center;
+  }
+
+  .anggota-table th.col-nama {
+    width: 24%;
+  }
+
+  .anggota-table th.col-alamat {
+    width: 50%;
+  }
+
+  .anggota-table th.col-pemilik {
+    width: 22%;
+  }
+
+  .anggota-table :global(tbody tr) {
+    transition: background var(--transition);
+  }
+
+  .anggota-table :global(tbody tr:nth-child(even)) {
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  .anggota-table :global(tbody tr:hover) {
+    background: rgba(59, 130, 246, 0.08);
+  }
+
+  .anggota-table :global(td) {
     padding: 0.95rem 1.15rem;
     border-bottom: 1px solid var(--border-1);
     color: var(--text-2);
     vertical-align: top;
+    line-height: 1.55;
   }
 
-  .anggota-table tr:last-child td {
+  .anggota-table :global(tbody tr:last-child td) {
     border-bottom: none;
   }
 
-  .col-no {
-    width: 56px;
+  .anggota-table :global(.col-no) {
+    width: 60px;
     color: var(--text-3);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
   }
 
   :global(.cell-strong) {
@@ -762,7 +794,17 @@ const totalMapped = (anggotaData as Anggota[]).filter(
 
   @media (max-width: 720px) {
     #stnMap {
-      height: 360px;
+      height: 340px;
+    }
+
+    .anggota-search {
+      max-width: 100%;
+    }
+
+    .table-wrap {
+      background: transparent;
+      border: none;
+      overflow: visible;
     }
 
     .anggota-table thead {
@@ -771,25 +813,71 @@ const totalMapped = (anggotaData as Anggota[]).filter(
 
     .anggota-table,
     .anggota-table tbody,
-    .anggota-table tr,
-    .anggota-table td {
+    .anggota-table :global(tr),
+    .anggota-table :global(td) {
       display: block;
       width: 100%;
     }
 
-    .anggota-table tr {
-      padding: 0.85rem 1rem;
-      border-bottom: 1px solid var(--border-2);
+    .anggota-table :global(tbody tr) {
+      background: var(--bg-3);
+      border: 1px solid var(--border-2);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.1rem;
+      margin-bottom: 0.85rem;
     }
 
-    .anggota-table td {
-      padding: 0.25rem 0;
+    .anggota-table :global(tbody tr:nth-child(even)) {
+      background: var(--bg-3);
+    }
+
+    .anggota-table :global(tbody tr:last-child) {
+      margin-bottom: 0;
+    }
+
+    .anggota-table :global(td) {
+      padding: 0.32rem 0;
       border: none;
     }
 
-    .anggota-table td.col-no {
-      font-size: 0.8rem;
-      margin-bottom: 0.2rem;
+    .anggota-table :global(td.col-no) {
+      width: auto;
+      display: inline-block;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid var(--border-accent);
+      color: var(--blue-lt);
+      font-family: var(--font-head);
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-align: left;
+      margin-bottom: 0.45rem;
+    }
+
+    .anggota-table :global(td.col-no::before) {
+      content: '#';
+    }
+
+    .anggota-table :global(td[data-label]::before) {
+      content: attr(data-label);
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-3);
+      margin-bottom: 0.15rem;
+    }
+
+    .anggota-pagination {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .anggota-pagination :global(.btn) {
+      width: 100%;
+      min-height: 44px;
     }
   }
 </style>

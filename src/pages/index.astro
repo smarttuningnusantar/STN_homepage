@@ -520,5 +520,25 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
       grid-template-columns: 1fr;
     }
   }
+
+  @media (max-width: 520px) {
+    .hero {
+      padding: 5.8rem 0 3rem;
+    }
+    .hero-badge {
+      font-size: 0.75rem;
+      line-height: 1.4;
+      padding: 0.4rem 0.8rem;
+    }
+    .stat-num {
+      font-size: 1.15rem;
+    }
+  }
+
+  @media (max-width: 440px) {
+    .hero-actions .btn {
+      width: 100%;
+    }
+  }
 </style>
 
