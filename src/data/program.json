@@ -1,0 +1,110 @@
+{
+  "programTitle": "Master Teknisi Digital 6 Bulan",
+  "programDesc": "Kurikulum terstruktur oleh praktisi industri, memadukan teori teknis mendalam dengan penerapan alat diagnostik modern.",
+  "modules": [
+    {
+      "num": "01",
+      "icon": "microchip",
+      "title": "Sistem Manajemen Mesin",
+      "description": "EFI (Electronic Fuel Injection) untuk mesin bensin & CRDI (Common Rail Direct Injection) untuk mesin diesel. Mencakup sensor, aktuator, dan logika kerja ECU secara komprehensif.",
+      "tags": ["EFI", "CRDI", "ECU"],
+      "highlight": false
+    },
+    {
+      "num": "02",
+      "icon": "wifi",
+      "title": "Komunikasi & Sistem Keamanan",
+      "description": "Arsitektur jaringan CAN Bus antar modul kendaraan, troubleshooting Immobilizer, serta sinkronisasi dan pemrograman ulang sistem Smart Key & Keyless Entry.",
+      "tags": ["CAN Bus", "Immobilizer", "Keyless"],
+      "highlight": false
+    },
+    {
+      "num": "03",
+      "icon": "gears",
+      "title": "Sasis, Transmisi & Kenyamanan",
+      "description": "Diagnosa dan perbaikan Transmisi Otomatis (AT/CVT), kontrol iklim AC Digital otomatis, serta analisis dan bleeding Sistem Pengereman ABS.",
+      "tags": ["AT/CVT", "AC Digital", "ABS"],
+      "highlight": false
+    },
+    {
+      "num": "04",
+      "icon": "bolt",
+      "title": "Teknologi Kendaraan Masa Depan",
+      "description": "Pengenalan fundamental sistem kendaraan Hybrid (HEV): manajemen baterai tegangan tinggi, mode operasi motor listrik, dan interaksi mesin bensin & motor elektrik.",
+      "tags": ["Hybrid", "HEV", "High Voltage"],
+      "highlight": false
+    },
+    {
+      "num": "05",
+      "icon": "chart-line",
+      "title": "Diagnosa Presisi via Data Stream ECU",
+      "badge": "Keahlian Utama",
+      "description": "Inti dari seluruh program. Peserta dilatih membaca, menganalisis, dan menginterpretasikan grafik Data Stream ECU secara real-time menggunakan Scanner OBD untuk menentukan akar masalah kendaraan — tanpa perlu membongkar mesin. Inilah kompetensi yang membedakan teknisi STN dari mekanik konvensional.",
+      "tags": ["OBD Scanner", "Live Data", "Grafik ECU", "Root Cause Analysis"],
+      "highlight": true
+    }
+  ],
+  "methods": [
+    {
+      "phase": "Fase 1 — Sepanjang Program",
+      "tone": "blue",
+      "icon": "video",
+      "title": "Teori Daring via Zoom",
+      "description": "Sesi kelas interaktif langsung bersama instruktur berpengalaman. Materi disampaikan secara terstruktur menggunakan presentasi teknis, simulasi wiring diagram, dan sesi tanya jawab real-time yang mendalam."
+    },
+    {
+      "phase": "Fase 2 — Harian",
+      "tone": "green",
+      "icon": "whatsapp",
+      "title": "Studi Kasus Real-Time — Forum Teknisi STN",
+      "description": "Pendampingan troubleshooting harian melalui Grup WhatsApp Eksklusif. Instruktur dan komunitas teknisi siap membantu menganalisis masalah kendaraan nyata yang Anda temui di bengkel setiap hari."
+    },
+    {
+      "phase": "Fase 3 — Bulan Ke-6",
+      "tone": "gold",
+      "icon": "certificate",
+      "title": "Ujian Luring & Sertifikasi Resmi",
+      "description": "Puncak perjalanan belajar. Peserta mengikuti ujian praktik fisik langsung di bengkel pusat STN untuk membuktikan kompetensi nyata. Peserta lulus menerima Sertifikat Keahlian Resmi Yayasan STN."
+    }
+  ],
+  "registrationSteps": [
+    {
+      "step": "01",
+      "title": "Konsultasi & Informasi Batch",
+      "description": "Hubungi tim sekretariat STN melalui WhatsApp resmi untuk menanyakan jadwal angkatan terdekat, persyaratan peserta, dan rincian program."
+    },
+    {
+      "step": "02",
+      "title": "Registrasi & Akses Kelas",
+      "description": "Lengkapi data diri dan profil bengkel. Setelah terverifikasi, peserta memperoleh akses jadwal kelas daring Zoom serta undangan ke Forum Teknisi STN."
+    },
+    {
+      "step": "03",
+      "title": "Pembelajaran 6 Bulan & Ujian Luring",
+      "description": "Ikuti kelas rutin, praktik studi kasus lapangan di bengkel masing-masing, hingga ujian praktik fisik di Cirebon untuk meraih sertifikat resmi."
+    }
+  ],
+  "faqs": [
+    {
+      "question": "Apakah mekanik pemula atau lulusan non-otomotif boleh mengikuti program ini?",
+      "answer": "Boleh. Kurikulum disusun bertahap mulai dari dasar kelistrikan, logika sensor dan aktuator, hingga pembacaan grafik Data Stream ECU. Namun, peserta yang sudah aktif bekerja di bengkel akan lebih cepat mengaplikasikan studi kasus harian."
+    },
+    {
+      "question": "Apakah peserta wajib langsung memiliki scanner diagnostik mahal?",
+      "answer": "Tidak harus mahal. Fokus utama STN adalah kemampuan membaca logika data, parameter normal, dan korelasi antar sensor. Selama masa belajar, instruktur akan membimbing pemanfaatan scanner OBD2 standar maupun scanner profesional secara optimal."
+    },
+    {
+      "question": "Bagaimana jadwal kelas Zoom agar tidak mengganggu jam operasional bengkel?",
+      "answer": "Kelas daring dijadwalkan pada waktu yang disesuaikan bagi praktisi bengkel, disertai diskusi harian fleksibel di Forum Teknisi STN sehingga peserta tetap bisa melayani pelanggan di bengkel."
+    },
+    {
+      "question": "Di mana lokasi ujian luring dan apakah peserta mendapat sertifikat resmi?",
+      "answer": "Ujian praktik luring dilaksanakan pada bulan ke-6 di bengkel pusat binaan Yayasan STN (Kabupaten Cirebon). Peserta yang dinyatakan lulus berhak memperoleh Sertifikat Keahlian Resmi Yayasan Smart Tuning Nusantara."
+    },
+    {
+      "question": "Bagaimana cara mendaftar atau berkonsultasi untuk angkatan berikutnya?",
+      "answer": "Anda dapat langsung menghubungi WhatsApp Support resmi Yayasan STN di +62 822-9943-4398 atau +62 821-2455-2687, maupun mengirim email ke admin@smarttuningnusantara.or.id."
+    }
+  ]
+}
+

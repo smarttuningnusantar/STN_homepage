@@ -1,0 +1,233 @@
+---
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+---
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand-col">
+        <a href="/" class="footer-brand">
+          <img
+            src="/images/logo-stn.webp"
+            alt="Logo Yayasan Smart Tuning Nusantara"
+            width="72"
+            height="53"
+            loading="lazy"
+            decoding="async"
+          />
+          <div>
+            <div class="footer-brand-title">{site.name}</div>
+            <div class="footer-brand-sub">{site.subtitle}</div>
+          </div>
+        </a>
+        <p class="footer-tagline">{site.tagline}</p>
+        <div class="legal-pill">
+          <Icon name="check-circle" size={16} />
+          <span>SK Kemenkumham RI · {site.legalitas.skKemenkumham}</span>
+        </div>
+      </div>
+
+      <div>
+        <h4>Hubungi Kami</h4>
+        <ul class="contact-list">
+          <li>
+            <span class="contact-icon"><Icon name="map-pin" size={16} /></span>
+            <div>
+              <strong>Sekretariat Resmi:</strong>
+              <p>{site.sekretariat}</p>
+            </div>
+          </li>
+          <li>
+            <span class="contact-icon"><Icon name="mail" size={16} /></span>
+            <div>
+              <strong>Email Resmi:</strong>
+              <p><a href={`mailto:${site.kontak.email}`}>{site.kontak.email}</a></p>
+            </div>
+          </li>
+          <li>
+            <span class="contact-icon"><Icon name="whatsapp" size={16} /></span>
+            <div>
+              <strong>WhatsApp Support:</strong>
+              <div class="wa-links">
+                {site.kontak.whatsapp.map((wa) => (
+                  <a href={wa.href} target="_blank" rel="noopener">{wa.label}</a>
+                ))}
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Navigasi</h4>
+        <ul class="footer-nav">
+          {site.nav.map((item) => (
+            <li>
+              <a href={item.href}>
+                <Icon name="chevron-right" size={14} />
+                <span>{item.label}</span>
+              </a>
+            </li>
+          ))}
+          <li>
+            <a href="/rss.xml">
+              <Icon name="chevron-right" size={14} />
+              <span>RSS Artikel</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; {new Date().getFullYear()} {site.name}. Terdaftar Resmi di Kemenkumham RI.</p>
+      <p class="footer-domain">{site.domain}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--bg-0);
+    border-top: 1px solid var(--border-2);
+    padding: 4rem 0 2rem;
+    margin-top: auto;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1.2fr 0.8fr;
+    gap: 2.5rem;
+  }
+
+  .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    color: var(--text-1);
+  }
+
+  .footer-brand-title {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--text-1);
+  }
+
+  .footer-brand-sub {
+    font-size: 0.82rem;
+    color: var(--blue-lt);
+  }
+
+  .footer-tagline {
+    margin-top: 1rem;
+    font-size: 0.95rem;
+    color: var(--text-2);
+    max-width: 340px;
+  }
+
+  .legal-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1.15rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    color: #86efac;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .footer h4 {
+    font-size: 0.98rem;
+    margin-bottom: 1.1rem;
+    color: var(--text-1);
+  }
+
+  .contact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    font-size: 0.92rem;
+  }
+
+  .contact-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .contact-list strong {
+    display: block;
+    color: var(--text-1);
+    font-size: 0.86rem;
+    margin-bottom: 0.15rem;
+  }
+
+  .contact-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-3);
+    border: 1px solid var(--border-2);
+    color: var(--blue-lt);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+
+  .wa-links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .footer-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .footer-nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text-2);
+    font-size: 0.92rem;
+  }
+
+  .footer-nav a:hover {
+    color: var(--blue-lt);
+    transform: translateX(3px);
+  }
+
+  .footer-bottom {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.86rem;
+    color: var(--text-3);
+  }
+
+  .footer-domain {
+    color: var(--text-2);
+  }
+
+  @media (max-width: 900px) {
+    .footer-grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+  }
+</style>
+

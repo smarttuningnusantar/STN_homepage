@@ -1,0 +1,128 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import Icon from './Icon.astro';
+
+interface Props {
+  post: CollectionEntry<'artikel'>;
+}
+
+const { post } = Astro.props;
+const { title, description, pubDate, category } = post.data;
+
+const words = (post.body ?? '').trim().split(/\s+/).filter(Boolean).length;
+const readingMinutes = Math.max(1, Math.ceil(words / 200));
+
+const formattedDate = new Intl.DateTimeFormat('id-ID', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+}).format(pubDate);
+---
+
+<article class="card article-card">
+  <div class="article-card-top">
+    <span class="article-cat">{category}</span>
+    <span class="article-date">{formattedDate}</span>
+  </div>
+
+  <h3 class="article-title">
+    <a href={`/artikel/${post.id}/`}>{title}</a>
+  </h3>
+
+  <p class="article-desc">{description}</p>
+
+  <div class="article-footer">
+    <span class="read-time">
+      <Icon name="clock" size={14} />
+      <span>{readingMinutes} menit baca</span>
+    </span>
+    <a href={`/artikel/${post.id}/`} class="read-more">
+      <span>Baca Selengkapnya</span>
+      <Icon name="arrow-up-right" size={15} />
+    </a>
+  </div>
+</article>
+
+<style>
+  .article-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .article-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.95rem;
+  }
+
+  .article-cat {
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid var(--border-accent);
+    color: var(--blue-lt);
+    font-family: var(--font-head);
+    font-size: 0.74rem;
+    font-weight: 700;
+  }
+
+  .article-date {
+    font-size: 0.82rem;
+    color: var(--text-3);
+  }
+
+  .article-title {
+    font-size: 1.15rem;
+    line-height: 1.35;
+    margin-bottom: 0.75rem;
+  }
+
+  .article-title a {
+    color: var(--text-1);
+  }
+
+  .article-title a:hover {
+    color: var(--blue-lt);
+  }
+
+  .article-desc {
+    font-size: 0.94rem;
+    color: var(--text-2);
+    margin-bottom: 1.35rem;
+    flex: 1;
+  }
+
+  .article-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-1);
+    font-size: 0.84rem;
+  }
+
+  .read-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    color: var(--text-3);
+  }
+
+  .read-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    font-family: var(--font-head);
+    font-weight: 700;
+    color: var(--blue-lt);
+  }
+
+  .read-more:hover {
+    color: var(--text-1);
+  }
+</style>
+

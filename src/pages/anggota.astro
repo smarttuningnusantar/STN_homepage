@@ -1,0 +1,796 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import anggotaData from '../data/anggota.json';
+
+interface Anggota {
+  nama: string;
+  pemilik?: string;
+  alamat?: string;
+  kontak?: string;
+  lat?: number;
+  lng?: number;
+}
+
+const initialRows = (anggotaData as Anggota[]).slice(0, 20);
+const totalMapped = (anggotaData as Anggota[]).filter(
+  (a) => typeof a.lat === 'number' && typeof a.lng === 'number'
+).length;
+---
+
+<BaseLayout
+  title={`Peta & Daftar Bengkel Anggota | ${site.name}`}
+  description="Peta sebaran dan direktori resmi bengkel anggota Yayasan Smart Tuning Nusantara di seluruh Indonesia."
+>
+  <section class="subpage-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Beranda</a>
+        <span>/</span>
+        <span>Anggota</span>
+      </nav>
+      <div class="section-tag">Jaringan Nasional</div>
+      <h1>Jaringan <span class="text-accent">Bengkel Anggota</span></h1>
+      <p class="subpage-lead">
+        Temukan bengkel anggota resmi Yayasan Smart Tuning Nusantara di seluruh Indonesia melalui
+        peta interaktif dan direktori pencarian.
+      </p>
+      <div class="hero-links">
+        <a href="#peta" class="btn btn-primary btn-sm">
+          <Icon name="map-pin" size={16} />
+          <span>Lihat Peta Lokasi</span>
+        </a>
+        <a href="#daftar-anggota" class="btn btn-outline btn-sm">
+          <Icon name="search" size={16} />
+          <span>Cari di Daftar ({anggotaData.length} Bengkel)</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PETA ANGGOTA -->
+  <section id="peta" class="sect-alt">
+    <div class="container">
+      <div class="section-header-center">
+        <div class="section-tag">Sebaran Lokasi</div>
+        <h2 class="section-title">Peta Sebaran <span class="text-accent">Bengkel Anggota</span></h2>
+        <div class="title-bar center"></div>
+        <p class="section-desc">
+          Klik titik lokasi untuk melihat detail bengkel, nomor kontak, dan rute Google Maps.
+        </p>
+      </div>
+
+      <div class="map-wrap">
+        <div id="stnMap" aria-label="Peta sebaran bengkel anggota STN"></div>
+        <div class="map-legend">
+          <span class="map-legend-dot" aria-hidden="true"></span>
+          <span>Lokasi Bengkel Terpetakan</span>
+          <span class="map-legend-count" id="mapCount">{totalMapped}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DAFTAR ANGGOTA -->
+  <section id="daftar-anggota" class="sect" data-csv-url={site.anggotaSheetCsvUrl}>
+    <div class="container">
+      <div class="section-header-center">
+        <div class="section-tag">Direktori Resmi</div>
+        <h2 class="section-title">Daftar <span class="text-accent">Bengkel Anggota</span></h2>
+        <div class="title-bar center"></div>
+        <p class="section-desc">
+          Daftar bengkel yang tergabung dalam jaringan Smart Tuning Nusantara.
+        </p>
+      </div>
+
+      <div class="anggota-tools">
+        <label class="anggota-search" for="anggotaSearch">
+          <Icon name="search" size={18} />
+          <input
+            type="search"
+            id="anggotaSearch"
+            placeholder="Cari nama bengkel, pemilik, atau kota/alamat..."
+            aria-label="Cari bengkel anggota"
+          />
+        </label>
+      </div>
+
+      <div class="table-wrap">
+        <table class="anggota-table">
+          <thead>
+            <tr>
+              <th class="col-no">No</th>
+              <th>Nama Bengkel</th>
+              <th>Alamat</th>
+              <th>Nama Pemilik</th>
+            </tr>
+          </thead>
+          <tbody id="anggotaTableBody">
+            {initialRows.map((a, idx) => (
+              <tr>
+                <td class="col-no">{idx + 1}</td>
+                <td data-label="Nama Bengkel"><span class="cell-strong">{a.nama}</span></td>
+                <td data-label="Alamat">{a.alamat || '—'}</td>
+                <td data-label="Nama Pemilik">{a.pemilik || '—'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div class="anggota-empty" id="anggotaEmpty" hidden>
+          <Icon name="info" size={18} />
+          <span>Tidak ada bengkel yang cocok dengan pencarian Anda.</span>
+        </div>
+      </div>
+
+      <div class="anggota-pagination">
+        <span class="anggota-count-info" id="anggotaCountInfo">
+          Menampilkan {initialRows.length} dari {anggotaData.length} bengkel
+        </span>
+        <button
+          type="button"
+          class="btn btn-outline btn-sm"
+          id="anggotaLoadMoreBtn"
+          hidden={anggotaData.length <= 20}
+        >
+          <span>Tampilkan Lebih Banyak (sisa {Math.max(0, anggotaData.length - 20)})</span>
+          <Icon name="chevron-right" size={16} />
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="anggota-seed" set:html={JSON.stringify(anggotaData)} />
+</BaseLayout>
+
+<script>
+  interface AnggotaItem {
+    nama: string;
+    pemilik?: string;
+    alamat?: string;
+    kontak?: string;
+    lat?: number;
+    lng?: number;
+  }
+
+  interface LeafletLike {
+    map: (el: string, opts: Record<string, unknown>) => any;
+    tileLayer: (url: string, opts: Record<string, unknown>) => any;
+    divIcon: (opts: Record<string, unknown>) => any;
+    layerGroup: () => any;
+    marker: (coords: [number, number], opts: Record<string, unknown>) => any;
+  }
+
+  declare global {
+    interface Window {
+      L?: LeafletLike;
+    }
+  }
+
+  const seedEl = document.getElementById('anggota-seed');
+  let anggotaList: AnggotaItem[] = [];
+  try {
+    anggotaList = seedEl?.textContent ? JSON.parse(seedEl.textContent) : [];
+  } catch {
+    anggotaList = [];
+  }
+
+  const subscribers: Array<(list: AnggotaItem[]) => void> = [];
+  const onAnggotaUpdate = (fn: (list: AnggotaItem[]) => void) => subscribers.push(fn);
+
+  function parseCSV(text: string): string[][] {
+    if (!text) return [];
+    const clean = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+    const rows: string[][] = [];
+    let row: string[] = [];
+    let field = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < clean.length; i++) {
+      const ch = clean[i];
+      if (inQuotes) {
+        if (ch === '"') {
+          if (clean[i + 1] === '"') {
+            field += '"';
+            i++;
+          } else {
+            inQuotes = false;
+          }
+        } else {
+          field += ch;
+        }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ',') {
+        row.push(field);
+        field = '';
+      } else if (ch === '\r' || ch === '\n') {
+        if (ch === '\r' && clean[i + 1] === '\n') i++;
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = '';
+      } else {
+        field += ch;
+      }
+    }
+    if (field.length || row.length) {
+      row.push(field);
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function extractCoords(mapsVal: string, latVal: string, lngVal: string): { lat?: number; lng?: number } {
+    const valid = (lat: number, lng: number) =>
+      Number.isFinite(lat) &&
+      Number.isFinite(lng) &&
+      lat >= -90 &&
+      lat <= 90 &&
+      lng >= -180 &&
+      lng <= 180 &&
+      !(lat === 0 && lng === 0);
+
+    const toNum = (v: string) => {
+      const s = String(v ?? '').trim().replace(',', '.');
+      return /^-?\d+(?:\.\d+)?$/.test(s) ? Number(s) : NaN;
+    };
+
+    const m = String(mapsVal ?? '').trim();
+    if (m) {
+      const patterns = [
+        /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
+        /[?&](?:q|ll|destination|query)=(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/,
+        /@(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/,
+        /^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/,
+      ];
+      for (const re of patterns) {
+        const match = m.match(re);
+        if (match) {
+          const lat = Number(match[1]);
+          const lng = Number(match[2]);
+          if (valid(lat, lng)) return { lat, lng };
+        }
+      }
+    }
+
+    const lat = toNum(latVal);
+    const lng = toNum(lngVal);
+    return valid(lat, lng) ? { lat, lng } : {};
+  }
+
+  function parseSheetCSV(text: string): AnggotaItem[] {
+    const rows = parseCSV(text);
+    if (rows.length < 2) return [];
+
+    const alias: Record<string, string> = {
+      nama: 'nama',
+      'nama bengkel': 'nama',
+      pemilik: 'pemilik',
+      'nama pemilik': 'pemilik',
+      alamat: 'alamat',
+      kontak: 'kontak',
+      wa: 'kontak',
+      hp: 'kontak',
+      telepon: 'kontak',
+      maps: 'maps',
+      'google maps': 'maps',
+      'link maps': 'maps',
+      koordinat: 'maps',
+      lat: 'lat',
+      latitude: 'lat',
+      lng: 'lng',
+      lon: 'lng',
+      longitude: 'lng',
+    };
+
+    const col: Record<string, number> = {};
+    rows[0].forEach((h, idx) => {
+      const key = alias[String(h || '').trim().toLowerCase()];
+      if (key && !(key in col)) col[key] = idx;
+    });
+    if (!('nama' in col)) return [];
+
+    const cell = (r: string[], k: string) =>
+      k in col && r[col[k]] != null ? String(r[col[k]]).trim() : '';
+
+    const out: AnggotaItem[] = [];
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      const nama = cell(r, 'nama');
+      if (!nama) continue;
+      const coords = extractCoords(cell(r, 'maps'), cell(r, 'lat'), cell(r, 'lng'));
+      out.push({
+        nama,
+        pemilik: cell(r, 'pemilik'),
+        alamat: cell(r, 'alamat'),
+        kontak: cell(r, 'kontak'),
+        ...coords,
+      });
+    }
+    return out;
+  }
+
+  // Sinkron Google Sheets CSV opsional
+  const sectionEl = document.getElementById('daftar-anggota');
+  const csvUrl = sectionEl?.dataset.csvUrl?.trim() || '';
+  if (csvUrl) {
+    fetch(csvUrl)
+      .then((res) => {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.text();
+      })
+      .then((text) => {
+        const parsed = parseSheetCSV(text);
+        if (!parsed.length) throw new Error('CSV kosong');
+        anggotaList = parsed;
+        subscribers.forEach((fn) => fn(anggotaList));
+      })
+      .catch((err) => {
+        console.warn('Gagal memuat Google Sheets anggota, memakai data lokal:', err);
+      });
+  }
+
+  // Tabel & Pencarian
+  const tbody = document.getElementById('anggotaTableBody');
+  const emptyEl = document.getElementById('anggotaEmpty');
+  const searchEl = document.getElementById('anggotaSearch') as HTMLInputElement | null;
+  const countEl = document.getElementById('anggotaCountInfo');
+  const loadMoreEl = document.getElementById('anggotaLoadMoreBtn') as HTMLButtonElement | null;
+  const PAGE_SIZE = 20;
+  let visibleCount = PAGE_SIZE;
+
+  const esc = (s: unknown) =>
+    String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+  function renderTable(list: AnggotaItem[]) {
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    if (!list.length) {
+      if (emptyEl) emptyEl.hidden = false;
+      return;
+    }
+    if (emptyEl) emptyEl.hidden = true;
+    list.forEach((a, i) => {
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        `<td class="col-no">${i + 1}</td>` +
+        `<td data-label="Nama Bengkel"><span class="cell-strong">${esc(a.nama)}</span></td>` +
+        `<td data-label="Alamat">${esc(a.alamat || '—')}</td>` +
+        `<td data-label="Nama Pemilik">${esc(a.pemilik || '—')}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function applyFilter(resetPage: boolean) {
+    if (resetPage) visibleCount = PAGE_SIZE;
+    const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+    const filtered = !q
+      ? anggotaList
+      : anggotaList.filter(
+          (a) =>
+            (a.nama || '').toLowerCase().includes(q) ||
+            (a.pemilik || '').toLowerCase().includes(q) ||
+            (a.alamat || '').toLowerCase().includes(q)
+        );
+    const shownList = filtered.slice(0, visibleCount);
+    renderTable(shownList);
+
+    if (countEl) {
+      countEl.textContent = filtered.length
+        ? `Menampilkan ${shownList.length} dari ${filtered.length} bengkel`
+        : '';
+    }
+    if (loadMoreEl) {
+      const remaining = filtered.length - shownList.length;
+      if (remaining > 0) {
+        loadMoreEl.hidden = false;
+        loadMoreEl.textContent = `Tampilkan Lebih Banyak (sisa ${remaining})`;
+      } else {
+        loadMoreEl.hidden = true;
+      }
+    }
+  }
+
+  applyFilter(true);
+  onAnggotaUpdate(() => applyFilter(true));
+  searchEl?.addEventListener('input', () => applyFilter(true));
+  loadMoreEl?.addEventListener('click', () => {
+    visibleCount += PAGE_SIZE;
+    applyFilter(false);
+  });
+
+  // Lazy-load Leaflet saat container peta mendekati viewport
+  const mapEl = document.getElementById('stnMap');
+  if (mapEl) {
+    let started = false;
+    const loadLeaflet = () => {
+      if (started) return;
+      started = true;
+
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+      css.crossOrigin = '';
+      document.head.appendChild(css);
+
+      const js = document.createElement('script');
+      js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+      js.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+      js.crossOrigin = '';
+      js.onload = initMap;
+      document.head.appendChild(js);
+    };
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            io.disconnect();
+            loadLeaflet();
+          }
+        },
+        { rootMargin: '600px 0px' }
+      );
+      io.observe(mapEl);
+    } else {
+      loadLeaflet();
+    }
+  }
+
+  function initMap() {
+    const L = window.L;
+    const container = document.getElementById('stnMap');
+    if (!container || !L) return;
+
+    const map = L.map('stnMap', {
+      center: [-2.5, 118.0],
+      zoom: 5,
+      minZoom: 4,
+      maxZoom: 18,
+      scrollWheelZoom: false,
+    });
+
+    map.on('focus', () => map.scrollWheelZoom.enable());
+    map.on('blur', () => map.scrollWheelZoom.disable());
+
+    L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+      {
+        maxZoom: 18,
+        maxNativeZoom: 16,
+        attribution:
+          'Tiles &copy; Esri &mdash; &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }
+    ).addTo(map);
+
+    const waLink = (kontak: string) => {
+      const digits = String(kontak || '').replace(/\D/g, '');
+      if (!digits) return esc(kontak);
+      let intl = digits;
+      if (intl.startsWith('0')) intl = '62' + intl.slice(1);
+      if (!intl.startsWith('62')) intl = '62' + intl;
+      return `<a href="https://wa.me/${intl}" target="_blank" rel="noopener">${esc(kontak)}</a>`;
+    };
+
+    const makeIcon = (nama: string) =>
+      L.divIcon({
+        className: 'stn-logo-marker',
+        html:
+          '<div class="stn-pin">' +
+          '<span class="stn-pin-ico"><img src="/images/marker-stn.png" alt="" width="24" height="24"></span>' +
+          `<span class="stn-pin-label">${esc(nama)}</span>` +
+          '</div>',
+        iconSize: [26, 26],
+        iconAnchor: [13, 13],
+        popupAnchor: [0, -14],
+      });
+
+    const markerLayer = L.layerGroup().addTo(map);
+    const mapCountEl = document.getElementById('mapCount');
+
+    const renderMarkers = (list: AnggotaItem[]) => {
+      markerLayer.clearLayers();
+      const bounds: Array<[number, number]> = [];
+      list.forEach((a) => {
+        if (typeof a.lat !== 'number' || typeof a.lng !== 'number') return;
+        const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}`;
+        let popup = `<div class="map-popup"><h4>${esc(a.nama)}</h4>`;
+        if (a.alamat) popup += `<p><strong>Alamat:</strong> ${esc(a.alamat)}</p>`;
+        if (a.pemilik) popup += `<p><strong>Pemilik:</strong> ${esc(a.pemilik)}</p>`;
+        if (a.kontak) popup += `<p><strong>Kontak:</strong> ${waLink(a.kontak)}</p>`;
+        popup += `<a class="map-route-btn" href="${gmaps}" target="_blank" rel="noopener">Buka Rute Google Maps</a></div>`;
+
+        L.marker([a.lat, a.lng], { icon: makeIcon(a.nama), title: a.nama })
+          .addTo(markerLayer)
+          .bindPopup(popup);
+        bounds.push([a.lat, a.lng]);
+      });
+
+      if (bounds.length > 1) {
+        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 12 });
+      } else if (bounds.length === 1) {
+        map.setView(bounds[0], 11);
+      }
+
+      if (mapCountEl) mapCountEl.textContent = String(bounds.length);
+    };
+
+    const updateMarkerScale = () => {
+      const z = map.getZoom();
+      const s = Math.max(0.85, Math.min(1 + (z - 5) * 0.1, 1.5));
+      container.style.setProperty('--mk-scale', s.toFixed(2));
+    };
+
+    map.on('zoomend', updateMarkerScale);
+    updateMarkerScale();
+
+    renderMarkers(anggotaList);
+    onAnggotaUpdate(renderMarkers);
+
+    const ro = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) map.invalidateSize();
+      },
+      { threshold: 0.1 }
+    );
+    ro.observe(container);
+  }
+</script>
+
+<style>
+  .hero-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 1.6rem;
+  }
+
+  .map-wrap {
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid var(--border-accent);
+    background: var(--bg-0);
+  }
+
+  #stnMap {
+    width: 100%;
+    height: 480px;
+    background: #061322;
+  }
+
+  .map-legend {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.75rem 1.2rem;
+    background: var(--bg-3);
+    border-top: 1px solid var(--border-2);
+    font-size: 0.88rem;
+    color: var(--text-1);
+  }
+
+  .map-legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25);
+  }
+
+  .map-legend-count {
+    margin-left: auto;
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.18);
+    color: var(--blue-lt);
+    font-family: var(--font-head);
+    font-weight: 700;
+  }
+
+  :global(.stn-logo-marker) {
+    background: transparent;
+    border: none;
+  }
+
+  :global(.stn-pin) {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transform: scale(var(--mk-scale, 1));
+    transform-origin: center left;
+    white-space: nowrap;
+  }
+
+  :global(.stn-pin-ico) {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #04111f;
+    border: 2px solid #3b82f6;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  :global(.stn-pin-ico img) {
+    width: 20px;
+    height: 20px;
+    object-fit: contain;
+  }
+
+  :global(.stn-pin-label) {
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(4, 17, 31, 0.9);
+    border: 1px solid rgba(59, 130, 246, 0.45);
+    color: #f0f6ff;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  :global(.map-popup h4) {
+    margin: 0 0 6px;
+    font-size: 14px;
+    color: #04111f;
+  }
+
+  :global(.map-popup p) {
+    margin: 3px 0;
+    font-size: 12.5px;
+    color: #334155;
+  }
+
+  :global(.map-route-btn) {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #2563eb;
+    color: #ffffff !important;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .anggota-tools {
+    margin-bottom: 1.4rem;
+  }
+
+  .anggota-search {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 480px;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-3);
+    border: 1px solid var(--border-2);
+    color: var(--text-3);
+  }
+
+  .anggota-search:focus-within {
+    border-color: var(--blue);
+  }
+
+  .anggota-search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text-1);
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-2);
+    background: var(--bg-3);
+  }
+
+  .anggota-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.93rem;
+  }
+
+  .anggota-table th {
+    padding: 1rem 1.15rem;
+    background: var(--bg-0);
+    color: var(--text-1);
+    font-family: var(--font-head);
+    font-size: 0.84rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border-2);
+  }
+
+  .anggota-table td {
+    padding: 0.95rem 1.15rem;
+    border-bottom: 1px solid var(--border-1);
+    color: var(--text-2);
+    vertical-align: top;
+  }
+
+  .anggota-table tr:last-child td {
+    border-bottom: none;
+  }
+
+  .col-no {
+    width: 56px;
+    color: var(--text-3);
+  }
+
+  :global(.cell-strong) {
+    color: var(--text-1);
+    font-weight: 600;
+  }
+
+  .anggota-empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 2rem 1rem;
+    color: var(--text-3);
+  }
+
+  .anggota-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 1.25rem;
+  }
+
+  .anggota-count-info {
+    font-size: 0.88rem;
+    color: var(--text-3);
+  }
+
+  @media (max-width: 720px) {
+    #stnMap {
+      height: 360px;
+    }
+
+    .anggota-table thead {
+      display: none;
+    }
+
+    .anggota-table,
+    .anggota-table tbody,
+    .anggota-table tr,
+    .anggota-table td {
+      display: block;
+      width: 100%;
+    }
+
+    .anggota-table tr {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-2);
+    }
+
+    .anggota-table td {
+      padding: 0.25rem 0;
+      border: none;
+    }
+
+    .anggota-table td.col-no {
+      font-size: 0.8rem;
+      margin-bottom: 0.2rem;
+    }
+  }
+</style>
+

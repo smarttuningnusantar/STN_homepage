@@ -1,0 +1,99 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { site } from '../data/site';
+import Navbar from '../components/Navbar.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  schema?: Record<string, unknown>;
+}
+
+const {
+  title,
+  description = site.description,
+  ogType = 'website',
+  ogImage = site.ogImage,
+  schema,
+} = Astro.props;
+
+const canonicalUrl = new URL(Astro.url.pathname, site.url).toString();
+const ogImageUrl = new URL(ogImage, site.url).toString();
+
+const defaultSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'EducationalOrganization',
+  name: site.name,
+  alternateName: site.acronym,
+  description: site.description,
+  url: site.url,
+  email: site.kontak.email,
+  logo: new URL(site.ogImage, site.url).toString(),
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: 'Perumahan Grand Duta Blok D Nomor 12 RT. 000 RW. 000, Kel. Kemantren, Kec. Sumber',
+    addressLocality: 'Kab. Cirebon',
+    addressRegion: 'Jawa Barat',
+    addressCountry: 'ID',
+  },
+  telephone: site.kontak.whatsapp.map((w) => w.label),
+};
+
+const jsonLd = JSON.stringify(schema ?? defaultSchema);
+---
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonicalUrl} />
+
+  <!-- OpenGraph & Social Preview -->
+  <meta property="og:type" content={ogType} />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:site_name" content={site.name} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonicalUrl} />
+  <meta property="og:image" content={ogImageUrl} />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogImageUrl} />
+
+  <!-- Favicon & RSS -->
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon_io/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon_io/favicon-16x16.png" />
+  <link rel="manifest" href="/favicon_io/site.webmanifest" />
+  <link rel="shortcut icon" href="/favicon_io/favicon.ico" />
+  <link rel="alternate" type="application/rss+xml" title={`RSS ${site.name}`} href="/rss.xml" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Montserrat:wght@600..900&display=swap"
+    rel="stylesheet"
+  />
+
+  <script type="application/ld+json" set:html={jsonLd} />
+  <slot name="head" />
+</head>
+<body>
+  <Navbar />
+  <main>
+    <slot />
+  </main>
+  <Footer />
+</body>
+</html>
+

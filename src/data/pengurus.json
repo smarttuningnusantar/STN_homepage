@@ -1,0 +1,48 @@
+{
+  "visi": "Menjadi pusat unggulan edukasi otomotif digital terdepan di Indonesia dalam mencetak teknisi yang profesional, inovatif, dan mandiri secara ekonomi.",
+  "misi": [
+    {
+      "num": "01",
+      "text": "Menyelenggarakan pelatihan teknologi injeksi dan digitalisasi otomotif yang terjangkau dan dapat diakses seluruh kalangan."
+    },
+    {
+      "num": "02",
+      "text": "Mengembangkan kurikulum inovatif berbasis analisis ECU Data Stream yang relevan dengan kebutuhan industri."
+    },
+    {
+      "num": "03",
+      "text": "Membangun ekosistem komunitas teknisi yang solid melalui bimbingan studi kasus masalah real di lapangan."
+    },
+    {
+      "num": "04",
+      "text": "Memberdayakan ekonomi mekanik nusantara agar mampu bersaing dan berkembang mandiri di era digital."
+    }
+  ],
+  "ketua": {
+    "role": "Ketua Yayasan",
+    "name": "Bambang Tri Saputra",
+    "initials": "BTS",
+    "desc": "Pemimpin & Penanggungjawab Utama"
+  },
+  "anggota": [
+    {
+      "role": "Sekretaris",
+      "name": "Ahmad Sidik",
+      "initials": "AS",
+      "desc": "Administrasi & Dokumentasi"
+    },
+    {
+      "role": "Humas",
+      "name": "Asep Budi Asikin",
+      "initials": "ABA",
+      "desc": "Hubungan Masyarakat"
+    },
+    {
+      "role": "Pengawas",
+      "name": "Herlian Putra",
+      "initials": "HP",
+      "desc": "Pengawasan & Kepatuhan"
+    }
+  ]
+}
+

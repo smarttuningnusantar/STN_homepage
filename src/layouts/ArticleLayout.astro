@@ -1,0 +1,317 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  post: CollectionEntry<'artikel'>;
+  headings?: Heading[];
+  readingMinutes: number;
+  relatedPosts?: CollectionEntry<'artikel'>[];
+}
+
+const { post, headings = [], readingMinutes, relatedPosts = [] } = Astro.props;
+const { title, description, pubDate, updatedDate, category, author, tags } = post.data;
+
+const formatDate = (date: Date) =>
+  new Intl.DateTimeFormat('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(date);
+
+const articleUrl = new URL(`/artikel/${post.id}/`, site.url).toString();
+const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(`${title} — ${articleUrl}`)}`;
+const tocHeadings = headings.filter((h) => h.depth === 2);
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: title,
+  description,
+  datePublished: pubDate.toISOString(),
+  ...(updatedDate ? { dateModified: updatedDate.toISOString() } : {}),
+  author: {
+    '@type': 'Organization',
+    name: author,
+  },
+  publisher: {
+    '@type': 'EducationalOrganization',
+    name: site.name,
+    url: site.url,
+    logo: {
+      '@type': 'ImageObject',
+      url: new URL(site.ogImage, site.url).toString(),
+    },
+  },
+  mainEntityOfPage: {
+    '@type': 'WebPage',
+    '@id': articleUrl,
+  },
+};
+---
+
+<BaseLayout
+  title={`${title} | ${site.shortName}`}
+  description={description}
+  ogType="article"
+  schema={articleSchema}
+>
+  <section class="subpage-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Beranda</a>
+        <span>/</span>
+        <a href="/artikel">Artikel</a>
+        <span>/</span>
+        <span>{category}</span>
+      </nav>
+
+      <div class="article-badge">{category}</div>
+      <h1>{title}</h1>
+      <p class="subpage-lead">{description}</p>
+
+      <div class="article-meta">
+        <span><Icon name="user" size={15} /> {author}</span>
+        <span><Icon name="calendar" size={15} /> {formatDate(pubDate)}</span>
+        <span><Icon name="clock" size={15} /> {readingMinutes} menit baca</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="container article-shell">
+      <article class="article-main">
+        {tocHeadings.length > 1 && (
+          <aside class="toc-box" aria-label="Daftar Isi Artikel">
+            <div class="toc-title">
+              <Icon name="book" size={16} />
+              <span>Daftar Isi</span>
+            </div>
+            <ul>
+              {tocHeadings.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        )}
+
+        <div class="prose">
+          <slot />
+        </div>
+
+        {tags.length > 0 && (
+          <div class="article-tags">
+            {tags.map((tag) => (
+              <span class="tag-pill">#{tag}</span>
+            ))}
+          </div>
+        )}
+
+        <div class="share-box">
+          <div>
+            <strong>Bagikan Artikel Teknis Ini</strong>
+            <p>Bantu rekan mekanik lain memahami diagnosa berbasis data.</p>
+          </div>
+          <a href={whatsappShareUrl} target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+            <Icon name="whatsapp" size={16} />
+            <span>Bagikan ke WhatsApp</span>
+          </a>
+        </div>
+      </article>
+
+      <aside class="article-sidebar">
+        <div class="card sidebar-cta">
+          <div class="section-tag">Program 6 Bulan</div>
+          <h3>Ingin Mahir Membaca Data Stream ECU?</h3>
+          <p>Pelajari metodologi diagnosa terstruktur langsung bersama instruktur dan Forum Teknisi STN.</p>
+          <a href="/program" class="btn btn-primary btn-sm">Lihat Kurikulum</a>
+        </div>
+
+        <div class="card sidebar-cta">
+          <h3>Cari Bengkel Jaringan STN</h3>
+          <p>Temukan bengkel anggota resmi Yayasan STN di kota Anda melalui peta interaktif.</p>
+          <a href="/anggota" class="btn btn-outline btn-sm">Buka Peta Anggota</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {relatedPosts.length > 0 && (
+    <section class="sect-alt">
+      <div class="container">
+        <div class="section-header">
+          <div class="section-tag">Bacaan Terkait</div>
+          <h2 class="section-title">Artikel <span class="text-accent">Lainnya</span></h2>
+          <div class="title-bar"></div>
+        </div>
+        <div class="related-grid">
+          {relatedPosts.map((rel) => (
+            <ArticleCard post={rel} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .article-badge {
+    display: inline-block;
+    padding: 0.3rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid var(--border-accent);
+    color: var(--blue-lt);
+    font-family: var(--font-head);
+    font-size: 0.78rem;
+    font-weight: 700;
+    margin-bottom: 0.9rem;
+  }
+
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+    font-size: 0.9rem;
+    color: var(--text-3);
+  }
+
+  .article-meta span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .article-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 310px;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .toc-box {
+    background: var(--bg-3);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-md);
+    padding: 1.25rem 1.4rem;
+    margin-bottom: 2rem;
+  }
+
+  .toc-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-head);
+    font-weight: 700;
+    color: var(--text-1);
+    margin-bottom: 0.65rem;
+  }
+
+  .toc-box ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+
+  .toc-box a {
+    font-size: 0.93rem;
+    color: var(--text-2);
+  }
+
+  .toc-box a:hover {
+    color: var(--blue-lt);
+  }
+
+  .article-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border-1);
+  }
+
+  .tag-pill {
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    background: var(--bg-3);
+    border: 1px solid var(--border-2);
+    font-size: 0.82rem;
+    color: var(--text-2);
+  }
+
+  .share-box {
+    margin-top: 2rem;
+    padding: 1.4rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-3);
+    border: 1px solid var(--border-accent);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .share-box strong {
+    display: block;
+    color: var(--text-1);
+    font-family: var(--font-head);
+  }
+
+  .share-box p {
+    font-size: 0.9rem;
+    margin: 0.15rem 0 0;
+  }
+
+  .article-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    position: sticky;
+    top: 96px;
+  }
+
+  .sidebar-cta h3 {
+    font-size: 1.12rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .sidebar-cta p {
+    font-size: 0.92rem;
+    margin-bottom: 1.1rem;
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 960px) {
+    .article-shell {
+      grid-template-columns: 1fr;
+    }
+
+    .article-sidebar {
+      position: static;
+    }
+
+    .related-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+

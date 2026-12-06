@@ -1,0 +1,151 @@
+---
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+---
+
+<div class="legal-card">
+  <div class="legal-header">
+    <div class="legal-header-icon">
+      <Icon name="shield" size={24} />
+    </div>
+    <div>
+      <h3>Legalitas Resmi Yayasan</h3>
+      <p>Dokumen Negara yang Sah &amp; Terverifikasi</p>
+    </div>
+  </div>
+
+  <ul class="legal-items">
+    <li class="legal-item">
+      <span class="legal-icon"><Icon name="file" size={18} /></span>
+      <div>
+        <span class="legal-key">SK Kemenkumham RI</span>
+        <span class="legal-val">{site.legalitas.skKemenkumham}</span>
+      </div>
+    </li>
+    <li class="legal-item">
+      <span class="legal-icon"><Icon name="stamp" size={18} /></span>
+      <div>
+        <span class="legal-key">Akta Notaris</span>
+        <span class="legal-val">{site.legalitas.aktaNotaris}</span>
+        <span class="legal-sub">{site.legalitas.notaris}</span>
+      </div>
+    </li>
+    <li class="legal-item">
+      <span class="legal-icon"><Icon name="id-card" size={18} /></span>
+      <div>
+        <span class="legal-key">NPWP Yayasan</span>
+        <span class="legal-val">{site.legalitas.npwp}</span>
+      </div>
+    </li>
+  </ul>
+
+  <div class="legal-footer-badge">
+    <Icon name="check-circle" size={16} />
+    <span>Dokumen dapat diverifikasi secara resmi</span>
+  </div>
+</div>
+
+<style>
+  .legal-card {
+    background: linear-gradient(145deg, rgba(10, 30, 53, 0.96), rgba(7, 22, 38, 0.96));
+    border: 1px solid var(--border-accent);
+    border-radius: var(--radius-lg);
+    padding: 2rem;
+    box-shadow: 0 24px 48px -24px rgba(2, 11, 22, 0.9);
+  }
+
+  .legal-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 1.35rem;
+    border-bottom: 1px solid var(--border-2);
+  }
+
+  .legal-header-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--radius-md);
+    background: rgba(59, 130, 246, 0.16);
+    border: 1px solid var(--border-accent);
+    color: var(--blue-lt);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .legal-header h3 {
+    font-size: 1.15rem;
+  }
+
+  .legal-header p {
+    font-size: 0.86rem;
+    color: var(--text-3);
+  }
+
+  .legal-items {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    margin: 1.4rem 0;
+  }
+
+  .legal-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.9rem;
+  }
+
+  .legal-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-1);
+    border: 1px solid var(--border-2);
+    color: var(--blue);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+  }
+
+  .legal-key {
+    display: block;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-3);
+  }
+
+  .legal-val {
+    display: block;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.98rem;
+    color: var(--text-1);
+  }
+
+  .legal-sub {
+    display: block;
+    font-size: 0.86rem;
+    color: var(--text-2);
+    margin-top: 0.1rem;
+  }
+
+  .legal-footer-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-sm);
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.25);
+    color: #86efac;
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+</style>
+

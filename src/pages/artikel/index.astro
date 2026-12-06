@@ -1,0 +1,159 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import Icon from '../../components/Icon.astro';
+import { site } from '../../data/site';
+
+const posts = (await getCollection('artikel', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const categories = ['Semua', 'Berita Yayasan', 'Edukasi ECU', 'Studi Kasus Diagnosa'] as const;
+---
+
+<BaseLayout
+  title={`Artikel & Edukasi Teknis | ${site.name}`}
+  description="Kumpulan artikel edukasi Data Stream ECU, studi kasus diagnosa kendaraan, dan berita resmi Yayasan Smart Tuning Nusantara."
+>
+  <section class="subpage-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Beranda</a>
+        <span>/</span>
+        <span>Artikel</span>
+      </nav>
+      <div class="section-tag">Publikasi Resmi</div>
+      <h1>Artikel &amp; <span class="text-accent">Jurnal Teknis STN</span></h1>
+      <p class="subpage-lead">
+        Panduan analisis Data Stream ECU, studi kasus troubleshooting lapangan, serta kabar resmi
+        kegiatan Yayasan Smart Tuning Nusantara.
+      </p>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="container">
+      <div class="filter-bar">
+        <div class="filter-pills" role="tablist" aria-label="Filter kategori artikel">
+          {categories.map((cat, idx) => (
+            <button
+              type="button"
+              class:list={['filter-pill', { active: idx === 0 }]}
+              data-category={cat}
+              role="tab"
+              aria-selected={idx === 0 ? 'true' : 'false'}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+
+        <a href="/rss.xml" class="btn btn-outline btn-sm">
+          <Icon name="external-link" size={15} />
+          <span>RSS Feed</span>
+        </a>
+      </div>
+
+      <div class="articles-grid" id="artikelGrid">
+        {posts.map((post) => (
+          <div class="article-slot" data-category={post.data.category}>
+            <ArticleCard post={post} />
+          </div>
+        ))}
+      </div>
+
+      <p class="empty-note" id="artikelEmpty" hidden>
+        Belum ada artikel pada kategori ini.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-pill');
+  const slots = document.querySelectorAll<HTMLElement>('.article-slot');
+  const emptyNote = document.getElementById('artikelEmpty');
+
+  buttons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.category || 'Semua';
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+
+      let visible = 0;
+      slots.forEach((slot) => {
+        const match = target === 'Semua' || slot.dataset.category === target;
+        slot.hidden = !match;
+        if (match) visible += 1;
+      });
+
+      if (emptyNote) emptyNote.hidden = visible > 0;
+    });
+  });
+</script>
+
+<style>
+  .filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .filter-pill {
+    padding: 0.55rem 1.05rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-2);
+    background: var(--bg-3);
+    color: var(--text-2);
+    font-family: var(--font-head);
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition), color var(--transition);
+  }
+
+  .filter-pill:hover,
+  .filter-pill.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #ffffff;
+  }
+
+  .articles-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .empty-note {
+    margin-top: 2rem;
+    text-align: center;
+    color: var(--text-3);
+  }
+
+  @media (max-width: 960px) {
+    .articles-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .articles-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+

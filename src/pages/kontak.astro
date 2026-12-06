@@ -1,0 +1,128 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LegalCard from '../components/LegalCard.astro';
+import Icon from '../components/Icon.astro';
+import { site, buildWhatsAppUrl } from '../data/site';
+
+const waProgramUrl = buildWhatsAppUrl(
+  'Halo Yayasan STN, saya ingin bertanya tentang pendaftaran Program Master Teknisi Digital 6 Bulan.'
+);
+const waKemitraanUrl = buildWhatsAppUrl(
+  'Halo Yayasan STN, saya ingin menghubungi pengurus terkait kerja sama atau informasi bengkel anggota.',
+  1
+);
+---
+
+<BaseLayout
+  title={`Kontak & Sekretariat Resmi | ${site.name}`}
+  description={`Hubungi sekretariat resmi ${site.name} di Cirebon melalui email ${site.kontak.email} atau WhatsApp Support.`}
+>
+  <section class="subpage-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Beranda</a>
+        <span>/</span>
+        <span>Kontak</span>
+      </nav>
+      <div class="section-tag">Layanan Informasi</div>
+      <h1>Hubungi <span class="text-accent">Sekretariat Resmi</span></h1>
+      <p class="subpage-lead">
+        Konsultasikan pendaftaran program pelatihan, informasi jaringan bengkel anggota, maupun
+        kemitraan pendidikan bersama tim {site.name}.
+      </p>
+    </div>
+  </section>
+
+  <section class="sect">
+    <div class="container contact-grid">
+      <div class="contact-cards">
+        <div class="card contact-card">
+          <div class="c-icon"><Icon name="map-pin" size={22} /></div>
+          <h3>Alamat Sekretariat</h3>
+          <p>{site.sekretariat}</p>
+        </div>
+
+        <div class="card contact-card">
+          <div class="c-icon"><Icon name="mail" size={22} /></div>
+          <h3>Email Resmi</h3>
+          <p>
+            <a href={`mailto:${site.kontak.email}`}>{site.kontak.email}</a>
+          </p>
+        </div>
+
+        <div class="card contact-card">
+          <div class="c-icon green"><Icon name="whatsapp" size={22} /></div>
+          <h3>WhatsApp Support</h3>
+          <p>Pilih salah satu nomor resmi berikut untuk respon cepat:</p>
+          <div class="wa-actions">
+            <a href={waProgramUrl} target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+              <Icon name="whatsapp" size={16} />
+              <span>{site.kontak.whatsapp[0].label} (Info Program)</span>
+            </a>
+            <a href={waKemitraanUrl} target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+              <Icon name="whatsapp" size={16} />
+              <span>{site.kontak.whatsapp[1].label} (Support &amp; Anggota)</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <LegalCard />
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 2.5rem;
+    align-items: start;
+  }
+
+  .contact-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .contact-card h3 {
+    font-size: 1.15rem;
+    margin: 0.75rem 0 0.4rem;
+  }
+
+  .c-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid var(--border-accent);
+    color: var(--blue-lt);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .c-icon.green {
+    background: rgba(34, 197, 94, 0.14);
+    border-color: rgba(34, 197, 94, 0.35);
+    color: #86efac;
+  }
+
+  .wa-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+    margin-top: 1rem;
+  }
+
+  @media (max-width: 900px) {
+    .contact-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+

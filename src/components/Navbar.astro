@@ -1,0 +1,238 @@
+---
+import { site } from '../data/site';
+import Icon from './Icon.astro';
+
+const pathname = Astro.url.pathname;
+const isActive = (href: string) => {
+  if (href === '/') return pathname === '/';
+  return pathname === href || pathname.startsWith(href + '/');
+};
+---
+
+<header class="navbar" id="navbar">
+  <div class="container nav-wrap">
+    <a href="/" class="brand" aria-label={site.name}>
+      <img
+        src="/images/logo-stn.webp"
+        alt="Logo Yayasan Smart Tuning Nusantara"
+        class="brand-logo"
+        width="88"
+        height="65"
+        decoding="async"
+      />
+      <div class="brand-name">
+        <span class="brand-primary">{site.shortName}</span>
+        <span class="brand-secondary">{site.subtitle}</span>
+      </div>
+    </a>
+
+    <nav aria-label="Navigasi Utama">
+      <ul class="nav-menu" id="navMenu">
+        {site.nav.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class:list={['nav-link', { active: isActive(item.href) }]}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+        <li>
+          <a href={site.kontak.whatsapp[0].href} target="_blank" rel="noopener" class="btn-nav">
+            <Icon name="whatsapp" size={16} />
+            <span>Konsultasi</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+    <button
+      type="button"
+      class="nav-toggle"
+      id="navToggle"
+      aria-label="Buka menu navigasi"
+      aria-expanded="false"
+      aria-controls="navMenu"
+    >
+      <Icon name="menu" size={22} />
+    </button>
+  </div>
+</header>
+
+<script>
+  const toggle = document.getElementById('navToggle');
+  const menu = document.getElementById('navMenu');
+  if (toggle && menu) {
+    const closeMenu = () => {
+      menu.classList.remove('open');
+      toggle.setAttribute('aria-expanded', 'false');
+    };
+    toggle.addEventListener('click', () => {
+      const open = menu.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(open));
+    });
+    menu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', closeMenu);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeMenu();
+    });
+  }
+</script>
+
+<style>
+  .navbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    background: rgba(2, 11, 22, 0.86);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border-1);
+  }
+
+  .nav-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    min-height: 74px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text-1);
+    flex-shrink: 0;
+  }
+
+  .brand-logo {
+    width: 56px;
+    height: auto;
+    object-fit: contain;
+  }
+
+  .brand-name {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.15;
+  }
+
+  .brand-primary {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--text-1);
+  }
+
+  .brand-secondary {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--blue-lt);
+    letter-spacing: 0.04em;
+  }
+
+  .nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .nav-link {
+    display: inline-block;
+    padding: 0.5rem 0.8rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-head);
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+
+  .nav-link:hover,
+  .nav-link.active {
+    color: var(--text-1);
+    background: rgba(59, 130, 246, 0.14);
+  }
+
+  .nav-link.active {
+    color: var(--blue-lt);
+  }
+
+  .btn-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-left: 0.5rem;
+    padding: 0.55rem 1.05rem;
+    border-radius: var(--radius-sm);
+    background: var(--blue);
+    color: #ffffff;
+    font-family: var(--font-head);
+    font-size: 0.86rem;
+    font-weight: 700;
+  }
+
+  .btn-nav:hover {
+    background: var(--blue-hover);
+    color: #ffffff;
+  }
+
+  .nav-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-3);
+    border: 1px solid var(--border-2);
+    color: var(--text-1);
+    cursor: pointer;
+  }
+
+  @media (max-width: 960px) {
+    .nav-toggle {
+      display: inline-flex;
+    }
+
+    .nav-menu {
+      position: fixed;
+      top: 74px;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      align-items: stretch;
+      padding: 1rem 4%;
+      gap: 0.35rem;
+      background: rgba(4, 17, 31, 0.98);
+      border-bottom: 1px solid var(--border-2);
+      transform: translateY(-16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.2s var(--ease), opacity 0.2s var(--ease);
+    }
+
+    .nav-menu.open {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .nav-link {
+      padding: 0.75rem 0.9rem;
+    }
+
+    .btn-nav {
+      margin-left: 0;
+      margin-top: 0.4rem;
+      justify-content: center;
+      padding: 0.78rem 1rem;
+    }
+  }
+</style>
+

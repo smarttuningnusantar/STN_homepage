@@ -1,0 +1,354 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import type { IconName } from '../data/icons';
+import { site, buildWhatsAppUrl } from '../data/site';
+import programData from '../data/program.json';
+
+const waDaftarUrl = buildWhatsAppUrl(
+  'Halo Sekretariat Yayasan STN, saya ingin mendaftar / menanyakan jadwal angkatan terbaru Program Master Teknisi Digital 6 Bulan.'
+);
+---
+
+<BaseLayout
+  title={`Program & Kurikulum 6 Bulan | ${site.name}`}
+  description="Detail kurikulum 5 modul Master Teknisi Digital 6 Bulan, metode Blended Mentorship 3 fase, alur pendaftaran, dan FAQ Yayasan STN."
+>
+  <section class="subpage-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Beranda</a>
+        <span>/</span>
+        <span>Program &amp; Kurikulum</span>
+      </nav>
+      <div class="section-tag">Kurikulum Unggulan</div>
+      <h1>{programData.programTitle}</h1>
+      <p class="subpage-lead">{programData.programDesc}</p>
+    </div>
+  </section>
+
+  <!-- 5 MODUL KURIKULUM -->
+  <section class="sect">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">5 Modul Teknis</div>
+        <h2 class="section-title">Materi Pembelajaran <span class="text-accent">Terstruktur</span></h2>
+        <div class="title-bar"></div>
+      </div>
+
+      <div class="modules-grid">
+        {programData.modules.map((mod) => (
+          <article class:list={['card module-card', { 'module-highlight': mod.highlight }]}>
+            <div class="module-top">
+              <div class="module-icon">
+                <Icon name={mod.icon as IconName} size={22} />
+              </div>
+              <div class="module-badges">
+                {mod.badge && <span class="badge-star">{mod.badge}</span>}
+                <span class="module-num">{mod.num}</span>
+              </div>
+            </div>
+            <h3>{mod.title}</h3>
+            <p>{mod.description}</p>
+            <div class="module-tags">
+              {mod.tags.map((tag) => (
+                <span>{tag}</span>
+              ))}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- METODE BLENDED MENTORSHIP -->
+  <section class="sect-alt">
+    <div class="container">
+      <div class="section-header-center">
+        <div class="section-tag">Cara Belajar</div>
+        <h2 class="section-title">Ekosistem <span class="text-accent">Blended Mentorship</span></h2>
+        <div class="title-bar center"></div>
+        <p class="section-desc">
+          Menggabungkan fleksibilitas kelas daring, pendampingan kasus bengkel harian, dan validasi
+          kompetensi praktik langsung.
+        </p>
+      </div>
+
+      <div class="methods-grid">
+        {programData.methods.map((m) => (
+          <article class="card method-card">
+            <div class:list={['method-icon', `tone-${m.tone}`]}>
+              <Icon name={m.icon as IconName} size={22} />
+            </div>
+            <span class:list={['phase-pill', `tone-${m.tone}`]}>{m.phase}</span>
+            <h3>{m.title}</h3>
+            <p>{m.description}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ALUR PENDAFTARAN -->
+  <section class="sect">
+    <div class="container">
+      <div class="section-header-center">
+        <div class="section-tag">Pendaftaran Peserta</div>
+        <h2 class="section-title">Alur Bergabung ke <span class="text-accent">Program STN</span></h2>
+        <div class="title-bar center"></div>
+      </div>
+
+      <div class="steps-grid">
+        {programData.registrationSteps.map((s) => (
+          <div class="card step-card">
+            <span class="step-num">{s.step}</span>
+            <h3>{s.title}</h3>
+            <p>{s.description}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="daftar-cta">
+        <a href={waDaftarUrl} target="_blank" rel="noopener" class="btn btn-primary">
+          <Icon name="whatsapp" size={18} />
+          <span>Konsultasi &amp; Daftar via WhatsApp</span>
+        </a>
+        <a href="/anggota" class="btn btn-outline">
+          <Icon name="map-pin" size={18} />
+          <span>Lihat Jaringan Bengkel</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="sect-alt">
+    <div class="container faq-wrap">
+      <div class="section-header-center">
+        <div class="section-tag">Tanya Jawab</div>
+        <h2 class="section-title">Pertanyaan yang Sering <span class="text-accent">Diajukan</span></h2>
+        <div class="title-bar center"></div>
+      </div>
+
+      <div class="faq-list">
+        {programData.faqs.map((faq) => (
+          <details class="faq-item">
+            <summary>{faq.question}</summary>
+            <p>{faq.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .module-highlight {
+    grid-column: 1 / -1;
+    border-color: var(--border-accent);
+    background: linear-gradient(145deg, rgba(13, 36, 68, 0.94), rgba(10, 30, 53, 0.96));
+  }
+
+  .module-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .module-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-sm);
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid var(--border-accent);
+    color: var(--blue-lt);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .module-badges {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .module-num {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 1.15rem;
+    color: var(--text-3);
+  }
+
+  .badge-star {
+    padding: 0.22rem 0.7rem;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fcd34d;
+    font-size: 0.76rem;
+    font-weight: 700;
+  }
+
+  .module-card h3 {
+    font-size: 1.22rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .module-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.15rem;
+  }
+
+  .module-tags span {
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    background: var(--bg-1);
+    border: 1px solid var(--border-2);
+    font-size: 0.8rem;
+    color: var(--blue-lt);
+  }
+
+  .methods-grid,
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .method-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: var(--radius-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1rem;
+  }
+
+  .method-icon.tone-blue {
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid var(--border-accent);
+    color: var(--blue-lt);
+  }
+
+  .method-icon.tone-green {
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #86efac;
+  }
+
+  .method-icon.tone-gold {
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fcd34d;
+  }
+
+  .phase-pill {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    margin-bottom: 0.55rem;
+  }
+
+  .phase-pill.tone-blue { color: var(--blue-lt); }
+  .phase-pill.tone-green { color: #86efac; }
+  .phase-pill.tone-gold { color: #fcd34d; }
+
+  .method-card h3,
+  .step-card h3 {
+    font-size: 1.14rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .step-num {
+    display: inline-block;
+    font-family: var(--font-head);
+    font-weight: 900;
+    font-size: 1.4rem;
+    color: var(--blue);
+    margin-bottom: 0.65rem;
+  }
+
+  .daftar-cta {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 2.5rem;
+  }
+
+  .faq-wrap {
+    max-width: 820px;
+  }
+
+  .faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .faq-item {
+    background: var(--bg-3);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-md);
+    padding: 1.1rem 1.35rem;
+  }
+
+  .faq-item[open] {
+    border-color: var(--border-accent);
+    background: var(--bg-4);
+  }
+
+  .faq-item summary {
+    cursor: pointer;
+    font-family: var(--font-head);
+    font-weight: 700;
+    color: var(--text-1);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item summary::after {
+    content: '+';
+    font-size: 1.25rem;
+    color: var(--blue-lt);
+    flex-shrink: 0;
+  }
+
+  .faq-item[open] summary::after {
+    content: '−';
+  }
+
+  .faq-item p {
+    margin-top: 0.85rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--border-1);
+    font-size: 0.95rem;
+  }
+
+  @media (max-width: 900px) {
+    .modules-grid,
+    .methods-grid,
+    .steps-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
