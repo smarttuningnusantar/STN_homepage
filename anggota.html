@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Peta & Daftar Bengkel Anggota | Yayasan Smart Tuning Nusantara (STN)</title>
+    <meta name="description" content="Peta sebaran dan direktori resmi bengkel anggota Yayasan Smart Tuning Nusantara di seluruh Indonesia.">
+
+    <!-- Favicon -->
+    <link rel="apple-touch-icon" sizes="180x180" href="favicon_io/apple-touch-icon.png?v=8">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon_io/favicon-32x32.png?v=8">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon_io/favicon-16x16.png?v=8">
+    <link rel="manifest" href="favicon_io/site.webmanifest">
+    <link rel="shortcut icon" href="favicon_io/favicon.ico?v=8">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Montserrat:wght@600..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="fonts/icons.css?v=8">
+    <link rel="preload" href="fonts/fa-solid-subset.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css?v=10">
+</head>
+<body>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="navbar scrolled" id="navbar">
+        <div class="container nav-wrap">
+            <a href="index.html#beranda" class="brand">
+                <img src="logo-stn.webp?v=8" alt="Logo STN" class="brand-img-real" width="88" height="65">
+                <div class="brand-name">
+                    <span class="brand-primary">Smart Tuning</span>
+                    <span class="brand-secondary">Nusantara</span>
+                </div>
+            </a>
+            <ul class="nav-menu" id="navMenu">
+                <li><a href="index.html#beranda" class="nav-link">Beranda</a></li>
+                <li><a href="index.html#tentang" class="nav-link">Tentang</a></li>
+                <li><a href="index.html#visi-misi" class="nav-link">Visi & Misi</a></li>
+                <li><a href="index.html#kurikulum" class="nav-link">Kurikulum</a></li>
+                <li><a href="index.html#metode" class="nav-link">Metode</a></li>
+                <li><a href="anggota.html" class="nav-link active">Anggota</a></li>
+                <li><a href="index.html#kontak" class="btn-nav">Hubungi Kami</a></li>
+            </ul>
+            <button class="nav-hamburger" id="navToggle" aria-label="Menu">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ===== SUBPAGE HERO ===== -->
+    <section class="subpage-hero">
+        <div class="container">
+            <a href="index.html" class="subpage-back">
+                <i class="fa-solid fa-chevron-left"></i> Kembali ke Beranda
+            </a>
+            <div class="section-tag">Jaringan Nasional</div>
+            <h1 class="section-title">Jaringan <span class="text-accent">Bengkel Anggota</span></h1>
+            <div class="title-bar"></div>
+            <p class="section-desc">Temukan bengkel anggota resmi Yayasan Smart Tuning Nusantara di seluruh Indonesia melalui peta interaktif dan direktori pencarian.</p>
+            <div class="subpage-actions">
+                <a href="#peta" class="btn btn-primary">
+                    <i class="fa-solid fa-location-dot"></i> Peta Lokasi
+                </a>
+                <a href="#anggota" class="btn btn-outline">
+                    <i class="fa-solid fa-magnifying-glass"></i> Cari di Daftar
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== PETA ANGGOTA ===== -->
+    <section id="peta" class="sect-alt">
+        <div class="container">
+            <div class="section-header-center">
+                <div class="section-tag reveal-up">Jaringan Nasional</div>
+                <h2 class="section-title reveal-up" data-delay="100">Peta Sebaran <span class="text-accent">Bengkel Anggota</span></h2>
+                <div class="title-bar center reveal-up" data-delay="150"></div>
+                <p class="section-desc reveal-up" data-delay="200">Temukan bengkel anggota Smart Tuning Nusantara di seluruh Indonesia. Klik titik lokasi untuk melihat detail bengkel.</p>
+            </div>
+
+            <div class="map-wrap reveal-up" data-delay="200">
+                <div id="stnMap"></div>
+                <div class="map-legend">
+                    <span class="map-legend-dot"></span>
+                    Lokasi Bengkel Anggota
+                    <span class="map-legend-count" id="mapCount">0</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== DAFTAR ANGGOTA ===== -->
+    <section id="anggota" class="sect">
+        <div class="container">
+            <div class="section-header-center">
+                <div class="section-tag reveal-up">Direktori Resmi</div>
+                <h2 class="section-title reveal-up" data-delay="100">Daftar <span class="text-accent">Bengkel Anggota</span></h2>
+                <div class="title-bar center reveal-up" data-delay="150"></div>
+                <p class="section-desc reveal-up" data-delay="200">Daftar lengkap bengkel yang tergabung dalam jaringan Smart Tuning Nusantara.</p>
+            </div>
+
+            <div class="anggota-tools reveal-up" data-delay="150">
+                <div class="anggota-search">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input type="text" id="anggotaSearch" placeholder="Cari nama bengkel, pemilik, atau alamat...">
+                </div>
+            </div>
+
+            <div class="table-wrap reveal-up" data-delay="200">
+                <table class="anggota-table">
+                    <thead>
+                        <tr>
+                            <th class="col-no">No</th>
+                            <th>Nama Bengkel</th>
+                            <th>Alamat</th>
+                            <th>Nama Pemilik</th>
+                        </tr>
+                    </thead>
+                    <tbody id="anggotaTableBody"></tbody>
+                </table>
+                <div class="anggota-empty" id="anggotaEmpty" hidden>
+                    <i class="fa-solid fa-circle-info"></i> Tidak ada anggota yang cocok dengan pencarian.
+                </div>
+            </div>
+
+            <div class="anggota-pagination" id="anggotaPagination">
+                <span class="anggota-count-info" id="anggotaCountInfo"></span>
+                <button type="button" class="btn btn-outline btn-load-more" id="anggotaLoadMoreBtn" hidden>
+                    Tampilkan Lebih Banyak <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===== FOOTER / KONTAK ===== -->
+    <footer id="kontak" class="footer">
+        <div class="footer-wave-top">
+            <svg viewBox="0 0 1440 80" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="#0a1628"/>
+            </svg>
+        </div>
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand-col reveal-up">
+                    <div class="brand footer-brand">
+                        <img src="logo-stn.webp?v=8" alt="Logo STN" class="brand-img-real" width="88" height="65">
+                        <div class="brand-name">
+                            <span class="brand-primary">Smart Tuning</span>
+                            <span class="brand-secondary">Nusantara</span>
+                        </div>
+                    </div>
+                    <p class="footer-tagline">"Mari Bersama Memajukan Dunia Otomotif Indonesia."</p>
+                    <div class="legal-badge">
+                        <i class="fa-solid fa-circle-check"></i>
+                        <span>Terdaftar Resmi Kemenkumham RI</span>
+                    </div>
+                </div>
+                <div class="footer-contact-col reveal-up" data-delay="100">
+                    <h4>Hubungi Kami</h4>
+                    <ul class="contact-list">
+                        <li>
+                            <div class="contact-icon"><i class="fa-solid fa-location-dot"></i></div>
+                            <div>
+                                <strong>Sekretariat Resmi:</strong>
+                                <p>Perumahan Grand Duta Blok D Nomor 12 RT. 000 RW. 000,<br>Kel. Kemantren, Kec. Sumber, Kab. Cirebon, Jawa Barat.</p>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="contact-icon"><i class="fa-solid fa-envelope"></i></div>
+                            <div>
+                                <strong>Email Resmi:</strong>
+                                <p><a href="mailto:admin@smarttuningnusantara.or.id">admin@smarttuningnusantara.or.id</a></p>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="contact-icon"><i class="fa-brands fa-whatsapp"></i></div>
+                            <div>
+                                <strong>WhatsApp Support:</strong>
+                                <p style="margin-top:0.3rem">
+                                    <a href="https://wa.me/6282299434398" target="_blank" rel="noopener" style="display:inline-block; margin-bottom:0.2rem">+62 822-9943-4398</a><br>
+                                    <a href="https://wa.me/6282124552687" target="_blank" rel="noopener">+62 821-2455-2687</a>
+                                </p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+                <div class="footer-links-col reveal-up" data-delay="200">
+                    <h4>Navigasi</h4>
+                    <ul class="footer-nav">
+                        <li><a href="index.html#beranda"><i class="fa-solid fa-chevron-right"></i> Beranda</a></li>
+                        <li><a href="index.html#tentang"><i class="fa-solid fa-chevron-right"></i> Tentang Kami</a></li>
+                        <li><a href="index.html#visi-misi"><i class="fa-solid fa-chevron-right"></i> Visi & Misi</a></li>
+                        <li><a href="index.html#kurikulum"><i class="fa-solid fa-chevron-right"></i> Kurikulum</a></li>
+                        <li><a href="index.html#metode"><i class="fa-solid fa-chevron-right"></i> Metode Belajar</a></li>
+                        <li><a href="anggota.html"><i class="fa-solid fa-chevron-right"></i> Peta & Daftar Anggota</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Yayasan Smart Tuning Nusantara. Terdaftar Resmi di Kemenkumham RI.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Data & Script (Leaflet dimuat otomatis oleh app.js saat #stnMap mendekati layar) -->
+    <script src="anggota-data.js?v=10" defer></script>
+    <script src="app.js?v=10" defer></script>
+</body>
+</html>
+
