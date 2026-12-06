@@ -1,4 +1,53 @@
 ---
+const profiles = [
+  {
+    id: 'efi',
+    label: 'EFI Bensin',
+    legendA: 'O2 B1S1 (V)',
+    legendB: 'MAP Tracking',
+    axis: ['0.9V', '0.5V', '0.1V'],
+    metrics: [
+      { label: 'RPM', value: '820', note: 'Idle Stabil', ok: false },
+      { label: 'MAP', value: '31 kPa', note: 'Vakum Normal', ok: false },
+      { label: 'STFT', value: '+1.2%', note: 'Campuran Ideal', ok: true },
+      { label: 'ECT', value: '89 °C', note: 'Suhu Kerja', ok: false },
+    ],
+    footerLeft: 'Mode 01 · DTC: 0 Faults',
+    footerRight: 'EFI Data Stream Ready',
+  },
+  {
+    id: 'crdi',
+    label: 'CRDI 2GD',
+    legendA: 'Rail Press (MPa)',
+    legendB: 'SCV Duty (%)',
+    axis: ['180', '90', '25'],
+    metrics: [
+      { label: 'RAIL PRESS', value: '32 MPa', note: 'Idle 25–40 MPa', ok: false },
+      { label: 'SCV DUTY', value: '44%', note: 'Normal 35–55%', ok: true },
+      { label: 'VGT POS', value: '52%', note: 'Idle 40–65%', ok: false },
+      { label: 'MAF', value: '11.4 g/s', note: 'Normal 8–15 g/s', ok: false },
+    ],
+    footerLeft: 'Toyota 2GD-FTV · Idle Warm',
+    footerRight: 'CRDI Reference Active',
+  },
+  {
+    id: 'can',
+    label: 'CAN-Bus',
+    legendA: 'CAN High (Pin 6)',
+    legendB: 'CAN Low (Pin 14)',
+    axis: ['3.5V', '2.5V', '1.5V'],
+    metrics: [
+      { label: 'RESISTANSI', value: '60 Ω', note: '2×120Ω Paralel', ok: true },
+      { label: 'CAN HIGH', value: '2.5→3.5 V', note: 'Pin 6 Aktif', ok: false },
+      { label: 'CAN LOW', value: '2.5→1.5 V', note: 'Pin 14 Aktif', ok: false },
+      { label: 'PIN 16', value: '12.6 V', note: 'B+ Langsung Aki', ok: false },
+    ],
+    footerLeft: 'DLC 16-Pin · ISO 15765-4',
+    footerRight: 'CAN-Bus Sehat & Aman',
+  },
+] as const;
+
+const initial = profiles[0];
 ---
 
 <div class="ecu-panel" data-pause-offscreen aria-label="Simulasi Grafik Live Data Stream ECU">
@@ -10,90 +59,179 @@
     <span class="ecu-badge">ECU · CONNECTED</span>
   </div>
 
+  <div class="ecu-tabs" role="tablist" aria-label="Pilih profil data ECU">
+    {profiles.map((p, idx) => (
+      <button
+        type="button"
+        role="tab"
+        class:list={['ecu-tab', { active: idx === 0 }]}
+        data-profile={p.id}
+        aria-selected={idx === 0 ? 'true' : 'false'}
+      >
+        {p.label}
+      </button>
+    ))}
+  </div>
+
   <div class="ecu-chart-box">
     <div class="ecu-legend">
-      <span class="legend-item"><i class="dot-blue" aria-hidden="true"></i> O2 B1S1 (V)</span>
-      <span class="legend-item"><i class="dot-green" aria-hidden="true"></i> MAP Tracking</span>
+      <span class="legend-item">
+        <i class="dot-blue" aria-hidden="true"></i>
+        <span data-ecu-legend-a>{initial.legendA}</span>
+      </span>
+      <span class="legend-item">
+        <i class="dot-green" aria-hidden="true"></i>
+        <span data-ecu-legend-b>{initial.legendB}</span>
+      </span>
     </div>
 
-    <div class="ecu-viewport">
-      <svg
-        class="ecu-wave ecu-wave-blue"
-        viewBox="0 0 600 110"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <defs>
-          <linearGradient id="ecuBlueFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.34" />
-            <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
-          </linearGradient>
-        </defs>
-        <path
-          d="M0,55 C20,18 30,18 50,55 C70,92 80,92 100,55 C120,18 130,18 150,55 C170,92 180,92 200,55 C220,18 230,18 250,55 C270,92 280,92 300,55 C320,18 330,18 350,55 C370,92 380,92 400,55 C420,18 430,18 450,55 C470,92 480,92 500,55 C520,18 530,18 550,55 C570,92 580,92 600,55 L600,110 L0,110 Z"
-          fill="url(#ecuBlueFill)"
-        />
-        <path
-          d="M0,55 C20,18 30,18 50,55 C70,92 80,92 100,55 C120,18 130,18 150,55 C170,92 180,92 200,55 C220,18 230,18 250,55 C270,92 280,92 300,55 C320,18 330,18 350,55 C370,92 380,92 400,55 C420,18 430,18 450,55 C470,92 480,92 500,55 C520,18 530,18 550,55 C570,92 580,92 600,55"
-          fill="none"
-          stroke="#60a5fa"
-          stroke-width="2.2"
-        />
-      </svg>
+    <div class="ecu-chart-row">
+      <div class="ecu-axis" aria-hidden="true" data-ecu-axis>
+        {initial.axis.map((val) => (
+          <span>{val}</span>
+        ))}
+      </div>
 
-      <svg
-        class="ecu-wave ecu-wave-green"
-        viewBox="0 0 600 110"
-        preserveAspectRatio="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M0,62 C35,44 45,44 75,62 C105,80 115,80 150,62 C185,44 195,44 225,62 C255,80 265,80 300,62 C335,44 345,44 375,62 C405,80 415,80 450,62 C485,44 495,44 525,62 C555,80 565,80 600,62"
-          fill="none"
-          stroke="#22c55e"
-          stroke-width="1.9"
-          stroke-opacity="0.9"
-        />
-      </svg>
+      <div class="ecu-viewport">
+        <svg
+          class="ecu-wave ecu-wave-blue"
+          viewBox="0 0 600 110"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="ecuBlueFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.34" />
+              <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M0,55 C20,18 30,18 50,55 C70,92 80,92 100,55 C120,18 130,18 150,55 C170,92 180,92 200,55 C220,18 230,18 250,55 C270,92 280,92 300,55 C320,18 330,18 350,55 C370,92 380,92 400,55 C420,18 430,18 450,55 C470,92 480,92 500,55 C520,18 530,18 550,55 C570,92 580,92 600,55 L600,110 L0,110 Z"
+            fill="url(#ecuBlueFill)"
+          />
+          <path
+            d="M0,55 C20,18 30,18 50,55 C70,92 80,92 100,55 C120,18 130,18 150,55 C170,92 180,92 200,55 C220,18 230,18 250,55 C270,92 280,92 300,55 C320,18 330,18 350,55 C370,92 380,92 400,55 C420,18 430,18 450,55 C470,92 480,92 500,55 C520,18 530,18 550,55 C570,92 580,92 600,55"
+            fill="none"
+            stroke="#60a5fa"
+            stroke-width="2.2"
+          />
+        </svg>
+
+        <svg
+          class="ecu-wave ecu-wave-green"
+          viewBox="0 0 600 110"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M0,62 C35,44 45,44 75,62 C105,80 115,80 150,62 C185,44 195,44 225,62 C255,80 265,80 300,62 C335,44 345,44 375,62 C405,80 415,80 450,62 C485,44 495,44 525,62 C555,80 565,80 600,62"
+            fill="none"
+            stroke="#22c55e"
+            stroke-width="1.9"
+            stroke-opacity="0.9"
+          />
+        </svg>
+      </div>
     </div>
   </div>
 
-  <div class="ecu-metrics">
-    <div class="metric-card">
-      <span class="metric-label">RPM</span>
-      <strong class="metric-value">820</strong>
-      <span class="metric-note">Idle Stabil</span>
-    </div>
-    <div class="metric-card">
-      <span class="metric-label">MAP</span>
-      <strong class="metric-value">31 kPa</strong>
-      <span class="metric-note">Vakum Normal</span>
-    </div>
-    <div class="metric-card">
-      <span class="metric-label">STFT</span>
-      <strong class="metric-value ok">+1.2%</strong>
-      <span class="metric-note">Campuran Ideal</span>
-    </div>
-    <div class="metric-card">
-      <span class="metric-label">ECT</span>
-      <strong class="metric-value">89 °C</strong>
-      <span class="metric-note">Suhu Kerja</span>
-    </div>
+  <div class="ecu-metrics" data-ecu-metrics>
+    {initial.metrics.map((m) => (
+      <div class="metric-card">
+        <span class="metric-label">{m.label}</span>
+        <strong class:list={['metric-value', { ok: m.ok }]}>{m.value}</strong>
+        <span class="metric-note">{m.note}</span>
+      </div>
+    ))}
   </div>
 
   <div class="ecu-footer">
-    <span>DTC: 0 Faults</span>
-    <span>Data Stream Analysis Ready</span>
+    <span data-ecu-footer-left>{initial.footerLeft}</span>
+    <span data-ecu-footer-right>{initial.footerRight}</span>
   </div>
+
+  <script type="application/json" data-ecu-profiles set:html={JSON.stringify(profiles)} />
 </div>
+
+<script>
+  document.querySelectorAll('.ecu-panel').forEach((panel) => {
+    const raw = panel.querySelector('[data-ecu-profiles]')?.textContent;
+    if (!raw) return;
+    const profiles = JSON.parse(raw) as Array<{
+      id: string;
+      legendA: string;
+      legendB: string;
+      axis: string[];
+      metrics: Array<{ label: string; value: string; note: string; ok: boolean }>;
+      footerLeft: string;
+      footerRight: string;
+    }>;
+
+    const tabs = panel.querySelectorAll<HTMLButtonElement>('.ecu-tab');
+    const legendA = panel.querySelector('[data-ecu-legend-a]');
+    const legendB = panel.querySelector('[data-ecu-legend-b]');
+    const axisEl = panel.querySelector('[data-ecu-axis]');
+    const metricCards = panel.querySelectorAll('.metric-card');
+    const footerLeft = panel.querySelector('[data-ecu-footer-left]');
+    const footerRight = panel.querySelector('[data-ecu-footer-right]');
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const profile = profiles.find((p) => p.id === tab.dataset.profile);
+        if (!profile) return;
+
+        tabs.forEach((t) => {
+          const active = t === tab;
+          t.classList.toggle('active', active);
+          t.setAttribute('aria-selected', String(active));
+        });
+
+        if (legendA) legendA.textContent = profile.legendA;
+        if (legendB) legendB.textContent = profile.legendB;
+        if (axisEl) {
+          axisEl.querySelectorAll('span').forEach((sp, i) => {
+            if (profile.axis[i] !== undefined) sp.textContent = profile.axis[i];
+          });
+        }
+        metricCards.forEach((card, i) => {
+          const m = profile.metrics[i];
+          if (!m) return;
+          const lbl = card.querySelector('.metric-label');
+          const val = card.querySelector('.metric-value');
+          const note = card.querySelector('.metric-note');
+          if (lbl) lbl.textContent = m.label;
+          if (val) {
+            val.textContent = m.value;
+            val.classList.toggle('ok', Boolean(m.ok));
+          }
+          if (note) note.textContent = m.note;
+        });
+        if (footerLeft) footerLeft.textContent = profile.footerLeft;
+        if (footerRight) footerRight.textContent = profile.footerRight;
+      });
+    });
+  });
+</script>
 
 <style>
   .ecu-panel {
-    background: linear-gradient(155deg, rgba(10, 30, 53, 0.94), rgba(4, 17, 31, 0.96));
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(155deg, rgba(10, 30, 53, 0.95), rgba(4, 17, 31, 0.97));
     border: 1px solid var(--border-accent);
     border-radius: var(--radius-lg);
-    padding: 1.25rem;
+    padding: 1.15rem 1.2rem;
     box-shadow: 0 24px 54px -26px rgba(2, 11, 22, 0.95), 0 0 0 1px rgba(126, 179, 255, 0.06);
+  }
+
+  .ecu-panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--blue), var(--green));
   }
 
   .ecu-header {
@@ -101,7 +239,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    margin-bottom: 0.9rem;
+    margin-bottom: 0.75rem;
   }
 
   .ecu-status {
@@ -130,7 +268,7 @@
 
   .ecu-title {
     font-family: var(--font-head);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     font-weight: 800;
     letter-spacing: 0.08em;
     color: var(--text-1);
@@ -143,9 +281,40 @@
     border: 1px solid rgba(34, 197, 94, 0.3);
     color: #86efac;
     font-family: var(--font-head);
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     font-weight: 700;
     letter-spacing: 0.05em;
+  }
+
+  .ecu-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .ecu-tab {
+    padding: 0.36rem 0.5rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-2);
+    background: rgba(2, 11, 22, 0.55);
+    color: var(--text-2);
+    font-family: var(--font-head);
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition), color var(--transition);
+  }
+
+  .ecu-tab:hover {
+    color: var(--text-1);
+    border-color: var(--border-accent);
+  }
+
+  .ecu-tab.active {
+    background: rgba(59, 130, 246, 0.2);
+    border-color: var(--blue);
+    color: var(--text-1);
   }
 
   .ecu-chart-box {
@@ -155,9 +324,9 @@
       linear-gradient(to right, rgba(126, 179, 255, 0.06) 1px, transparent 1px),
       linear-gradient(to bottom, rgba(126, 179, 255, 0.06) 1px, transparent 1px),
       var(--bg-0);
-    background-size: 28px 28px;
+    background-size: 26px 26px;
     border: 1px solid var(--border-2);
-    padding: 0.65rem 0.75rem 0.35rem;
+    padding: 0.55rem 0.7rem 0.35rem;
   }
 
   .ecu-legend {
@@ -186,9 +355,27 @@
   .dot-blue { background: #60a5fa; }
   .dot-green { background: #22c55e; }
 
+  .ecu-chart-row {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 0.4rem;
+    align-items: stretch;
+  }
+
+  .ecu-axis {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 0.25rem 0;
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--text-3);
+    text-align: right;
+  }
+
   .ecu-viewport {
     position: relative;
-    height: 98px;
+    height: 86px;
     overflow: hidden;
   }
 
@@ -221,20 +408,20 @@
   .ecu-metrics {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.65rem;
-    margin-top: 0.9rem;
+    gap: 0.55rem;
+    margin-top: 0.8rem;
   }
 
   .metric-card {
-    background: rgba(2, 11, 22, 0.68);
+    background: rgba(2, 11, 22, 0.72);
     border: 1px solid var(--border-1);
     border-radius: var(--radius-sm);
-    padding: 0.65rem 0.8rem;
+    padding: 0.55rem 0.75rem;
   }
 
   .metric-label {
     display: block;
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     font-weight: 700;
     letter-spacing: 0.06em;
     color: var(--text-3);
@@ -243,10 +430,10 @@
   .metric-value {
     display: block;
     font-family: var(--font-head);
-    font-size: 1.05rem;
+    font-size: 1rem;
     font-weight: 800;
     color: var(--text-1);
-    margin: 0.1rem 0;
+    margin: 0.08rem 0;
   }
 
   .metric-value.ok {
@@ -255,7 +442,7 @@
 
   .metric-note {
     display: block;
-    font-size: 0.72rem;
+    font-size: 0.71rem;
     color: var(--text-2);
   }
 
@@ -264,10 +451,10 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    margin-top: 0.85rem;
-    padding-top: 0.7rem;
+    margin-top: 0.75rem;
+    padding-top: 0.65rem;
     border-top: 1px solid var(--border-1);
-    font-size: 0.73rem;
+    font-size: 0.72rem;
     color: var(--text-3);
   }
 
@@ -278,4 +465,3 @@
     }
   }
 </style>
-

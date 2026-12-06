@@ -52,3 +52,14 @@ export function buildWhatsAppUrl(message: string, index: 0 | 1 = 0): string {
   return `${target.href}?text=${encodeURIComponent(message)}`;
 }
 
+export const categoryClassMap: Record<string, string> = {
+  'Edukasi ECU': 'cat-ecu',
+  'Studi Kasus Diagnosa': 'cat-kasus',
+  'Berita Yayasan': 'cat-berita',
+};
+
+export function getCategoryClass(category: string): string {
+  return categoryClassMap[category] ?? 'cat-ecu';
+}
+
+

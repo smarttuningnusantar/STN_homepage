@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import Icon from './Icon.astro';
+import { getCategoryClass } from '../data/site';
 
 interface Props {
   post: CollectionEntry<'artikel'>;
@@ -21,7 +22,7 @@ const formattedDate = new Intl.DateTimeFormat('id-ID', {
 
 <article class="card article-card">
   <div class="article-card-top">
-    <span class="article-cat">{category}</span>
+    <span class:list={['cat-badge', getCategoryClass(category)]}>{category}</span>
     <span class="article-date">{formattedDate}</span>
   </div>
 
@@ -56,17 +57,6 @@ const formattedDate = new Intl.DateTimeFormat('id-ID', {
     justify-content: space-between;
     gap: 0.75rem;
     margin-bottom: 0.95rem;
-  }
-
-  .article-cat {
-    padding: 0.25rem 0.7rem;
-    border-radius: 999px;
-    background: rgba(59, 130, 246, 0.14);
-    border: 1px solid var(--border-accent);
-    color: var(--blue-lt);
-    font-family: var(--font-head);
-    font-size: 0.74rem;
-    font-weight: 700;
   }
 
   .article-date {
