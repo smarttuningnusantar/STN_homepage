@@ -17,6 +17,15 @@ const initialRows = (anggotaData as Anggota[]).slice(0, 20);
 const totalMapped = (anggotaData as Anggota[]).filter(
   (a) => typeof a.lat === 'number' && typeof a.lng === 'number'
 ).length;
+
+function toWaHref(kontak?: string): string | null {
+  const digits = String(kontak || '').replace(/\D/g, '');
+  if (!digits) return null;
+  let intl = digits;
+  if (intl.startsWith('0')) intl = '62' + intl.slice(1);
+  if (!intl.startsWith('62')) intl = '62' + intl;
+  return `https://wa.me/${intl}`;
+}
 ---
 
 <BaseLayout
@@ -90,7 +99,7 @@ const totalMapped = (anggotaData as Anggota[]).filter(
           <input
             type="search"
             id="anggotaSearch"
-            placeholder="Cari nama bengkel, pemilik, atau kota/alamat..."
+            placeholder="Cari nama bengkel, pemilik, alamat, atau no. HP..."
             aria-label="Cari bengkel anggota"
           />
         </label>
@@ -104,17 +113,30 @@ const totalMapped = (anggotaData as Anggota[]).filter(
               <th class="col-nama">Nama Bengkel</th>
               <th class="col-alamat">Alamat</th>
               <th class="col-pemilik">Nama Pemilik</th>
+              <th class="col-kontak">No. HP / WA</th>
             </tr>
           </thead>
           <tbody id="anggotaTableBody">
-            {initialRows.map((a, idx) => (
-              <tr>
-                <td class="col-no">{idx + 1}</td>
-                <td data-label="Nama Bengkel"><span class="cell-strong">{a.nama}</span></td>
-                <td data-label="Alamat">{a.alamat || '—'}</td>
-                <td data-label="Nama Pemilik">{a.pemilik || '—'}</td>
-              </tr>
-            ))}
+            {initialRows.map((a, idx) => {
+              const waHref = toWaHref(a.kontak);
+              return (
+                <tr>
+                  <td class="col-no">{idx + 1}</td>
+                  <td data-label="Nama Bengkel"><span class="cell-strong">{a.nama}</span></td>
+                  <td data-label="Alamat">{a.alamat || '—'}</td>
+                  <td data-label="Nama Pemilik">{a.pemilik || '—'}</td>
+                  <td data-label="No. HP / WA">
+                    {waHref && a.kontak ? (
+                      <a class="wa-pill-link" href={waHref} target="_blank" rel="noopener">
+                        {a.kontak}
+                      </a>
+                    ) : (
+                      a.kontak || '—'
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
         <div class="anggota-empty" id="anggotaEmpty" hidden>
@@ -273,6 +295,16 @@ const totalMapped = (anggotaData as Anggota[]).filter(
       wa: 'kontak',
       hp: 'kontak',
       telepon: 'kontak',
+      'no hp': 'kontak',
+      'no. hp': 'kontak',
+      'nomor hp': 'kontak',
+      'no wa': 'kontak',
+      'no. wa': 'kontak',
+      whatsapp: 'kontak',
+      telp: 'kontak',
+      'no telp': 'kontak',
+      'hp bengkel': 'kontak',
+      'no hp bengkel': 'kontak',
       maps: 'maps',
       'google maps': 'maps',
       'link maps': 'maps',
@@ -347,6 +379,18 @@ const totalMapped = (anggotaData as Anggota[]).filter(
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
 
+  const formatWaLink = (kontak?: string, asPill = false) => {
+    const raw = String(kontak || '').trim();
+    if (!raw) return '—';
+    const digits = raw.replace(/\D/g, '');
+    if (!digits) return esc(raw);
+    let intl = digits;
+    if (intl.startsWith('0')) intl = '62' + intl.slice(1);
+    if (!intl.startsWith('62')) intl = '62' + intl;
+    const cls = asPill ? ' class="wa-pill-link"' : '';
+    return `<a${cls} href="https://wa.me/${intl}" target="_blank" rel="noopener">${esc(raw)}</a>`;
+  };
+
   function renderTable(list: AnggotaItem[]) {
     if (!tbody) return;
     tbody.innerHTML = '';
@@ -361,7 +405,8 @@ const totalMapped = (anggotaData as Anggota[]).filter(
         `<td class="col-no">${i + 1}</td>` +
         `<td data-label="Nama Bengkel"><span class="cell-strong">${esc(a.nama)}</span></td>` +
         `<td data-label="Alamat">${esc(a.alamat || '—')}</td>` +
-        `<td data-label="Nama Pemilik">${esc(a.pemilik || '—')}</td>`;
+        `<td data-label="Nama Pemilik">${esc(a.pemilik || '—')}</td>` +
+        `<td data-label="No. HP / WA">${formatWaLink(a.kontak, true)}</td>`;
       tbody.appendChild(tr);
     });
   }
@@ -375,7 +420,8 @@ const totalMapped = (anggotaData as Anggota[]).filter(
           (a) =>
             (a.nama || '').toLowerCase().includes(q) ||
             (a.pemilik || '').toLowerCase().includes(q) ||
-            (a.alamat || '').toLowerCase().includes(q)
+            (a.alamat || '').toLowerCase().includes(q) ||
+            (a.kontak || '').toLowerCase().includes(q)
         );
     const shownList = filtered.slice(0, visibleCount);
     renderTable(shownList);
@@ -469,15 +515,6 @@ const totalMapped = (anggotaData as Anggota[]).filter(
       }
     ).addTo(map);
 
-    const waLink = (kontak: string) => {
-      const digits = String(kontak || '').replace(/\D/g, '');
-      if (!digits) return esc(kontak);
-      let intl = digits;
-      if (intl.startsWith('0')) intl = '62' + intl.slice(1);
-      if (!intl.startsWith('62')) intl = '62' + intl;
-      return `<a href="https://wa.me/${intl}" target="_blank" rel="noopener">${esc(kontak)}</a>`;
-    };
-
     const makeIcon = (nama: string) =>
       L.divIcon({
         className: 'stn-logo-marker',
@@ -503,7 +540,7 @@ const totalMapped = (anggotaData as Anggota[]).filter(
         let popup = `<div class="map-popup"><h4>${esc(a.nama)}</h4>`;
         if (a.alamat) popup += `<p><strong>Alamat:</strong> ${esc(a.alamat)}</p>`;
         if (a.pemilik) popup += `<p><strong>Pemilik:</strong> ${esc(a.pemilik)}</p>`;
-        if (a.kontak) popup += `<p><strong>Kontak:</strong> ${waLink(a.kontak)}</p>`;
+        if (a.kontak) popup += `<p><strong>Kontak:</strong> ${formatWaLink(a.kontak)}</p>`;
         popup += `<a class="map-route-btn" href="${gmaps}" target="_blank" rel="noopener">Buka Rute Google Maps</a></div>`;
 
         L.marker([a.lat, a.lng], { icon: makeIcon(a.nama), title: a.nama })
@@ -717,20 +754,24 @@ const totalMapped = (anggotaData as Anggota[]).filter(
   }
 
   .anggota-table th.col-no {
-    width: 60px;
+    width: 56px;
     text-align: center;
   }
 
   .anggota-table th.col-nama {
-    width: 24%;
+    width: 22%;
   }
 
   .anggota-table th.col-alamat {
-    width: 50%;
+    width: 36%;
   }
 
   .anggota-table th.col-pemilik {
-    width: 22%;
+    width: 18%;
+  }
+
+  .anggota-table th.col-kontak {
+    width: 18%;
   }
 
   .anggota-table :global(tbody tr) {
@@ -767,6 +808,25 @@ const totalMapped = (anggotaData as Anggota[]).filter(
   :global(.cell-strong) {
     color: var(--text-1);
     font-weight: 600;
+  }
+
+  :global(.wa-pill-link) {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.3);
+    color: #86efac;
+    font-size: 0.84rem;
+    font-weight: 600;
+  }
+
+  :global(.wa-pill-link:hover) {
+    background: rgba(34, 197, 94, 0.22);
+    border-color: #22c55e;
+    color: #ffffff;
   }
 
   .anggota-empty {
