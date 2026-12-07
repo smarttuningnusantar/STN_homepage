@@ -33,10 +33,10 @@ export const site = {
     ],
   },
   /**
-   * Tempel tautan CSV publik Google Sheets (File -> Share -> Publish to web -> CSV)
-   * di bawah ini. Kosongkan ('') untuk memakai data fallback lokal `src/data/anggota.json`.
+   * Tautan CSV publik Google Sheets (File -> Share -> Publish to web -> CSV).
    */
-  anggotaSheetCsvUrl: '',
+  anggotaSheetCsvUrl:
+    'https://docs.google.com/spreadsheets/d/e/2PACX-1vQI_DN4_3mqbVpGrms6LA0MYj4aRX-xz69QK1QE0fDRJDQKGvLGZOOu_CNfwbPXgNjRX2pbRogFGIu5/pub?gid=1100597938&single=true&output=csv',
   nav: [
     { label: 'Beranda', href: '/' },
     { label: 'Tentang', href: '/tentang' },

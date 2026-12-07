@@ -1,22 +1,46 @@
 [
   {
-    "nama": "Dodi Antoni",
+    "nama": "Duta Oto Care",
+    "pemilik": "Bambang Tri Saputra",
+    "alamat": "Jl. Pangeran Cakrabuana No.1, Kemantren, Kec. Sumber, Kab. Cirebon, Jawa Barat 45611",
+    "kontak": "081223110981",
+    "lat": -6.7561,
+    "lng": 108.4936
+  },
+  {
+    "nama": "Gazrux Engineering",
+    "pemilik": "Ahmad Sidik",
+    "alamat": "Jl. raya timur banjarsari Km.03 No. 84, Ciherang, Banjarsari, Ciamis, Jawabarat",
+    "kontak": "082124552687"
+  },
+  {
+    "nama": "Rpm Auto Service",
+    "pemilik": "Jejen Jenal mutakin",
+    "alamat": "Jl.trisula 2 desa cilame kec.ngamprah kabupaten Bandung Barat",
+    "kontak": "082240201933"
+  },
+  {
+    "nama": "KCS Motor (kaligane car service)",
+    "pemilik": "Asep Budi Asikin",
+    "alamat": "Desa Haurkuning kecamatan Nusaherang kabupaten Kuningan",
+    "kontak": "087713733794"
+  },
+  {
+    "nama": "SINAR AUTO MANDIRI",
+    "pemilik": "Herlian putra",
+    "alamat": "Jl. Terminal Paya Ilang Kampung Lemah Burbana, Kec. Bebesan, Takengon Aceh Tengah",
+    "kontak": "081315763759"
+  },
+  {
+    "nama": "AM Jaya Auto (Ayong Motor)",
     "pemilik": "Dodi Antoni",
     "alamat": "Jl. Orang Kayo Pingai RT.29 No.70, Talang Banjar, Jambi",
-    "kontak": "085106037706",
+    "kontak": "085102076780",
     "lat": -1.6101,
     "lng": 103.6131
   },
   {
-    "nama": "Rahmat Fauzi",
-    "pemilik": "Rahmat Fauzi",
-    "alamat": "Jl. Bekasi Timur IV RT08/07 No.211, Cipinang Besar Utara, Jatinegara, Jakarta Timur",
-    "kontak": "089516150585",
-    "lat": -6.225,
-    "lng": 106.9
-  },
-  {
-    "nama": "Marsal",
+    "nama": "Marsal Motor",
     "pemilik": "Marsal",
     "alamat": "Jl. Diponegoro, Kel. Napar, Kota Payakumbuh, Sumatera Barat",
     "kontak": "081363006688",
@@ -24,15 +48,7 @@
     "lng": 100.63
   },
   {
-    "nama": "M. Hilmi Shyhab",
-    "pemilik": "M. Hilmi Shyhab",
-    "alamat": "Jl. Basuki Rahmat Gg. SMP 8 No.6, Tegal Besar, Kaliwates, Jember",
-    "kontak": "",
-    "lat": -8.17,
-    "lng": 113.7
-  },
-  {
-    "nama": "Aan Eko Prastyo",
+    "nama": "BJM Service",
     "pemilik": "Aan Eko Prastyo",
     "alamat": "Dsn. Krajan 1 RT02/01, Ds. Putukrejo, Kec. Kalipare, Kab. Malang",
     "kontak": "085790831776",
@@ -40,23 +56,15 @@
     "lng": 112.45
   },
   {
-    "nama": "Ali Kholikil Kosim",
-    "pemilik": "Ali Kholikil Kosim",
-    "alamat": "Desa Bringin RT18/02, Batealit, Jepara, Jawa Tengah",
-    "kontak": "085311640709",
-    "lat": -6.6,
-    "lng": 110.67
-  },
-  {
-    "nama": "Sulasto",
+    "nama": "Lasto Mobil",
     "pemilik": "Sulasto",
-    "alamat": "Purworejo, Jawa Tengah",
-    "kontak": "",
+    "alamat": "Jalan Daendeles Ketawang Temon, Desa Jogoresan, Kec. Purwodadi, Kab. Purworejo Jateng",
+    "kontak": "082325215666",
     "lat": -7.65,
     "lng": 110.01
   },
   {
-    "nama": "Marhaban",
+    "nama": "Pulo Auto Service",
     "pemilik": "Marhaban",
     "alamat": "Jl. Medan-Banda Aceh, Gp. Dama Pulo 1, Kec. Darul Aman, Kab. Aceh Timur",
     "kontak": "082366607273",
@@ -64,23 +72,7 @@
     "lng": 97.95
   },
   {
-    "nama": "Jumana (Deden Efendi)",
-    "pemilik": "Jumana (Deden Efendi)",
-    "alamat": "Kp. Cipaeh Tengah, Ds. Onyam, Kec. Gunung Kaler, Tangerang",
-    "kontak": "",
-    "lat": -6.1,
-    "lng": 106.45
-  },
-  {
-    "nama": "Muhamad Risal",
-    "pemilik": "Muhamad Risal",
-    "alamat": "Makassar, Sulawesi Selatan",
-    "kontak": "",
-    "lat": -5.1477,
-    "lng": 119.4327
-  },
-  {
-    "nama": "Syaiful Abrar",
+    "nama": "Ipunk Garage",
     "pemilik": "Syaiful Abrar",
     "alamat": "Jl. Luak Mansiri, Kuburajo, Kec. Lima Kaum, Kab. Tanah Datar, Sumatera Barat",
     "kontak": "081386777404",
@@ -88,17 +80,9 @@
     "lng": 100.58
   },
   {
-    "nama": "Wiyanto",
-    "pemilik": "Wiyanto",
-    "alamat": "Jl. Ancol Selatan No.32 Blok A, Jakarta Utara",
-    "kontak": "",
-    "lat": -6.12,
-    "lng": 106.83
-  },
-  {
-    "nama": "Kolis Motor",
+    "nama": "Nurkholis Auto Service",
     "pemilik": "Nurkolis",
-    "alamat": "Sendangsari, Bener, Purworejo",
+    "alamat": "Krajan kulon,Sendangsari, Bener, Purworejo",
     "kontak": "08895020226",
     "lat": -7.66327,
     "lng": 110.02216
@@ -112,23 +96,15 @@
     "lng": 101.2
   },
   {
-    "nama": "Das Bengkel Surabaya",
-    "pemilik": "Sariful",
-    "alamat": "Jl. Raya Jagir Wonokromo No.300, Surabaya",
-    "kontak": "081524244239",
-    "lat": -7.3,
-    "lng": 112.74
-  },
-  {
     "nama": "Sumber Service",
     "pemilik": "Elvan",
-    "alamat": "Jalan Raya Bandung 116",
+    "alamat": "Jalan Raya Bandung 116, Cianjur, Jawa Barat",
     "kontak": "08122270770",
     "lat": -6.915,
     "lng": 107.61
   },
   {
-    "nama": "Empud Saprudin",
+    "nama": "Auto Service 46",
     "pemilik": "Empud Saprudin",
     "alamat": "Komplek Hankam/Mabes TNI, Jl. Dukuh IV RT006/03 No.D110, Kelapa Dua Wetan, Ciracas, Jakarta Timur 13730",
     "kontak": "085697646923",
@@ -136,216 +112,86 @@
     "lng": 106.87
   },
   {
-    "nama": "Aut Service 46",
-    "pemilik": "",
-    "alamat": "Jalan Raya Bandung 116",
-    "kontak": "",
-    "lat": -6.92827,
-    "lng": 107.62216
+    "nama": "Bengkel Purnomo Jember",
+    "pemilik": "M. Hilmi Shyhab",
+    "alamat": "Jln. Basuki Rahmat Gg. Smp 8 no.6 Kel. Tegal Besar, Kec. Kaliwates, Kab. Jember, Jawa Timur",
+    "kontak": "082132904241"
   },
   {
-    "nama": "Duta Oto Care",
-    "pemilik": "Bambang",
-    "alamat": "Jl. Pangeran Cakrabuana No.1, Kemantren, Kec. Sumber, Kab. Cirebon, Jawa Barat 45611",
-    "kontak": "081223110981",
-    "lat": -6.7561,
-    "lng": 108.4936
-  },
-  {
-    "nama": "Ahmadi",
-    "pemilik": "Ahmadi",
-    "alamat": "",
-    "kontak": "081336925948"
-  },
-  {
-    "nama": "Andy (SAS / H&R)",
-    "pemilik": "Andy (SAS / H&R)",
-    "alamat": "",
-    "kontak": "081336675487"
-  },
-  {
-    "nama": "Automotive Solution",
-    "pemilik": "Automotive Solution",
-    "alamat": "",
-    "kontak": "082195471028"
-  },
-  {
-    "nama": "David Liu",
+    "nama": "999 Auto Mobil",
     "pemilik": "David Liu",
-    "alamat": "",
+    "alamat": "Jl. Ancol Sel. II No.32a, RT.11/RW.8, Sunter Agung, Kec. Tj. Priok, Jakarta Utara 14350",
     "kontak": "085282927458"
   },
   {
-    "nama": "Ilham Gilang Firdiansyah",
-    "pemilik": "Ilham Gilang Firdiansyah",
-    "alamat": "",
-    "kontak": "085730605584"
-  },
-  {
-    "nama": "Jhon (Lasto Utomo)",
-    "pemilik": "Jhon (Lasto Utomo)",
-    "alamat": "",
-    "kontak": "085854546609"
-  },
-  {
-    "nama": "Marlin",
-    "pemilik": "Marlin",
-    "alamat": "",
-    "kontak": "081239005023"
-  },
-  {
-    "nama": "Sinar Auto Mandiri 78",
-    "pemilik": "Sinar Auto Mandiri 78",
-    "alamat": "",
-    "kontak": "081365715120"
-  },
-  {
-    "nama": "Sunardi Abenk",
-    "pemilik": "Sunardi Abenk",
-    "alamat": "",
-    "kontak": "0816842022"
-  },
-  {
-    "nama": "Amat R.",
+    "nama": "Sheva Jaya Motor",
     "pemilik": "Amat R.",
-    "alamat": "",
+    "alamat": "Jl. Tentara Pelajar, Katerban, Kec. Kutoarjo, Kabupaten Purworejo, Jawa Tengah 54214",
     "kontak": "0859138902204"
   },
   {
-    "nama": "Arifin",
-    "pemilik": "Arifin",
-    "alamat": "",
-    "kontak": "081346541033"
+    "nama": "Sheva Jaya Motor",
+    "pemilik": "Suratman",
+    "alamat": "Jl. Tentara Pelajar, Katerban, Kec. Kutoarjo, Kabupaten Purworejo, Jawa Tengah 54214",
+    "kontak": "085799168325"
   },
   {
-    "nama": "AYA (Andi Yakub)",
-    "pemilik": "AYA (Andi Yakub)",
-    "alamat": "",
-    "kontak": "082393273609"
+    "nama": "Sheva Jaya Motor",
+    "pemilik": "Hardi Apriansyah",
+    "alamat": "Jl. Tentara Pelajar, Katerban, Kec. Kutoarjo, Kabupaten Purworejo, Jawa Tengah 54214",
+    "kontak": "085196217270"
   },
   {
-    "nama": "Bengkel Mobil Jepang Korea Eropa",
-    "pemilik": "Bengkel Mobil Jepang Korea Eropa",
-    "alamat": "",
-    "kontak": "082131665165"
+    "nama": "Maju Motor",
+    "pemilik": "Rahmat fauzi",
+    "alamat": "Jl. Persahabatan Timur, No.56, RT7/RW3, Cipinang, Pulo Gadung, Jakarta Timur",
+    "kontak": "089516150585"
   },
   {
-    "nama": "Budi Setyawan",
-    "pemilik": "Budi Setyawan",
-    "alamat": "",
-    "kontak": "08124908105"
+    "nama": "Hilya Jaya Mobilindo",
+    "pemilik": "Suhandi",
+    "alamat": "Jl. Raya Wonotunggal No.19, Krajan, Brokoh, Kec. Wonotunggal, Kabupaten Batang, Jawa Tengah 51253",
+    "kontak": "085600444789"
   },
   {
-    "nama": "Eddy (Berkah Teknik Indramayu)",
-    "pemilik": "Eddy (Berkah Teknik Indramayu)",
-    "alamat": "Indramayu, Jawa Barat",
+    "nama": "Berkah Teknik Indramayu",
+    "pemilik": "Eddy S",
+    "alamat": "Jl. Gatot Subroto, Pekandangan, Kec. Indramayu, Kabupaten Indramayu, Jawa Barat 45214",
     "kontak": "087818066400",
     "lat": -6.33,
     "lng": 108.32
   },
   {
-    "nama": "Fiktor Wicaksono",
-    "pemilik": "Fiktor Wicaksono",
-    "alamat": "",
-    "kontak": "085725579450"
+    "nama": "Mekanik Toyota ALJ",
+    "pemilik": "Dian Aristya Puji",
+    "alamat": "Arab Saudi",
+    "kontak": "966572669522"
   },
   {
-    "nama": "Hilbob",
-    "pemilik": "Hilbob",
-    "alamat": "",
-    "kontak": "082132904341"
+    "nama": "Didin Projects Auto",
+    "pemilik": "Didin Jahrudin",
+    "alamat": "Jl. Cingised Kavling Pemda No.D 31, Cisaranten Endah, Kec. Arcamanik, Kota Bandung, Jawa Barat 40293",
+    "kontak": "089660162922"
   },
   {
-    "nama": "Lasto Autoservis",
-    "pemilik": "Lasto Autoservis",
-    "alamat": "",
-    "kontak": "085770182397"
-  },
-  {
-    "nama": "Mang",
-    "pemilik": "Mang",
-    "alamat": "",
-    "kontak": "083834792087"
-  },
-  {
-    "nama": "Margiyanto",
-    "pemilik": "Margiyanto",
-    "alamat": "",
-    "kontak": "082257738558"
-  },
-  {
-    "nama": "Mz Andix S",
-    "pemilik": "Mz Andix S",
-    "alamat": "",
-    "kontak": "081331998600"
-  },
-  {
-    "nama": "Ridho Firmansyah",
-    "pemilik": "Ridho Firmansyah",
-    "alamat": "",
-    "kontak": "081938008267"
-  },
-  {
-    "nama": "Rony W.",
-    "pemilik": "Rony W.",
-    "alamat": "",
-    "kontak": "085785985599"
-  },
-  {
-    "nama": "Sandy Dalbo",
-    "pemilik": "Sandy Dalbo",
-    "alamat": "",
-    "kontak": "085776666792"
-  },
-  {
-    "nama": "Sheva Jaya Motore 123",
-    "pemilik": "Sheva Jaya Motore 123",
-    "alamat": "",
-    "kontak": "085799168325"
-  },
-  {
-    "nama": "Tegar",
-    "pemilik": "Tegar",
-    "alamat": "",
-    "kontak": "085204954380"
-  },
-  {
-    "nama": "Wanda",
-    "pemilik": "Wanda",
-    "alamat": "",
-    "kontak": "085765317921"
-  },
-  {
-    "nama": "Gada Motor",
-    "pemilik": "I Gede Aryadnya",
-    "alamat": "Jl. Camplung Raya, Kec. Sandubaya, Kel. Babakan, Kota Mataram, Lombok",
-    "kontak": "081917319179",
-    "lat": -8.59,
-    "lng": 116.15
+    "nama": "Sinar Baraya Motor",
+    "pemilik": "Deden Efendi",
+    "alamat": "Jl. Raya Syekh Nawawi Tanara, Onyam, Kec. Gn. Kaler, Kabupaten Tangerang, Banten 15620",
+    "kontak": "081384509828"
   },
   {
     "nama": "Cakrawala Motor",
     "pemilik": "Arifin Ritonga",
-    "alamat": "Jl. F. Laia, Baloho Indah, Teluk Dalam, Kab. Nias Selatan",
+    "alamat": "Ps. Tlk. Dalam (Jl. F. Laia, Baloho), Kec. Tlk. Dalam, Kabupaten Nias Selatan, Sumatera Utara 22865",
     "kontak": "082166816669",
     "lat": 0.56,
     "lng": 97.81
   },
   {
-    "nama": "Prima Jaya",
-    "pemilik": "Nico Gilang A.",
-    "alamat": "Blitar, Jawa Timur",
-    "kontak": "08152804624",
-    "lat": -8.1,
-    "lng": 112.16
-  },
-  {
-    "nama": "M M Motor",
-    "pemilik": "M. Mario",
-    "alamat": "Jl. H.M. Nordien Pandji, Sukamaju, Palembang, Sumatera Selatan",
-    "kontak": "081368206047",
-    "lat": -2.99,
-    "lng": 104.756
+    "nama": "MK 10 Auto Service",
+    "pemilik": "Ali Kholik",
+    "alamat": "Krajan, Bringin, Kec. Batealit, Kabupaten Jepara, Jawa Tengah 59461",
+    "kontak": "085311640709"
   },
   {
     "nama": "Auto Mekanika",
@@ -358,7 +204,7 @@
   {
     "nama": "Ammaru Motor",
     "pemilik": "Wahyudi",
-    "alamat": "Teluk Betung Barat, Bandar Lampung",
+    "alamat": "Jalan Pramuka no. 04, Kuripan, Teluk Betung Barat, Bandar Lampung, 35232",
     "kontak": "085269705003",
     "lat": -5.46,
     "lng": 105.26
@@ -372,95 +218,25 @@
     "lng": 106.63
   },
   {
-    "nama": "Project Auto Service",
-    "pemilik": "Ilham",
-    "alamat": "Padang, Sumatera Barat",
-    "kontak": "081365657096",
-    "lat": -0.95,
-    "lng": 100.35
-  },
-  {
-    "nama": "Auto Engine Car Service",
-    "pemilik": "Suprojo",
-    "alamat": "Pasar Kemis, Tangerang",
-    "kontak": "088809833520",
-    "lat": -6.16,
-    "lng": 106.53
-  },
-  {
-    "nama": "Karyanti Mobil",
-    "pemilik": "I Wayan Supada",
-    "alamat": "Jl. Gatot Subroto I Gang IV No.4A, Denpasar, Bali",
-    "kontak": "085338426291",
-    "lat": -8.67,
-    "lng": 115.21
-  },
-  {
     "nama": "Klayutan Auto Service",
     "pemilik": "Sukirman",
-    "alamat": "Solo Utara, Jawa Tengah",
+    "alamat": "jln Kalioso Nogosari Km2 Dukuh Klayutan Rt02 RW 04 Desa Ketintang KEC Nogosari. Solo Utara Jawa Tengah",
     "kontak": "081329333573",
     "lat": -7.56,
     "lng": 110.83
   },
   {
-    "nama": "HK Home Garage",
-    "pemilik": "Ferin",
-    "alamat": "Palembang, Sumatera Selatan",
-    "kontak": "088276750239",
-    "lat": -3.00327,
-    "lng": 104.76816
-  },
-  {
-    "nama": "Saif Ali Umar",
-    "pemilik": "Saif Ali Umar",
-    "alamat": "Jl. Medan-Banda Aceh, Kec. Muara Satu, Kota Lhokseumawe, Aceh",
-    "kontak": "081264636083",
-    "lat": 5.18,
-    "lng": 97.14
-  },
-  {
     "nama": "Servo Garage",
     "pemilik": "David",
-    "alamat": "Bogor, Jawa Barat",
+    "alamat": "Jl. Pemuda, Pengasinan, Kec. Gn. Sindur, Kabupaten Bogor, Jawa Barat 16340",
     "kontak": "087881121123",
     "lat": -6.6,
     "lng": 106.8
   },
   {
-    "nama": "Andmar92",
-    "pemilik": "Andiansyah",
-    "alamat": "Samarinda, Kalimantan Timur",
-    "kontak": "082121111292",
-    "lat": -0.5,
-    "lng": 117.15
-  },
-  {
-    "nama": "Prima Jasa Service",
-    "pemilik": "Abdul Halim",
-    "alamat": "Gresik, Jawa Timur",
-    "kontak": "086231289698",
-    "lat": -7.16,
-    "lng": 112.65
-  },
-  {
-    "nama": "Rejeki Pratama",
-    "pemilik": "Andri Rizki",
-    "alamat": "",
-    "kontak": "085243187009"
-  },
-  {
-    "nama": "Sucha Motor",
-    "pemilik": "Faris Syaukani",
-    "alamat": "Kendal, Jawa Tengah",
-    "kontak": "085866256331",
-    "lat": -6.92,
-    "lng": 110.2
-  },
-  {
     "nama": "Satria Jaya Motor",
     "pemilik": "Toni Arif",
-    "alamat": "Tangerang",
+    "alamat": "Jl. Gatot Subroto No.KM 3, RT.004/RW.009, Cibodas, Kec. Cibodas, Kota Tangerang, Banten 15114",
     "kontak": "08161607843",
     "lat": -6.18327,
     "lng": 106.64216
@@ -468,144 +244,88 @@
   {
     "nama": "Pitwork Langsa",
     "pemilik": "Fakhri",
-    "alamat": "Langsa, Aceh",
+    "alamat": "Jl. Jenderal Ahmad Yani, Birem Puntong, Kec. Langsa Baro, Kota Langsa, Aceh 24375",
     "kontak": "081269489992",
     "lat": 4.47,
     "lng": 97.97
   },
   {
-    "nama": "Ozcar",
+    "nama": "Ozcar Garage",
     "pemilik": "Arif Ridho",
-    "alamat": "Bogor, Jawa Barat",
+    "alamat": "Jl alvost no 120 Leuwi jambe, RT06, RT.18/RW.03, Kadumangu, Kec. Babakan Madang, Kabupaten Bogor, Jawa Barat 16810",
     "kontak": "081905558888",
     "lat": -6.61327,
     "lng": 106.81216
   },
   {
-    "nama": "Aripin Siburian",
+    "nama": "BLK Yapim",
     "pemilik": "Aripin Siburian",
-    "alamat": "Pematangsiantar, Sumatera Utara",
+    "alamat": "Jl. Lintas Sumatera, Tanah Tinggi, Kec. Air Putih, Kabupaten Batu Bara, Sumatera Utara 21256",
     "kontak": "08116200026",
     "lat": 2.96,
     "lng": 99.06
   },
   {
-    "nama": "Bengkel Mobil Marcell",
-    "pemilik": "Ahmad Ramadani",
-    "alamat": "Kab. Lamandau, Kalimantan Tengah",
-    "kontak": "081254113299",
-    "lat": -1.8,
-    "lng": 111.3
-  },
-  {
     "nama": "Oj Teknik",
     "pemilik": "Erlan Diwanto",
-    "alamat": "Makassar, Sulawesi Selatan",
+    "alamat": "Jl. Abdullah Daeng Sirua No. 102 Ruko 4, Batua, Kec. Manggala, Kota Makassar",
     "kontak": "082187612984",
     "lat": -5.16097,
     "lng": 119.44486
   },
   {
-    "nama": "AMS Garage",
-    "pemilik": "Agil Ghufron Alfan Maulana",
-    "alamat": "Pacet, Mojokerto, Jawa Timur",
-    "kontak": "087780360541",
-    "lat": -7.63,
-    "lng": 112.53
-  },
-  {
-    "nama": "Bengkel Sampul Service",
-    "pemilik": "Rudi",
-    "alamat": "Medan, Sumatera Utara",
-    "kontak": "081376703330",
-    "lat": 3.5952,
-    "lng": 98.6722
-  },
-  {
     "nama": "A.K.A Workshop Kotamobagu",
     "pemilik": "Ariel Bastian Palit",
-    "alamat": "Kotamobagu, Sulawesi Utara",
+    "alamat": "RT.9/RW. Dusun 3, Moyag Tampoan, Kec. Kotamobagu Tim., Kota Kotamobagu, Sulawesi Utara 95719",
     "kontak": "082344228866",
     "lat": 0.73,
     "lng": 124.32
   },
   {
-    "nama": "Fiqri Motor",
-    "pemilik": "Ahmad Fiqri",
-    "alamat": "Depok, Jawa Barat",
-    "kontak": "085284045378",
-    "lat": -6.4,
-    "lng": 106.82
-  },
-  {
-    "nama": "Zunan Arifin",
+    "nama": "DK_AutoGarage",
     "pemilik": "Zunan Arifin",
-    "alamat": "Lamongan, Jawa Timur",
+    "alamat": "Jl. Sukunan Rt 08 Rw 01 desa Paciran, kec Paciran, kab Lamongan, jawa timur",
     "kontak": "082244902799",
     "lat": -7.12,
     "lng": 112.41
   },
   {
-    "nama": "Citra Diesel",
-    "pemilik": "Indra",
-    "alamat": "Kota Bengkulu",
-    "kontak": "085288458888",
-    "lat": -3.8,
-    "lng": 102.27
-  },
-  {
     "nama": "Pilar Mas Jaya",
-    "pemilik": "Supiadi",
-    "alamat": "Malang, Jawa Timur",
+    "pemilik": "Supriyadi",
+    "alamat": "Jl. Sawojajar II, Keduyo, Mangliawan, Kec. Pakis, Kabupaten Malang, Jawa Timur 65139",
     "kontak": "082233835777",
     "lat": -8.19327,
     "lng": 112.46216
   },
   {
-    "nama": "Bengkel Mobil Dua Putra",
-    "pemilik": "Abram A.S. Nappoe",
-    "alamat": "Kota Kupang, NTT",
-    "kontak": "085374747401",
-    "lat": -10.18,
-    "lng": 123.6
-  },
-  {
-    "nama": "Roby Darwan",
-    "pemilik": "Roby Darwan",
-    "alamat": "Jl. Baturaden IX No.24, Mekarjaya, Rancasari, Kota Bandung",
-    "kontak": "081280290203",
-    "lat": -6.91291,
-    "lng": 107.58609
-  },
-  {
     "nama": "Naufal Motor",
     "pemilik": "Purnomo",
-    "alamat": "Singkut, Sarolangun, Jambi",
-    "kontak": "",
+    "alamat": "Jl Bung Tomo, Rt 26 Dsn Sukamulya, Payo Lebar, Kec. Singkut, Kabupaten Sarolangun, Jambi 37482",
+    "kontak": "085269495714",
     "lat": -2.3,
     "lng": 102.7
   },
   {
     "nama": "Garasi Suryo",
     "pemilik": "Mohammad Farhan Faturahman",
-    "alamat": "Jl. Pramuka, Harjamukti RT007/003, Kota Cirebon",
-    "kontak": "",
+    "alamat": "Jl. Pramuka 30, Kalijaga, Kec. Harjamukti, Kota Cirebon, Jawa Barat 45144",
+    "kontak": "082319865176",
     "lat": -6.76937,
     "lng": 108.50576
   },
   {
     "nama": "Sahaja Tecnic",
     "pemilik": "Agus Margono",
-    "alamat": "SP3 Makmur Jaya, Kombeng, Kutai Timur, Kalimantan Timur",
-    "kontak": "",
+    "alamat": "Jl. Poros Sp III, Rt/Rw: 01/01, Makmur Jaya, Kongbeng, Kutai Timur, Kalimantan Timur",
+    "kontak": "081347158190",
     "lat": 1,
     "lng": 117.3
   },
   {
     "nama": "MZA Auto Service",
     "pemilik": "Aprinda Kurnia",
-    "alamat": "Jl. Bhakti Husada, Mulya Bakti, Jambi",
-    "kontak": "",
+    "alamat": "Jl.selasih rt/rw,08/03 desa gapura suci, kec. Pelepat kab. Bungo jambi",
+    "kontak": "081273776448",
     "lat": -1.62337,
     "lng": 103.62526
   },
@@ -613,85 +333,71 @@
     "nama": "Muara Kencana Motor",
     "pemilik": "Hari Suwadi",
     "alamat": "Jl. Kolonel Sugiono No.98, Duren Sawit, Jakarta Timur",
-    "kontak": "",
+    "kontak": "08179180424",
     "lat": -6.23,
     "lng": 106.92
   },
   {
-    "nama": "Sunardi",
+    "nama": "Sunardi Auto",
     "pemilik": "Sunardi",
     "alamat": "Jl. Hj. Suhaidi, Sp. Lopon, Kec. Tengah Ilir, Kab. Tebo, Jambi",
-    "kontak": "",
+    "kontak": "085367324579",
     "lat": -1.48,
     "lng": 102.35
   },
   {
     "nama": "Saku Motor",
     "pemilik": "Iwan",
-    "alamat": "Jl. Jelindro No.80, Surabaya Barat",
-    "kontak": "",
+    "alamat": "Jl. Raya Jelidro Bar. No.80, Sambikerep, Kec. Sambikerep, Surabaya, Jawa Timur 60217",
+    "kontak": "085258350950",
     "lat": -7.31327,
     "lng": 112.75216
   },
   {
     "nama": "Puri Jaya Motor",
     "pemilik": "Pujiono",
-    "alamat": "Jl. Sumbawa, Kel. Imopuro, Kota Metro, Lampung",
-    "kontak": "",
+    "alamat": "Jl. Sumbawa, Imopuro, Kec. Metro Pusat, Kota Metro, Lampung 34125",
+    "kontak": "081272041844",
     "lat": -5.11,
     "lng": 105.3
   },
   {
     "nama": "Gloria Motor Otomotive",
-    "pemilik": "Frigduan",
-    "alamat": "Jl. menuju Lapangan Wko, Kec. Tobelo Tengah, Maluku Utara",
-    "kontak": "",
+    "pemilik": "George Frig Michae duan",
+    "alamat": "Jl. menuju Lapangan Wko, Desa WKO, Kel. Wosia, Kec. Tobelo Tengah, Halmahera Utara, Maluku Utara",
+    "kontak": "085353399903",
     "lat": 1.73,
     "lng": 128
   },
   {
-    "nama": "MSD Autocare",
-    "pemilik": "Jaylani Gumanti",
-    "alamat": "Dharmasraya, Sumatera Barat",
-    "kontak": "",
-    "lat": -1,
-    "lng": 101.57
-  },
-  {
-    "nama": "Kahage Auto",
-    "pemilik": "Anung Widyanarko",
-    "alamat": "Jl. Samari II, Perum Kawi I No.16",
-    "kontak": ""
-  },
-  {
-    "nama": "Golden National Legacy",
+    "nama": "Golden Jos Motor",
     "pemilik": "Ari Suseno",
     "alamat": "Perum Cluster Mutiara Blok Intan 3 No.5, Karawang, Jawa Barat",
-    "kontak": "",
+    "kontak": "087870512200",
     "lat": -6.3,
     "lng": 107.3
   },
   {
     "nama": "Wagon Motor",
     "pemilik": "Nuzululliawan",
-    "alamat": "Dukuhan, Gunungpring, Muntilan, Magelang",
-    "kontak": "",
+    "alamat": "Dukuhan, Gunungpring, Kec. Muntilan, Kabupaten Magelang, Jawa Tengah 56415",
+    "kontak": "0895355220064",
     "lat": -7.58,
     "lng": 110.29
   },
   {
     "nama": "Budi Karya",
     "pemilik": "Septinur Wastu Anggoro",
-    "alamat": "PTPN VII, Natar, Lampung",
-    "kontak": "",
+    "alamat": "PTPN VII, Natar, Kabupaten Lampung Selatan, Lampung 35362",
+    "kontak": "085368296984",
     "lat": -5.3,
     "lng": 105.17
   },
   {
     "nama": "Wildan Motor",
-    "pemilik": "Anggi Syahputra",
-    "alamat": "Merangin, Jambi",
-    "kontak": "",
+    "pemilik": "Anggi Syaputra",
+    "alamat": "Pematang Kandis, Kec. Bangko, Kabupaten Merangin, Jambi",
+    "kontak": "082213097007",
     "lat": -2.07,
     "lng": 102.13
   },
@@ -699,7 +405,7 @@
     "nama": "Sukses Jaya Makmur",
     "pemilik": "Kabyantoro",
     "alamat": "Perum GBR 3 No.8, Kab. Bandung Barat, Jawa Barat",
-    "kontak": "",
+    "kontak": "085221074612",
     "lat": -6.83,
     "lng": 107.48
   },
@@ -707,7 +413,7 @@
     "nama": "Bunul",
     "pemilik": "Mohammad Imron",
     "alamat": "Warinoi 3, Bunulrejo, Blimbing, Malang, Jawa Timur",
-    "kontak": "",
+    "kontak": "089695115337",
     "lat": -8.17791,
     "lng": 112.42609
   },
@@ -715,16 +421,112 @@
     "nama": "H. Slamet Gebang",
     "pemilik": "Najudin",
     "alamat": "Jl. Pangeran Sutajaya KM2, Gebang, Cirebon",
-    "kontak": "",
+    "kontak": "087730737673",
     "lat": -6.7,
     "lng": 108.79
   },
   {
     "nama": "FDS Automotif",
     "pemilik": "Donny Pradana",
-    "alamat": "Jl. Kapten Mulyono, Sampit, Kalimantan Tengah",
-    "kontak": "",
+    "alamat": "Jl. Kapten Mulyono, sebelah Gg. Batu Mutiara, Sampit, Kalimantan Tengah",
+    "kontak": "081116600126",
     "lat": -2.53,
     "lng": 112.95
+  },
+  {
+    "nama": "AGUNG MOTOR",
+    "pemilik": "Agung Budi",
+    "alamat": "Jl. Halmahera No.93, Kartoharjo, Kec. Kartoharjo, Kota Madiun, Jawa Timur 63116",
+    "kontak": "085102601818"
+  },
+  {
+    "nama": "Safril auto care",
+    "pemilik": "Safril amiansyah daulay",
+    "alamat": "balai jaya kota, kec bagan sinemah, kab rokan hilir, Provinsi riau",
+    "kontak": "081275062781"
+  },
+  {
+    "nama": "Rumbia Otomobil",
+    "pemilik": "ARIP PRASETIO",
+    "alamat": "Dusun 8 RT 03/ RW 02 Desa. Rukti Basuki kec.Rumbia, Kabupaten Lampung Tengah, Lampung",
+    "kontak": "082236326838"
+  },
+  {
+    "nama": "Martapura Motor",
+    "pemilik": "Efendi Maryono",
+    "alamat": "Jl. Martapura no 07 Tanjungsari Sukorejo kota Blitar",
+    "kontak": "085608195210"
+  },
+  {
+    "nama": "Mektek Tanjung Lestari",
+    "pemilik": "Ahmad",
+    "alamat": "Jl. Jend. A. Yani RT. 01 No. 16, Mabuun Raya, Tabalong, Kalimantan Selatan",
+    "kontak": "081351713351"
+  },
+  {
+    "nama": "Ramli Auto",
+    "pemilik": "Muhammad ramli hanapi",
+    "alamat": "Jl talang keramat banyu asin sumatra selatan",
+    "kontak": "082186232369"
+  },
+  {
+    "nama": "Winarto",
+    "pemilik": "Winarto",
+    "alamat": "",
+    "kontak": "081251055005"
+  },
+  {
+    "nama": "Alfian Jaya Motor",
+    "pemilik": "Moch Alfian",
+    "alamat": "Perumahan polda, Jl. Buper Waena Gg. Matoa, Waena, Kec. Heram, Kota Jayapura, Papua 99332",
+    "kontak": "081212371122"
+  },
+  {
+    "nama": "Mustika Auto Service",
+    "pemilik": "Yulhaidir",
+    "alamat": "(Depan Poso City Mall) Uedingki, Jl. Pulau Sabang, Kayamanya, Kec. Poso Kota, Kabupaten Poso, Sulawesi Tengah 94611",
+    "kontak": "082259897550"
+  },
+  {
+    "nama": "Nippon Garage",
+    "pemilik": "Ahmad Fauzi",
+    "alamat": "Jl. Raya Pulo Mangga No.8, Grogol, Kec. Limo, Kota Depok, Jawa Barat 16512",
+    "kontak": "085775193863"
+  },
+  {
+    "nama": "SP Tech Automobile",
+    "pemilik": "Agus Supriyanto",
+    "alamat": "Jl. Demak No.168, Bibis, Jungke, Kec. Karanganyar, Kabupaten Karanganyar, Jawa Tengah 57713",
+    "kontak": "085647113357"
+  },
+  {
+    "nama": "LM Auto Service",
+    "pemilik": "Nurhan Kosasih",
+    "alamat": "Jl. Diponegoro 1, Gayam, Kec. Tj. Redeb, Kabupaten Berau, Kalimantan Timur 77315",
+    "kontak": "081549076646"
+  },
+  {
+    "nama": "LM Auto Service",
+    "pemilik": "Sinta Cahyono",
+    "alamat": "Jl. Diponegoro 1, Gayam, Kec. Tj. Redeb, Kabupaten Berau, Kalimantan Timur 77315",
+    "kontak": "082254814182"
+  },
+  {
+    "nama": "Mukhsal Service",
+    "pemilik": "Mukhsalmina",
+    "alamat": "",
+    "kontak": "082366337075"
+  },
+  {
+    "nama": "freelance",
+    "pemilik": "Iwan Ramadhan",
+    "alamat": "",
+    "kontak": ""
+  },
+  {
+    "nama": "Tarudi",
+    "pemilik": "Tarudi",
+    "alamat": "",
+    "kontak": ""
   }
 ]

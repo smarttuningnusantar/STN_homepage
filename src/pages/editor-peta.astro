@@ -1,0 +1,1023 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import anggotaData from '../data/anggota.json';
+---
+
+<BaseLayout
+  title={`Editor Peta Bengkel (Admin) | ${site.shortName}`}
+  description="Alat internal admin Yayasan STN untuk memperbarui titik koordinat bengkel anggota secara presisi di peta satelit."
+  noindex={true}
+>
+  <section class="editor-hero">
+    <div class="container">
+      <div class="editor-head-row">
+        <div>
+          <span class="section-tag">Alat Internal Admin</span>
+          <h1>Editor Peta &amp; Koordinat <span class="text-accent">Bengkel STN</span></h1>
+          <p class="editor-lead">
+            Pilih bengkel di panel kiri, geser pin tepat ke bangunan bengkel pada tampilan satelit,
+            lalu klik <strong>Simpan ke Google Sheets</strong>.
+          </p>
+        </div>
+        <div class="editor-top-actions">
+          <a href="/anggota" class="btn btn-outline btn-sm">
+            <Icon name="map-pin" size={16} />
+            <span>Lihat Peta Publik</span>
+          </a>
+          <button type="button" class="btn btn-outline btn-sm" id="btnReloadSheet">
+            <span>Muat Ulang Sheet</span>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnExportCsv">
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Konfigurasi Koneksi Apps Script -->
+      <div class="bridge-bar">
+        <label class="bridge-field">
+          <span>URL Web App Google Apps Script</span>
+          <input
+            type="url"
+            id="appsScriptUrl"
+            placeholder="https://script.google.com/macros/s/.../exec"
+            autocomplete="off"
+          />
+        </label>
+        <label class="bridge-field bridge-pin">
+          <span>PIN Admin</span>
+          <input
+            type="password"
+            id="adminPin"
+            placeholder="Masukkan PIN"
+            autocomplete="off"
+          />
+        </label>
+        <div class="bridge-status" id="bridgeStatus">
+          Siap (pengaturan tersimpan otomatis di browser ini)
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="editor-sect" data-csv-url={site.anggotaSheetCsvUrl}>
+    <div class="container editor-grid">
+      <!-- PANEL KIRI: DAFTAR BENGKEL -->
+      <aside class="list-panel">
+        <div class="list-controls">
+          <label class="search-box" for="editorSearch">
+            <Icon name="search" size={16} />
+            <input
+              type="search"
+              id="editorSearch"
+              placeholder="Cari nama bengkel, pemilik, atau kota..."
+            />
+          </label>
+
+          <div class="filter-tabs" role="tablist" aria-label="Filter status koordinat">
+            <button type="button" class="f-tab active" data-filter="all" role="tab" aria-selected="true">
+              Semua (<span id="cntAll">0</span>)
+            </button>
+            <button type="button" class="f-tab" data-filter="unmapped" role="tab" aria-selected="false">
+              Belum Ada Pin (<span id="cntUnmapped">0</span>)
+            </button>
+            <button type="button" class="f-tab" data-filter="mapped" role="tab" aria-selected="false">
+              Sudah Ada (<span id="cntMapped">0</span>)
+            </button>
+          </div>
+        </div>
+
+        <ul class="workshop-list" id="workshopList"></ul>
+      </aside>
+
+      <!-- PANEL KANAN: PETA SATELIT & KONTROL -->
+      <div class="map-panel">
+        <div class="selected-banner" id="selectedBanner">
+          <div>
+            <span class="sel-row-tag" id="selRowTag">Pilih bengkel dari daftar</span>
+            <h2 id="selName">—</h2>
+            <p id="selMeta">Klik salah satu bengkel di sebelah kiri untuk mulai menempatkan pin.</p>
+          </div>
+          <div class="sel-links">
+            <a id="btnOpenGmaps" href="https://www.google.com/maps" target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+              <Icon name="external-link" size={15} />
+              <span>Cek di Google Maps</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Pencari Alamat di Peta & Switcher Layer -->
+        <div class="map-toolbar">
+          <form class="geo-form" id="geoForm">
+            <input
+              type="text"
+              id="geoQuery"
+              placeholder="Cari jalan, desa, atau kecamatan di peta (mis. Sumber Cirebon)..."
+            />
+            <button type="submit" class="btn btn-outline btn-sm">Cari Peta</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnSearchSelectedAddr">
+              Cari Alamat Bengkel Ini
+            </button>
+          </form>
+
+          <div class="layer-switch" role="group" aria-label="Pilih tampilan peta">
+            <button type="button" class="l-btn active" data-layer="sat">Satelit + Label</button>
+            <button type="button" class="l-btn" data-layer="osm">Peta Jalan</button>
+            <button type="button" class="l-btn" data-layer="dark">Gelap</button>
+          </div>
+        </div>
+
+        <div id="editorMap" aria-label="Peta editor titik koordinat bengkel"></div>
+
+        <!-- Kontrol Koordinat & Tombol Simpan -->
+        <div class="coord-footer">
+          <div class="coord-inputs">
+            <label class="coord-field">
+              <span>Koordinat Terpilih (atau tempel URL Google Maps)</span>
+              <input
+                type="text"
+                id="coordInput"
+                placeholder="-6.756142, 108.493618"
+              />
+            </label>
+            <button type="button" class="btn btn-outline btn-sm" id="btnCopyCoord">
+              Salin Koordinat
+            </button>
+          </div>
+
+          <div class="save-actions">
+            <div class="save-msg" id="saveMsg">Klik atau geser pin di peta untuk menentukan titik presisi.</div>
+            <div class="save-btns">
+              <button type="button" class="btn btn-primary btn-sm" id="btnSaveRow">
+                Simpan ke Google Sheets
+              </button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnSaveNext">
+                Simpan &amp; Lanjut Berikutnya →
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="editor-seed" set:html={JSON.stringify(anggotaData)} />
+</BaseLayout>
+
+<script>
+  import { extractCoords, parseSheetCSV, type AnggotaItem } from '../utils/anggotaCsv';
+
+  interface EditorItem extends AnggotaItem {
+    saved?: boolean;
+  }
+
+  const STORAGE_URL_KEY = 'stn_apps_script_url';
+  const STORAGE_PIN_KEY = 'stn_admin_pin';
+
+  const seedEl = document.getElementById('editor-seed');
+  let items: EditorItem[] = [];
+  try {
+    const raw = seedEl?.textContent ? JSON.parse(seedEl.textContent) : [];
+    items = (raw as AnggotaItem[]).map((item, idx) => ({
+      ...item,
+      rowNumber: item.rowNumber ?? idx + 2,
+    }));
+  } catch {
+    items = [];
+  }
+
+  const sectionEl = document.querySelector<HTMLElement>('.editor-sect');
+  const csvUrl = sectionEl?.dataset.csvUrl?.trim() || '';
+
+  const appsUrlEl = document.getElementById('appsScriptUrl') as HTMLInputElement;
+  const adminPinEl = document.getElementById('adminPin') as HTMLInputElement;
+  const bridgeStatusEl = document.getElementById('bridgeStatus') as HTMLElement;
+  const searchEl = document.getElementById('editorSearch') as HTMLInputElement;
+  const listEl = document.getElementById('workshopList') as HTMLUListElement;
+  const filterTabs = document.querySelectorAll<HTMLButtonElement>('.f-tab');
+
+  const cntAllEl = document.getElementById('cntAll') as HTMLElement;
+  const cntUnmappedEl = document.getElementById('cntUnmapped') as HTMLElement;
+  const cntMappedEl = document.getElementById('cntMapped') as HTMLElement;
+
+  const selRowTagEl = document.getElementById('selRowTag') as HTMLElement;
+  const selNameEl = document.getElementById('selName') as HTMLElement;
+  const selMetaEl = document.getElementById('selMeta') as HTMLElement;
+  const btnOpenGmaps = document.getElementById('btnOpenGmaps') as HTMLAnchorElement;
+
+  const geoForm = document.getElementById('geoForm') as HTMLFormElement;
+  const geoQueryEl = document.getElementById('geoQuery') as HTMLInputElement;
+  const btnSearchSelectedAddr = document.getElementById('btnSearchSelectedAddr') as HTMLButtonElement;
+  const coordInputEl = document.getElementById('coordInput') as HTMLInputElement;
+  const saveMsgEl = document.getElementById('saveMsg') as HTMLElement;
+  const btnSaveRow = document.getElementById('btnSaveRow') as HTMLButtonElement;
+  const btnSaveNext = document.getElementById('btnSaveNext') as HTMLButtonElement;
+  const btnCopyCoord = document.getElementById('btnCopyCoord') as HTMLButtonElement;
+  const btnReloadSheet = document.getElementById('btnReloadSheet') as HTMLButtonElement;
+  const btnExportCsv = document.getElementById('btnExportCsv') as HTMLButtonElement;
+
+  appsUrlEl.value = localStorage.getItem(STORAGE_URL_KEY) || '';
+  adminPinEl.value = localStorage.getItem(STORAGE_PIN_KEY) || '';
+  appsUrlEl.addEventListener('input', () => localStorage.setItem(STORAGE_URL_KEY, appsUrlEl.value.trim()));
+  adminPinEl.addEventListener('input', () => localStorage.setItem(STORAGE_PIN_KEY, adminPinEl.value.trim()));
+
+  let activeFilter: 'all' | 'unmapped' | 'mapped' = 'all';
+  let selectedIndex = 0;
+  let draftLat: number | null = null;
+  let draftLng: number | null = null;
+
+  let map: any = null;
+  let activeMarker: any = null;
+  let contextLayer: any = null;
+  let baseLayers: Record<string, any> = {};
+  let currentBaseKey = 'sat';
+
+  const hasCoords = (item: EditorItem) =>
+    typeof item.lat === 'number' && typeof item.lng === 'number';
+
+  const esc = (s: unknown) =>
+    String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+  function updateCounters() {
+    const mapped = items.filter(hasCoords).length;
+    cntAllEl.textContent = String(items.length);
+    cntMappedEl.textContent = String(mapped);
+    cntUnmappedEl.textContent = String(items.length - mapped);
+  }
+
+  function getFilteredIndices(): number[] {
+    const q = searchEl.value.trim().toLowerCase();
+    const res: number[] = [];
+    items.forEach((item, idx) => {
+      const mapped = hasCoords(item);
+      if (activeFilter === 'mapped' && !mapped) return;
+      if (activeFilter === 'unmapped' && mapped) return;
+      if (
+        q &&
+        !item.nama.toLowerCase().includes(q) &&
+        !(item.pemilik || '').toLowerCase().includes(q) &&
+        !(item.alamat || '').toLowerCase().includes(q) &&
+        !(item.kontak || '').toLowerCase().includes(q)
+      ) {
+        return;
+      }
+      res.push(idx);
+    });
+    return res;
+  }
+
+  function renderList() {
+    updateCounters();
+    const indices = getFilteredIndices();
+    listEl.innerHTML = '';
+
+    if (!indices.length) {
+      const li = document.createElement('li');
+      li.className = 'list-empty';
+      li.textContent = 'Tidak ada bengkel yang sesuai filter.';
+      listEl.appendChild(li);
+      return;
+    }
+
+    indices.forEach((idx) => {
+      const item = items[idx];
+      const mapped = hasCoords(item);
+      const li = document.createElement('li');
+      li.className = 'w-item' + (idx === selectedIndex ? ' selected' : '');
+      const statusBadge = item.saved
+        ? '<span class="st-badge saved">Tersimpan ✓</span>'
+        : mapped
+          ? '<span class="st-badge mapped">Ada Pin</span>'
+          : '<span class="st-badge unmapped">Belum Ada Pin</span>';
+
+      li.innerHTML =
+        `<div class="w-top"><span class="w-row">Baris ${item.rowNumber ?? idx + 2}</span>${statusBadge}</div>` +
+        `<strong class="w-name">${esc(item.nama)}</strong>` +
+        `<span class="w-addr">${esc(item.alamat || item.pemilik || 'Alamat belum diisi')}</span>`;
+
+      li.addEventListener('click', () => selectWorkshop(idx));
+      listEl.appendChild(li);
+    });
+  }
+
+  function setStatus(msg: string, tone: 'neutral' | 'ok' | 'err' = 'neutral') {
+    saveMsgEl.textContent = msg;
+    saveMsgEl.className = 'save-msg ' + tone;
+  }
+
+  function updateDraftCoord(lat: number, lng: number, panMap = false) {
+    draftLat = Number(lat.toFixed(6));
+    draftLng = Number(lng.toFixed(6));
+    const formatted = `${draftLat}, ${draftLng}`;
+    coordInputEl.value = formatted;
+    btnOpenGmaps.href = `https://www.google.com/maps/search/?api=1&query=${draftLat},${draftLng}`;
+
+    if (map && window.L) {
+      if (!activeMarker) {
+        activeMarker = window.L.marker([draftLat, draftLng], { draggable: true }).addTo(map);
+        activeMarker.on('dragend', () => {
+          const pos = activeMarker.getLatLng();
+          updateDraftCoord(pos.lat, pos.lng, false);
+          setStatus('Pin digeser. Klik "Simpan ke Google Sheets" untuk menyimpan.', 'neutral');
+        });
+      } else {
+        activeMarker.setLatLng([draftLat, draftLng]);
+      }
+      if (panMap) {
+        map.setView([draftLat, draftLng], 17, { animate: true });
+      }
+    }
+  }
+
+  function renderContextMarkers() {
+    const L = window.L;
+    if (!contextLayer || !L) return;
+    contextLayer.clearLayers();
+    items.forEach((item, idx) => {
+      if (idx === selectedIndex || typeof item.lat !== 'number' || typeof item.lng !== 'number') return;
+      L.circleMarker([item.lat, item.lng], {
+        radius: 5,
+        color: '#94a3b8',
+        weight: 1,
+        fillColor: '#3b82f6',
+        fillOpacity: 0.45,
+      })
+        .bindTooltip(item.nama)
+        .on('click', () => selectWorkshop(idx))
+        .addTo(contextLayer);
+    });
+  }
+
+  function selectWorkshop(idx: number) {
+    selectedIndex = idx;
+    const item = items[idx];
+    if (!item) return;
+
+    selRowTagEl.textContent = `Google Sheets Baris #${item.rowNumber ?? idx + 2}`;
+    selNameEl.textContent = item.nama;
+    const parts = [
+      item.pemilik ? `Pemilik: ${item.pemilik}` : '',
+      item.kontak ? `HP: ${item.kontak}` : '',
+      item.alamat || 'Alamat belum diisi',
+    ].filter(Boolean);
+    selMetaEl.textContent = parts.join(' · ');
+
+    renderList();
+    renderContextMarkers();
+
+    if (typeof item.lat === 'number' && typeof item.lng === 'number') {
+      updateDraftCoord(item.lat, item.lng, true);
+      setStatus('Titik saat ini dimuat. Geser pin ke posisi bangunan bengkel jika kurang pas.', 'neutral');
+    } else {
+      draftLat = null;
+      draftLng = null;
+      coordInputEl.value = '';
+      if (activeMarker && map) {
+        map.removeLayer(activeMarker);
+        activeMarker = null;
+      }
+      if (map) {
+        map.setView([-2.5, 118.0], 5, { animate: true });
+      }
+      btnOpenGmaps.href = item.alamat
+        ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.alamat)}`
+        : 'https://www.google.com/maps';
+      setStatus('Bengkel ini belum punya pin. Klik "Cari Alamat Bengkel Ini" atau klik lokasi di peta.', 'neutral');
+    }
+  }
+
+  async function geocodeAddress(query: string) {
+    const q = query.trim();
+    if (!q) return;
+    setStatus(`Mencari "${q}" di peta...`, 'neutral');
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=id&q=${encodeURIComponent(q)}`
+      );
+      const data = await res.json();
+      if (Array.isArray(data) && data.length > 0) {
+        const lat = Number(data[0].lat);
+        const lng = Number(data[0].lon);
+        updateDraftCoord(lat, lng, true);
+        setStatus(`Ditemukan sekitar "${data[0].display_name.split(',').slice(0, 3).join(',')}". Geser pin tepat ke bangunan bengkel!`, 'ok');
+      } else {
+        setStatus('Alamat detail tidak ditemukan. Coba ketik nama kecamatan atau kota saja.', 'err');
+      }
+    } catch {
+      setStatus('Gagal menghubungi layanan pencarian alamat.', 'err');
+    }
+  }
+
+  async function saveSelected(advanceNext = false) {
+    const item = items[selectedIndex];
+    if (!item) return;
+    if (draftLat === null || draftLng === null) {
+      setStatus('Tentukan titik koordinat di peta terlebih dahulu.', 'err');
+      return;
+    }
+
+    const scriptUrl = appsUrlEl.value.trim();
+    const pin = adminPinEl.value.trim();
+    if (!scriptUrl || !pin) {
+      setStatus('Isi URL Web App Apps Script dan PIN Admin di atas agar bisa menyimpan langsung ke Google Sheets.', 'err');
+      return;
+    }
+
+    btnSaveRow.disabled = true;
+    btnSaveNext.disabled = true;
+    setStatus(`Menyimpan ${item.nama} ke Google Sheets...`, 'neutral');
+
+    try {
+      const payload = {
+        pin,
+        rowNumber: item.rowNumber ?? selectedIndex + 2,
+        bengkel: item.nama,
+        lat: draftLat,
+        lng: draftLng,
+        maps: `${draftLat}, ${draftLng}`,
+      };
+      const res = await fetch(scriptUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json();
+      if (!json?.ok) {
+        throw new Error(json?.error || 'Gagal menyimpan ke Google Sheets');
+      }
+
+      item.lat = draftLat;
+      item.lng = draftLng;
+      item.maps = `${draftLat}, ${draftLng}`;
+      item.saved = true;
+
+      renderList();
+      renderContextMarkers();
+      setStatus(`Tersimpan ke Google Sheets (baris ${json.row}): ${item.maps}`, 'ok');
+
+      if (advanceNext) {
+        const filtered = getFilteredIndices();
+        const pos = filtered.indexOf(selectedIndex);
+        if (pos !== -1 && pos + 1 < filtered.length) {
+          selectWorkshop(filtered[pos + 1]);
+        } else if (filtered.length > 0 && filtered[0] !== selectedIndex) {
+          selectWorkshop(filtered[0]);
+        }
+      }
+    } catch (err: any) {
+      setStatus(`Gagal simpan: ${err?.message || err}`, 'err');
+    } finally {
+      btnSaveRow.disabled = false;
+      btnSaveNext.disabled = false;
+    }
+  }
+
+  async function reloadFromSheet() {
+    if (!csvUrl) return;
+    bridgeStatusEl.textContent = 'Memuat data terbaru dari Google Sheets...';
+    try {
+      const sep = csvUrl.includes('?') ? '&' : '?';
+      const res = await fetch(`${csvUrl}${sep}_t=${Date.now()}`);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const text = await res.text();
+      const parsed = parseSheetCSV(text);
+      if (!parsed.length) throw new Error('Data CSV kosong');
+      items = parsed;
+      bridgeStatusEl.textContent = `Tersinkron (${items.length} bengkel, ${items.filter(hasCoords).length} ada pin)`;
+      selectWorkshop(Math.min(selectedIndex, Math.max(0, items.length - 1)));
+    } catch (err: any) {
+      bridgeStatusEl.textContent = `Gagal muat Google Sheets (${err?.message || 'offline'}), memakai cadangan lokal.`;
+    }
+  }
+
+  function exportCsv() {
+    const escCsv = (v: unknown) => {
+      const s = String(v ?? '');
+      return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    };
+    const header = 'bengkel,pemilik,alamat,kontak,maps,lat,lng';
+    const lines = items.map((item) => {
+      const has = typeof item.lat === 'number' && typeof item.lng === 'number';
+      const mapsStr = has ? `${item.lat}, ${item.lng}` : item.maps || '';
+      return [
+        escCsv(item.nama),
+        escCsv(item.pemilik),
+        escCsv(item.alamat),
+        escCsv(item.kontak),
+        escCsv(mapsStr),
+        has ? String(item.lat) : '',
+        has ? String(item.lng) : '',
+      ].join(',');
+    });
+    const blob = new Blob([[header, ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'anggota-stn-updated.csv';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  // Event Listeners UI
+  filterTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      activeFilter = (tab.dataset.filter as any) || 'all';
+      filterTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('active', active);
+        t.setAttribute('aria-selected', String(active));
+      });
+      renderList();
+    });
+  });
+
+  searchEl.addEventListener('input', renderList);
+
+  geoForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    geocodeAddress(geoQueryEl.value);
+  });
+
+  btnSearchSelectedAddr.addEventListener('click', () => {
+    const item = items[selectedIndex];
+    const query = item?.alamat || item?.nama || '';
+    geoQueryEl.value = query;
+    geocodeAddress(query);
+  });
+
+  coordInputEl.addEventListener('change', () => {
+    const extracted = extractCoords(coordInputEl.value, '', '');
+    if (typeof extracted.lat === 'number' && typeof extracted.lng === 'number') {
+      updateDraftCoord(extracted.lat, extracted.lng, true);
+      setStatus('Koordinat diperbarui dari input manual. Klik Simpan untuk menulis ke Google Sheets.', 'neutral');
+    } else {
+      setStatus('Format koordinat / URL Google Maps tidak dikenali.', 'err');
+    }
+  });
+
+  btnCopyCoord.addEventListener('click', async () => {
+    if (!coordInputEl.value) return;
+    try {
+      await navigator.clipboard.writeText(coordInputEl.value);
+      setStatus(`Koordinat ${coordInputEl.value} disalin ke clipboard.`, 'ok');
+    } catch {
+      coordInputEl.select();
+      setStatus(`Koordinat ${coordInputEl.value} dipilih, tekan Ctrl+C untuk menyalin.`, 'neutral');
+    }
+  });
+
+  btnSaveRow.addEventListener('click', () => saveSelected(false));
+  btnSaveNext.addEventListener('click', () => saveSelected(true));
+  btnReloadSheet.addEventListener('click', reloadFromSheet);
+  btnExportCsv.addEventListener('click', exportCsv);
+
+  // Load Leaflet segera untuk halaman editor
+  function loadLeafletAndInit() {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+    css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+    css.crossOrigin = '';
+    document.head.appendChild(css);
+
+    const js = document.createElement('script');
+    js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+    js.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+    js.crossOrigin = '';
+    js.onload = initEditorMap;
+    document.head.appendChild(js);
+  }
+
+  function initEditorMap() {
+    const L = window.L;
+    if (!L) return;
+
+    const satImagery = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+      { maxZoom: 19, attribution: 'Tiles &copy; Esri' }
+    );
+    const satLabels = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+      { maxZoom: 19 }
+    );
+    const satGroup = L.layerGroup([satImagery, satLabels]);
+    const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors',
+    });
+    const darkLayer = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+      { maxZoom: 18, maxNativeZoom: 16, attribution: 'Tiles &copy; Esri' }
+    );
+
+    baseLayers = { sat: satGroup, osm: osmLayer, dark: darkLayer };
+
+    map = L.map('editorMap', {
+      center: [-2.5, 118.0],
+      zoom: 5,
+      layers: [satGroup],
+    });
+
+    contextLayer = L.layerGroup().addTo(map);
+
+    map.on('click', (e: any) => {
+      updateDraftCoord(e.latlng.lat, e.latlng.lng, false);
+      setStatus('Titik baru dipilih di peta. Klik "Simpan ke Google Sheets" untuk menyimpan.', 'neutral');
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('.l-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.layer || 'sat';
+        if (key === currentBaseKey || !baseLayers[key]) return;
+        map.removeLayer(baseLayers[currentBaseKey]);
+        baseLayers[key].addTo(map);
+        currentBaseKey = key;
+        document.querySelectorAll('.l-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    selectWorkshop(0);
+    reloadFromSheet();
+  }
+
+  loadLeafletAndInit();
+</script>
+
+<style>
+  .editor-hero {
+    padding: 6.4rem 0 2rem;
+    background: linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
+    border-bottom: 1px solid var(--border-1);
+  }
+
+  .editor-head-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+  }
+
+  .editor-hero h1 {
+    font-size: clamp(1.65rem, 3vw, 2.35rem);
+  }
+
+  .editor-lead {
+    margin-top: 0.55rem;
+    max-width: 680px;
+    font-size: 0.96rem;
+  }
+
+  .editor-top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  .bridge-bar {
+    margin-top: 1.4rem;
+    padding: 1rem 1.15rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-3);
+    border: 1px solid var(--border-2);
+    display: grid;
+    grid-template-columns: 1.6fr 0.7fr 1fr;
+    gap: 0.9rem;
+    align-items: end;
+  }
+
+  .bridge-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-2);
+  }
+
+  .bridge-field input,
+  .geo-form input,
+  .coord-field input,
+  .search-box input {
+    width: 100%;
+    padding: 0.58rem 0.8rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-2);
+    background: var(--bg-0);
+    color: var(--text-1);
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+  }
+
+  .bridge-status {
+    font-size: 0.82rem;
+    color: var(--blue-lt);
+    padding-bottom: 0.45rem;
+  }
+
+  .editor-sect {
+    padding: 2rem 0 4rem;
+    background: var(--bg-1);
+  }
+
+  .editor-grid {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .list-panel {
+    background: var(--bg-3);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .list-controls {
+    padding: 0.9rem;
+    border-bottom: 1px solid var(--border-2);
+    background: var(--bg-2);
+    display: flex;
+    flex-direction: column;
+    gap: 0.7rem;
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.7rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-0);
+    border: 1px solid var(--border-2);
+    color: var(--text-3);
+  }
+
+  .search-box input {
+    border: none;
+    padding-left: 0;
+  }
+
+  .filter-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.35rem;
+  }
+
+  .f-tab {
+    padding: 0.42rem 0.35rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-2);
+    background: var(--bg-1);
+    color: var(--text-2);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .f-tab.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #ffffff;
+  }
+
+  .workshop-list {
+    max-height: 610px;
+    overflow-y: auto;
+  }
+
+  :global(.w-item) {
+    padding: 0.85rem 0.95rem;
+    border-bottom: 1px solid var(--border-1);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 0.22rem;
+    transition: background 0.15s ease;
+  }
+
+  :global(.w-item:hover) {
+    background: rgba(59, 130, 246, 0.08);
+  }
+
+  :global(.w-item.selected) {
+    background: rgba(59, 130, 246, 0.18);
+    border-left: 3px solid var(--blue);
+  }
+
+  :global(.w-top) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  :global(.w-row) {
+    font-size: 0.72rem;
+    color: var(--text-3);
+    font-weight: 600;
+  }
+
+  :global(.st-badge) {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+  }
+
+  :global(.st-badge.mapped) {
+    background: rgba(59, 130, 246, 0.16);
+    color: #7eb3ff;
+  }
+
+  :global(.st-badge.unmapped) {
+    background: rgba(245, 158, 11, 0.16);
+    color: #fcd34d;
+  }
+
+  :global(.st-badge.saved) {
+    background: rgba(34, 197, 94, 0.18);
+    color: #86efac;
+  }
+
+  :global(.w-name) {
+    color: var(--text-1);
+    font-size: 0.92rem;
+  }
+
+  :global(.w-addr) {
+    color: var(--text-3);
+    font-size: 0.78rem;
+    line-height: 1.35;
+  }
+
+  :global(.list-empty) {
+    padding: 1.5rem 1rem;
+    text-align: center;
+    color: var(--text-3);
+    font-size: 0.88rem;
+  }
+
+  .map-panel {
+    background: var(--bg-3);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .selected-banner {
+    padding: 1rem 1.2rem;
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--border-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .sel-row-tag {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--blue-lt);
+    margin-bottom: 0.2rem;
+  }
+
+  .selected-banner h2 {
+    font-size: 1.2rem;
+  }
+
+  .selected-banner p {
+    font-size: 0.86rem;
+    color: var(--text-2);
+    margin-top: 0.2rem;
+  }
+
+  .map-toolbar {
+    padding: 0.85rem 1.2rem;
+    border-bottom: 1px solid var(--border-1);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .geo-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 260px;
+  }
+
+  .geo-form input {
+    flex: 1;
+    min-width: 190px;
+  }
+
+  .layer-switch {
+    display: inline-flex;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--border-2);
+  }
+
+  .l-btn {
+    padding: 0.45rem 0.75rem;
+    border: none;
+    background: var(--bg-1);
+    color: var(--text-2);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .l-btn.active {
+    background: var(--blue);
+    color: #ffffff;
+  }
+
+  #editorMap {
+    width: 100%;
+    height: 440px;
+    background: #061322;
+  }
+
+  .coord-footer {
+    padding: 1rem 1.2rem;
+    background: var(--bg-2);
+    border-top: 1px solid var(--border-2);
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+  }
+
+  .coord-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: flex-end;
+  }
+
+  .coord-field {
+    flex: 1;
+    min-width: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--text-2);
+  }
+
+  .save-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+  }
+
+  .save-msg {
+    font-size: 0.86rem;
+    color: var(--text-2);
+  }
+
+  .save-msg.ok {
+    color: #86efac;
+  }
+
+  .save-msg.err {
+    color: #fca5a5;
+  }
+
+  .save-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+
+  @media (max-width: 980px) {
+    .bridge-bar,
+    .editor-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .workshop-list {
+      max-height: 320px;
+    }
+
+    #editorMap {
+      height: 360px;
+    }
+  }
+</style>
+

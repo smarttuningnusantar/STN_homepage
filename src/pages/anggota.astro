@@ -3,29 +3,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../data/site';
 import anggotaData from '../data/anggota.json';
+import { formatWaHref, type AnggotaItem } from '../utils/anggotaCsv';
 
-interface Anggota {
-  nama: string;
-  pemilik?: string;
-  alamat?: string;
-  kontak?: string;
-  lat?: number;
-  lng?: number;
-}
-
-const initialRows = (anggotaData as Anggota[]).slice(0, 20);
-const totalMapped = (anggotaData as Anggota[]).filter(
+const initialRows = (anggotaData as AnggotaItem[]).slice(0, 20);
+const totalMapped = (anggotaData as AnggotaItem[]).filter(
   (a) => typeof a.lat === 'number' && typeof a.lng === 'number'
 ).length;
-
-function toWaHref(kontak?: string): string | null {
-  const digits = String(kontak || '').replace(/\D/g, '');
-  if (!digits) return null;
-  let intl = digits;
-  if (intl.startsWith('0')) intl = '62' + intl.slice(1);
-  if (!intl.startsWith('62')) intl = '62' + intl;
-  return `https://wa.me/${intl}`;
-}
 ---
 
 <BaseLayout
@@ -52,7 +35,7 @@ function toWaHref(kontak?: string): string | null {
         </a>
         <a href="#daftar-anggota" class="btn btn-outline btn-sm">
           <Icon name="search" size={16} />
-          <span>Cari di Daftar ({anggotaData.length} Bengkel)</span>
+          <span>Cari di Daftar (<span id="heroAnggotaCount">{anggotaData.length}</span> Bengkel)</span>
         </a>
       </div>
     </div>
@@ -118,7 +101,7 @@ function toWaHref(kontak?: string): string | null {
           </thead>
           <tbody id="anggotaTableBody">
             {initialRows.map((a, idx) => {
-              const waHref = toWaHref(a.kontak);
+              const waHref = formatWaHref(a.kontak);
               return (
                 <tr>
                   <td class="col-no">{idx + 1}</td>
@@ -166,28 +149,7 @@ function toWaHref(kontak?: string): string | null {
 </BaseLayout>
 
 <script>
-  interface AnggotaItem {
-    nama: string;
-    pemilik?: string;
-    alamat?: string;
-    kontak?: string;
-    lat?: number;
-    lng?: number;
-  }
-
-  interface LeafletLike {
-    map: (el: string, opts: Record<string, unknown>) => any;
-    tileLayer: (url: string, opts: Record<string, unknown>) => any;
-    divIcon: (opts: Record<string, unknown>) => any;
-    layerGroup: () => any;
-    marker: (coords: [number, number], opts: Record<string, unknown>) => any;
-  }
-
-  declare global {
-    interface Window {
-      L?: LeafletLike;
-    }
-  }
+  import { formatWaHref, parseSheetCSV, type AnggotaItem } from '../utils/anggotaCsv';
 
   const seedEl = document.getElementById('anggota-seed');
   let anggotaList: AnggotaItem[] = [];
@@ -200,151 +162,9 @@ function toWaHref(kontak?: string): string | null {
   const subscribers: Array<(list: AnggotaItem[]) => void> = [];
   const onAnggotaUpdate = (fn: (list: AnggotaItem[]) => void) => subscribers.push(fn);
 
-  function parseCSV(text: string): string[][] {
-    if (!text) return [];
-    const clean = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
-    const rows: string[][] = [];
-    let row: string[] = [];
-    let field = '';
-    let inQuotes = false;
-
-    for (let i = 0; i < clean.length; i++) {
-      const ch = clean[i];
-      if (inQuotes) {
-        if (ch === '"') {
-          if (clean[i + 1] === '"') {
-            field += '"';
-            i++;
-          } else {
-            inQuotes = false;
-          }
-        } else {
-          field += ch;
-        }
-      } else if (ch === '"') {
-        inQuotes = true;
-      } else if (ch === ',') {
-        row.push(field);
-        field = '';
-      } else if (ch === '\r' || ch === '\n') {
-        if (ch === '\r' && clean[i + 1] === '\n') i++;
-        row.push(field);
-        rows.push(row);
-        row = [];
-        field = '';
-      } else {
-        field += ch;
-      }
-    }
-    if (field.length || row.length) {
-      row.push(field);
-      rows.push(row);
-    }
-    return rows;
-  }
-
-  function extractCoords(mapsVal: string, latVal: string, lngVal: string): { lat?: number; lng?: number } {
-    const valid = (lat: number, lng: number) =>
-      Number.isFinite(lat) &&
-      Number.isFinite(lng) &&
-      lat >= -90 &&
-      lat <= 90 &&
-      lng >= -180 &&
-      lng <= 180 &&
-      !(lat === 0 && lng === 0);
-
-    const toNum = (v: string) => {
-      const s = String(v ?? '').trim().replace(',', '.');
-      return /^-?\d+(?:\.\d+)?$/.test(s) ? Number(s) : NaN;
-    };
-
-    const m = String(mapsVal ?? '').trim();
-    if (m) {
-      const patterns = [
-        /!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/,
-        /[?&](?:q|ll|destination|query)=(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/,
-        /@(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)/,
-        /^\s*(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)\s*$/,
-      ];
-      for (const re of patterns) {
-        const match = m.match(re);
-        if (match) {
-          const lat = Number(match[1]);
-          const lng = Number(match[2]);
-          if (valid(lat, lng)) return { lat, lng };
-        }
-      }
-    }
-
-    const lat = toNum(latVal);
-    const lng = toNum(lngVal);
-    return valid(lat, lng) ? { lat, lng } : {};
-  }
-
-  function parseSheetCSV(text: string): AnggotaItem[] {
-    const rows = parseCSV(text);
-    if (rows.length < 2) return [];
-
-    const alias: Record<string, string> = {
-      nama: 'nama',
-      'nama bengkel': 'nama',
-      pemilik: 'pemilik',
-      'nama pemilik': 'pemilik',
-      alamat: 'alamat',
-      kontak: 'kontak',
-      wa: 'kontak',
-      hp: 'kontak',
-      telepon: 'kontak',
-      'no hp': 'kontak',
-      'no. hp': 'kontak',
-      'nomor hp': 'kontak',
-      'no wa': 'kontak',
-      'no. wa': 'kontak',
-      whatsapp: 'kontak',
-      telp: 'kontak',
-      'no telp': 'kontak',
-      'hp bengkel': 'kontak',
-      'no hp bengkel': 'kontak',
-      maps: 'maps',
-      'google maps': 'maps',
-      'link maps': 'maps',
-      koordinat: 'maps',
-      lat: 'lat',
-      latitude: 'lat',
-      lng: 'lng',
-      lon: 'lng',
-      longitude: 'lng',
-    };
-
-    const col: Record<string, number> = {};
-    rows[0].forEach((h, idx) => {
-      const key = alias[String(h || '').trim().toLowerCase()];
-      if (key && !(key in col)) col[key] = idx;
-    });
-    if (!('nama' in col)) return [];
-
-    const cell = (r: string[], k: string) =>
-      k in col && r[col[k]] != null ? String(r[col[k]]).trim() : '';
-
-    const out: AnggotaItem[] = [];
-    for (let i = 1; i < rows.length; i++) {
-      const r = rows[i];
-      const nama = cell(r, 'nama');
-      if (!nama) continue;
-      const coords = extractCoords(cell(r, 'maps'), cell(r, 'lat'), cell(r, 'lng'));
-      out.push({
-        nama,
-        pemilik: cell(r, 'pemilik'),
-        alamat: cell(r, 'alamat'),
-        kontak: cell(r, 'kontak'),
-        ...coords,
-      });
-    }
-    return out;
-  }
-
-  // Sinkron Google Sheets CSV opsional
+  // Sinkron Google Sheets CSV
   const sectionEl = document.getElementById('daftar-anggota');
+  const heroCountEl = document.getElementById('heroAnggotaCount');
   const csvUrl = sectionEl?.dataset.csvUrl?.trim() || '';
   if (csvUrl) {
     fetch(csvUrl)
@@ -356,6 +176,7 @@ function toWaHref(kontak?: string): string | null {
         const parsed = parseSheetCSV(text);
         if (!parsed.length) throw new Error('CSV kosong');
         anggotaList = parsed;
+        if (heroCountEl) heroCountEl.textContent = String(parsed.length);
         subscribers.forEach((fn) => fn(anggotaList));
       })
       .catch((err) => {
@@ -382,13 +203,10 @@ function toWaHref(kontak?: string): string | null {
   const formatWaLink = (kontak?: string, asPill = false) => {
     const raw = String(kontak || '').trim();
     if (!raw) return '—';
-    const digits = raw.replace(/\D/g, '');
-    if (!digits) return esc(raw);
-    let intl = digits;
-    if (intl.startsWith('0')) intl = '62' + intl.slice(1);
-    if (!intl.startsWith('62')) intl = '62' + intl;
+    const href = formatWaHref(raw);
+    if (!href) return esc(raw);
     const cls = asPill ? ' class="wa-pill-link"' : '';
-    return `<a${cls} href="https://wa.me/${intl}" target="_blank" rel="noopener">${esc(raw)}</a>`;
+    return `<a${cls} href="${href}" target="_blank" rel="noopener">${esc(raw)}</a>`;
   };
 
   function renderTable(list: AnggotaItem[]) {
