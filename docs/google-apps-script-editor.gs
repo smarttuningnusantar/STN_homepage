@@ -22,6 +22,7 @@ function doGet() {
 }
 
 function doPost(e) {
+  let lock = null;
   try {
     const raw = (e && e.postData && e.postData.contents) || '{}';
     const data = JSON.parse(raw);
@@ -34,6 +35,11 @@ function doPost(e) {
     const lng = Number(data.lng);
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat === 0 || lng === 0) {
       return jsonOut_({ ok: false, error: 'Koordinat tidak valid.' });
+    }
+
+    lock = LockService.getScriptLock();
+    if (!lock.tryLock(12000)) {
+      return jsonOut_({ ok: false, error: 'Sheet sedang sibuk, silakan coba simpan lagi.' });
     }
 
     const sheet = getTargetSheet_();
@@ -58,27 +64,35 @@ function doPost(e) {
       return jsonOut_({ ok: false, error: 'Kolom maps / lat / lng tidak ditemukan.' });
     }
 
+    const norm = (s) => String(s || '').trim().toLowerCase().replace(/\s+/g, ' ');
     let targetRow = Number(data.rowNumber) || 0;
-    const reqName = String(data.bengkel || '').trim().toLowerCase();
+    const reqName = norm(data.bengkel);
+    const reqPemilik = norm(data.pemilik);
     const allValues = sheet.getRange(1, 1, lastRow, lastCol).getValues();
 
-    const rowMatchesName = (rIdx) => {
+    const rowMatches = (rIdx, strictPemilik) => {
       if (rIdx < 2 || rIdx > lastRow) return false;
       const row = allValues[rIdx - 1];
-      const n1 = colName ? String(row[colName - 1] || '').trim().toLowerCase() : '';
-      const n2 = colPemilik ? String(row[colPemilik - 1] || '').trim().toLowerCase() : '';
-      return reqName && (n1 === reqName || n2 === reqName);
+      const n1 = colName ? norm(row[colName - 1]) : '';
+      const n2 = colPemilik ? norm(row[colPemilik - 1]) : '';
+      if (!reqName) return false;
+      const nameMatched = n1 === reqName || n2 === reqName;
+      if (!nameMatched) return false;
+      if (strictPemilik && reqPemilik && colPemilik) {
+        return n2 === reqPemilik;
+      }
+      return true;
     };
 
-    if (!rowMatchesName(targetRow)) {
-      targetRow = 0;
+    const findRow = (strictPemilik) => {
+      if (rowMatches(targetRow, strictPemilik)) return targetRow;
       for (let r = 2; r <= lastRow; r++) {
-        if (rowMatchesName(r)) {
-          targetRow = r;
-          break;
-        }
+        if (rowMatches(r, strictPemilik)) return r;
       }
-    }
+      return 0;
+    };
+
+    targetRow = (reqPemilik ? findRow(true) : 0) || findRow(false);
 
     if (!targetRow) {
       return jsonOut_({ ok: false, error: 'Baris bengkel tidak ditemukan di Sheet.' });
@@ -88,21 +102,29 @@ function doPost(e) {
     const lngStr = lng.toFixed(6);
     const mapsStr = latStr + ', ' + lngStr;
 
-    if (colMaps) {
-      const c = sheet.getRange(targetRow, colMaps);
-      c.setNumberFormat('@');
-      c.setValue(mapsStr);
+    if (colMaps && colLat === colMaps + 1 && colLng === colMaps + 2) {
+      const range = sheet.getRange(targetRow, colMaps, 1, 3);
+      range.setNumberFormat('@');
+      range.setValues([[mapsStr, latStr, lngStr]]);
+    } else {
+      if (colMaps) {
+        const c = sheet.getRange(targetRow, colMaps);
+        c.setNumberFormat('@');
+        c.setValue(mapsStr);
+      }
+      if (colLat) {
+        const c = sheet.getRange(targetRow, colLat);
+        c.setNumberFormat('@');
+        c.setValue(latStr);
+      }
+      if (colLng) {
+        const c = sheet.getRange(targetRow, colLng);
+        c.setNumberFormat('@');
+        c.setValue(lngStr);
+      }
     }
-    if (colLat) {
-      const c = sheet.getRange(targetRow, colLat);
-      c.setNumberFormat('@');
-      c.setValue(latStr);
-    }
-    if (colLng) {
-      const c = sheet.getRange(targetRow, colLng);
-      c.setNumberFormat('@');
-      c.setValue(lngStr);
-    }
+
+    SpreadsheetApp.flush();
 
     return jsonOut_({
       ok: true,
@@ -112,6 +134,10 @@ function doPost(e) {
     });
   } catch (err) {
     return jsonOut_({ ok: false, error: String(err) });
+  } finally {
+    if (lock && lock.hasLock()) {
+      lock.releaseLock();
+    }
   }
 }
 

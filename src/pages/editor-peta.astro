@@ -156,6 +156,9 @@ import anggotaData from '../data/anggota.json';
               <button type="button" class="btn btn-outline btn-sm" id="btnSaveNext">
                 Simpan &amp; Lanjut Berikutnya →
               </button>
+              <button type="button" class="btn btn-outline btn-sm btn-cancel" id="btnCancelSave" hidden>
+                Batalkan
+              </button>
             </div>
           </div>
         </div>
@@ -214,9 +217,16 @@ import anggotaData from '../data/anggota.json';
   const saveMsgEl = document.getElementById('saveMsg') as HTMLElement;
   const btnSaveRow = document.getElementById('btnSaveRow') as HTMLButtonElement;
   const btnSaveNext = document.getElementById('btnSaveNext') as HTMLButtonElement;
+  const btnCancelSave = document.getElementById('btnCancelSave') as HTMLButtonElement;
   const btnCopyCoord = document.getElementById('btnCopyCoord') as HTMLButtonElement;
   const btnReloadSheet = document.getElementById('btnReloadSheet') as HTMLButtonElement;
   const btnExportCsv = document.getElementById('btnExportCsv') as HTMLButtonElement;
+
+  const SAVE_ROW_LABEL = 'Simpan ke Google Sheets';
+  const SAVE_NEXT_LABEL = 'Simpan & Lanjut Berikutnya →';
+  const FETCH_TIMEOUT_MS = 15000;
+  const MAX_SAVE_ATTEMPTS = 3;
+  const RETRY_DELAY_MS = 1500;
 
   appsUrlEl.value = localStorage.getItem(STORAGE_URL_KEY) || '';
   adminPinEl.value = localStorage.getItem(STORAGE_PIN_KEY) || '';
@@ -227,6 +237,12 @@ import anggotaData from '../data/anggota.json';
   let selectedIndex = 0;
   let draftLat: number | null = null;
   let draftLng: number | null = null;
+
+  let isSaving = false;
+  let activeSaveController: AbortController | null = null;
+  let saveCancelledByUser = false;
+  let retryResolve: (() => void) | null = null;
+  let retryTimerId: number | null = null;
 
   let map: any = null;
   let activeMarker: any = null;
@@ -322,6 +338,12 @@ import anggotaData from '../data/anggota.json';
       if (!activeMarker) {
         activeMarker = window.L.marker([draftLat, draftLng], { draggable: true }).addTo(map);
         activeMarker.on('dragend', () => {
+          if (isSaving) {
+            if (draftLat !== null && draftLng !== null) {
+              activeMarker.setLatLng([draftLat, draftLng]);
+            }
+            return;
+          }
           const pos = activeMarker.getLatLng();
           updateDraftCoord(pos.lat, pos.lng, false);
           setStatus('Pin digeser. Klik "Simpan ke Google Sheets" untuk menyimpan.', 'neutral');
@@ -354,7 +376,15 @@ import anggotaData from '../data/anggota.json';
     });
   }
 
-  function selectWorkshop(idx: number) {
+  function selectWorkshop(
+    idx: number,
+    statusOverride?: { msg: string; tone: 'neutral' | 'ok' | 'err' }
+  ) {
+    if (isSaving) {
+      setStatus('Sedang menyimpan bengkel aktif. Tunggu selesai atau klik Batalkan terlebih dahulu.', 'neutral');
+      return;
+    }
+
     selectedIndex = idx;
     const item = items[idx];
     if (!item) return;
@@ -369,11 +399,16 @@ import anggotaData from '../data/anggota.json';
     selMetaEl.textContent = parts.join(' · ');
 
     renderList();
+    listEl.querySelector('.w-item.selected')?.scrollIntoView({ block: 'nearest' });
     renderContextMarkers();
 
     if (typeof item.lat === 'number' && typeof item.lng === 'number') {
       updateDraftCoord(item.lat, item.lng, true);
-      setStatus('Titik saat ini dimuat. Geser pin ke posisi bangunan bengkel jika kurang pas.', 'neutral');
+      if (statusOverride) {
+        setStatus(statusOverride.msg, statusOverride.tone);
+      } else {
+        setStatus('Titik saat ini dimuat. Geser pin ke posisi bangunan bengkel jika kurang pas.', 'neutral');
+      }
     } else {
       draftLat = null;
       draftLng = null;
@@ -388,13 +423,35 @@ import anggotaData from '../data/anggota.json';
       btnOpenGmaps.href = item.alamat
         ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(item.alamat)}`
         : 'https://www.google.com/maps';
-      setStatus('Bengkel ini belum punya pin. Klik "Cari Alamat Bengkel Ini" atau klik lokasi di peta.', 'neutral');
+      if (statusOverride) {
+        setStatus(statusOverride.msg, statusOverride.tone);
+      } else {
+        setStatus('Bengkel ini belum punya pin. Klik "Cari Alamat Bengkel Ini" atau klik lokasi di peta.', 'neutral');
+      }
     }
   }
+
+  const isShortMapsLink = (val: string) => /maps\.app\.goo\.gl|goo\.gl\/maps/i.test(val);
 
   async function geocodeAddress(query: string) {
     const q = query.trim();
     if (!q) return;
+
+    if (isShortMapsLink(q)) {
+      setStatus(
+        'Link pendek Google Maps tidak bisa dibaca langsung. Buka link tsb di tab browser, lalu salin URL panjangnya (yang berisi @lat,lng) atau angka koordinatnya.',
+        'err'
+      );
+      return;
+    }
+
+    const direct = extractCoords(q, '', '');
+    if (typeof direct.lat === 'number' && typeof direct.lng === 'number') {
+      updateDraftCoord(direct.lat, direct.lng, true);
+      setStatus('Koordinat ditemukan langsung dari input. Geser pin jika perlu lalu klik Simpan.', 'ok');
+      return;
+    }
+
     setStatus(`Mencari "${q}" di peta...`, 'neutral');
     try {
       const res = await fetch(
@@ -414,9 +471,133 @@ import anggotaData from '../data/anggota.json';
     }
   }
 
+  class SaveRequestError extends Error {
+    retryable: boolean;
+    isTimeout: boolean;
+
+    constructor(message: string, retryable = false, isTimeout = false) {
+      super(message);
+      this.retryable = retryable;
+      this.isTimeout = isTimeout;
+    }
+  }
+
+  function setSavingUI(
+    saving: boolean,
+    activeButton: 'row' | 'next' = 'row',
+    labelText = 'Menyimpan...'
+  ) {
+    isSaving = saving;
+    btnSaveRow.disabled = saving;
+    btnSaveNext.disabled = saving;
+    btnCancelSave.hidden = !saving;
+
+    if (saving) {
+      btnSaveRow.textContent = activeButton === 'row' ? labelText : 'Menunggu...';
+      btnSaveNext.textContent = activeButton === 'next' ? labelText : 'Menunggu...';
+    } else {
+      btnSaveRow.textContent = SAVE_ROW_LABEL;
+      btnSaveNext.textContent = SAVE_NEXT_LABEL;
+    }
+  }
+
+  function waitForRetry(ms: number): Promise<void> {
+    return new Promise((resolve) => {
+      retryResolve = resolve;
+      retryTimerId = window.setTimeout(() => {
+        retryTimerId = null;
+        retryResolve = null;
+        resolve();
+      }, ms);
+    });
+  }
+
+  async function postJsonWithTimeout(
+    url: string,
+    payload: Record<string, unknown>,
+    timeoutMs: number
+  ): Promise<any> {
+    const controller = new AbortController();
+    activeSaveController = controller;
+    let timedOut = false;
+    const timer = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutMs);
+
+    try {
+      const res = await fetch(url, {
+        method: 'POST',
+        mode: 'cors',
+        redirect: 'follow',
+        cache: 'no-store',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+
+      if (res.status === 429 || res.status >= 500) {
+        throw new SaveRequestError(`Server Google Sheets sibuk (HTTP ${res.status}).`, true);
+      }
+
+      const text = await res.text();
+      let json: any;
+      try {
+        json = JSON.parse(text);
+      } catch {
+        throw new SaveRequestError(
+          'Respon Google Apps Script tidak valid (kemungkinan batas akses/kuota sementara).',
+          true
+        );
+      }
+
+      if (!json?.ok) {
+        throw new SaveRequestError(json?.error || 'Gagal menyimpan ke Google Sheets', false);
+      }
+
+      return json;
+    } catch (err: any) {
+      if (err instanceof SaveRequestError) throw err;
+      if (saveCancelledByUser) {
+        throw new SaveRequestError('Penyimpanan dibatalkan.', false);
+      }
+      if (timedOut || err?.name === 'AbortError') {
+        throw new SaveRequestError(
+          'Waktu tunggu Google Sheets habis (15 detik). Cek koneksi atau klik Simpan lagi.',
+          true,
+          true
+        );
+      }
+      throw new SaveRequestError(
+        `Gagal terhubung ke Google Sheets (${err?.message || 'Failed to fetch'})`,
+        true
+      );
+    } finally {
+      window.clearTimeout(timer);
+      if (activeSaveController === controller) {
+        activeSaveController = null;
+      }
+    }
+  }
+
   async function saveSelected(advanceNext = false) {
-    const item = items[selectedIndex];
+    if (isSaving) {
+      setStatus('Masih menyimpan data sebelumnya. Tunggu sebentar atau klik Batalkan.', 'neutral');
+      return;
+    }
+
+    const targetIndex = selectedIndex;
+    const item = items[targetIndex];
     if (!item) return;
+
+    const rawCoord = coordInputEl.value.trim();
+    if (rawCoord && (draftLat === null || rawCoord !== `${draftLat}, ${draftLng}`)) {
+      const extracted = extractCoords(rawCoord, '', '');
+      if (typeof extracted.lat === 'number' && typeof extracted.lng === 'number') {
+        updateDraftCoord(extracted.lat, extracted.lng, false);
+      }
+    }
+
     if (draftLat === null || draftLng === null) {
       setStatus('Tentukan titik koordinat di peta terlebih dahulu.', 'err');
       return;
@@ -429,70 +610,120 @@ import anggotaData from '../data/anggota.json';
       return;
     }
 
-    btnSaveRow.disabled = true;
-    btnSaveNext.disabled = true;
+    const activeBtn = advanceNext ? 'next' : 'row';
+    saveCancelledByUser = false;
+    setSavingUI(true, activeBtn, 'Menyimpan...');
     setStatus(`Menyimpan ${item.nama} ke Google Sheets...`, 'neutral');
 
+    const payload = {
+      pin,
+      rowNumber: item.rowNumber ?? targetIndex + 2,
+      bengkel: item.nama,
+      pemilik: item.pemilik || '',
+      lat: draftLat,
+      lng: draftLng,
+      maps: `${draftLat}, ${draftLng}`,
+    };
+
     try {
-      const payload = {
-        pin,
-        rowNumber: item.rowNumber ?? selectedIndex + 2,
-        bengkel: item.nama,
-        lat: draftLat,
-        lng: draftLng,
-        maps: `${draftLat}, ${draftLng}`,
-      };
-      const res = await fetch(scriptUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify(payload),
-      });
-      const json = await res.json();
-      if (!json?.ok) {
-        throw new Error(json?.error || 'Gagal menyimpan ke Google Sheets');
-      }
+      for (let attempt = 1; attempt <= MAX_SAVE_ATTEMPTS; attempt++) {
+        if (saveCancelledByUser) {
+          setStatus('Penyimpanan dibatalkan. Anda bisa mencoba klik Simpan lagi.', 'err');
+          return;
+        }
 
-      item.lat = draftLat;
-      item.lng = draftLng;
-      item.maps = `${draftLat}, ${draftLng}`;
-      item.saved = true;
+        if (attempt > 1) {
+          setSavingUI(true, activeBtn, `Mencoba ulang (${attempt}/${MAX_SAVE_ATTEMPTS})...`);
+        }
 
-      renderList();
-      renderContextMarkers();
-      setStatus(`Tersimpan ke Google Sheets (baris ${json.row}): ${item.maps}`, 'ok');
+        try {
+          const json = await postJsonWithTimeout(scriptUrl, payload, FETCH_TIMEOUT_MS);
 
-      if (advanceNext) {
-        const filtered = getFilteredIndices();
-        const pos = filtered.indexOf(selectedIndex);
-        if (pos !== -1 && pos + 1 < filtered.length) {
-          selectWorkshop(filtered[pos + 1]);
-        } else if (filtered.length > 0 && filtered[0] !== selectedIndex) {
-          selectWorkshop(filtered[0]);
+          item.lat = draftLat;
+          item.lng = draftLng;
+          item.maps = `${draftLat}, ${draftLng}`;
+          item.saved = true;
+
+          renderList();
+          renderContextMarkers();
+
+          if (advanceNext) {
+            const filtered = getFilteredIndices();
+            const nextIdx =
+              filtered.find((i) => i > targetIndex) ?? filtered.find((i) => i !== targetIndex);
+            if (nextIdx !== undefined) {
+              setSavingUI(false);
+              selectWorkshop(nextIdx, {
+                msg: `✓ Baris ${json.row} (${item.nama}) tersimpan! Lanjut ke: ${items[nextIdx].nama}`,
+                tone: 'ok',
+              });
+              return;
+            }
+            setStatus(
+              `✓ Tersimpan ke Google Sheets (baris ${json.row}): ${item.maps}. Semua bengkel pada filter ini selesai.`,
+              'ok'
+            );
+            return;
+          }
+
+          setStatus(`✓ Tersimpan ke Google Sheets (baris ${json.row}): ${item.maps}`, 'ok');
+          return;
+        } catch (err: any) {
+          if (saveCancelledByUser) {
+            setStatus('Penyimpanan dibatalkan. Anda bisa mencoba klik Simpan lagi.', 'err');
+            return;
+          }
+          if (err instanceof SaveRequestError && err.retryable && attempt < MAX_SAVE_ATTEMPTS) {
+            setStatus(
+              `Koneksi ke Google Sheets lambat, mencoba ulang (${attempt + 1}/${MAX_SAVE_ATTEMPTS})...`,
+              'neutral'
+            );
+            await waitForRetry(RETRY_DELAY_MS);
+            continue;
+          }
+          setStatus(err?.isTimeout ? err.message : `Gagal simpan: ${err?.message || err}`, 'err');
+          return;
         }
       }
-    } catch (err: any) {
-      setStatus(`Gagal simpan: ${err?.message || err}`, 'err');
     } finally {
-      btnSaveRow.disabled = false;
-      btnSaveNext.disabled = false;
+      if (retryTimerId !== null) {
+        window.clearTimeout(retryTimerId);
+        retryTimerId = null;
+      }
+      retryResolve = null;
+      activeSaveController = null;
+      saveCancelledByUser = false;
+      setSavingUI(false);
     }
   }
 
   async function reloadFromSheet() {
     if (!csvUrl) return;
+    btnReloadSheet.disabled = true;
     bridgeStatusEl.textContent = 'Memuat data terbaru dari Google Sheets...';
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
     try {
       const sep = csvUrl.includes('?') ? '&' : '?';
-      const res = await fetch(`${csvUrl}${sep}_t=${Date.now()}`);
+      const res = await fetch(`${csvUrl}${sep}_t=${Date.now()}`, {
+        cache: 'no-store',
+        signal: controller.signal,
+      });
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const text = await res.text();
       const parsed = parseSheetCSV(text);
       if (!parsed.length) throw new Error('Data CSV kosong');
       items = parsed;
       bridgeStatusEl.textContent = `Tersinkron (${items.length} bengkel, ${items.filter(hasCoords).length} ada pin)`;
-      selectWorkshop(Math.min(selectedIndex, Math.max(0, items.length - 1)));
+      if (!isSaving) {
+        selectWorkshop(Math.min(selectedIndex, Math.max(0, items.length - 1)));
+      }
     } catch (err: any) {
-      bridgeStatusEl.textContent = `Gagal muat Google Sheets (${err?.message || 'offline'}), memakai cadangan lokal.`;
+      const msg = err?.name === 'AbortError' ? 'timeout' : err?.message || 'offline';
+      bridgeStatusEl.textContent = `Gagal muat Google Sheets (${msg}), memakai cadangan lokal.`;
+    } finally {
+      window.clearTimeout(timer);
+      btnReloadSheet.disabled = false;
     }
   }
 
@@ -550,11 +781,34 @@ import anggotaData from '../data/anggota.json';
     geocodeAddress(query);
   });
 
-  coordInputEl.addEventListener('change', () => {
-    const extracted = extractCoords(coordInputEl.value, '', '');
+  coordInputEl.addEventListener('input', () => {
+    const val = coordInputEl.value.trim();
+    if (!val || isShortMapsLink(val)) return;
+    const extracted = extractCoords(val, '', '');
     if (typeof extracted.lat === 'number' && typeof extracted.lng === 'number') {
       updateDraftCoord(extracted.lat, extracted.lng, true);
-      setStatus('Koordinat diperbarui dari input manual. Klik Simpan untuk menulis ke Google Sheets.', 'neutral');
+      if (!isSaving) {
+        setStatus('Koordinat diperbarui dari input manual. Klik Simpan untuk menulis ke Google Sheets.', 'neutral');
+      }
+    }
+  });
+
+  coordInputEl.addEventListener('change', () => {
+    const val = coordInputEl.value.trim();
+    if (!val) return;
+    if (isShortMapsLink(val)) {
+      setStatus(
+        'Link pendek maps.app.goo.gl tidak memuat angka koordinat. Buka dulu link tsb di tab browser, lalu salin URL panjangnya (yang ada @lat,lng).',
+        'err'
+      );
+      return;
+    }
+    const extracted = extractCoords(val, '', '');
+    if (typeof extracted.lat === 'number' && typeof extracted.lng === 'number') {
+      updateDraftCoord(extracted.lat, extracted.lng, true);
+      if (!isSaving) {
+        setStatus('Koordinat diperbarui dari input manual. Klik Simpan untuk menulis ke Google Sheets.', 'neutral');
+      }
     } else {
       setStatus('Format koordinat / URL Google Maps tidak dikenali.', 'err');
     }
@@ -573,6 +827,21 @@ import anggotaData from '../data/anggota.json';
 
   btnSaveRow.addEventListener('click', () => saveSelected(false));
   btnSaveNext.addEventListener('click', () => saveSelected(true));
+  btnCancelSave.addEventListener('click', () => {
+    if (!isSaving) return;
+    saveCancelledByUser = true;
+    activeSaveController?.abort();
+    if (retryTimerId !== null) {
+      window.clearTimeout(retryTimerId);
+      retryTimerId = null;
+    }
+    if (retryResolve) {
+      const resolve = retryResolve;
+      retryResolve = null;
+      resolve();
+    }
+    setStatus('Penyimpanan dibatalkan. Anda bisa mencoba klik Simpan lagi.', 'err');
+  });
   btnReloadSheet.addEventListener('click', reloadFromSheet);
   btnExportCsv.addEventListener('click', exportCsv);
 
@@ -626,6 +895,7 @@ import anggotaData from '../data/anggota.json';
     contextLayer = L.layerGroup().addTo(map);
 
     map.on('click', (e: any) => {
+      if (isSaving) return;
       updateDraftCoord(e.latlng.lat, e.latlng.lng, false);
       setStatus('Titik baru dipilih di peta. Klik "Simpan ke Google Sheets" untuk menyimpan.', 'neutral');
     });
@@ -989,6 +1259,7 @@ import anggotaData from '../data/anggota.json';
   .save-msg {
     font-size: 0.86rem;
     color: var(--text-2);
+    min-height: 1.3em;
   }
 
   .save-msg.ok {
@@ -1003,6 +1274,11 @@ import anggotaData from '../data/anggota.json';
     display: flex;
     flex-wrap: wrap;
     gap: 0.6rem;
+  }
+
+  .btn-cancel:hover {
+    border-color: #f87171;
+    color: #fca5a5;
   }
 
   @media (max-width: 980px) {

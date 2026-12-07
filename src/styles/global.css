@@ -206,6 +206,24 @@ h6 {
   font-size: 0.86rem;
 }
 
+.btn:disabled,
+.btn[disabled] {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn:disabled:hover,
+.btn[disabled]:hover {
+  transform: none;
+}
+
+.btn-primary:disabled::after,
+.btn-primary[disabled]::after {
+  display: none;
+}
+
 /* Cards */
 .card {
   background: var(--bg-3);
