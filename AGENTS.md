@@ -22,6 +22,7 @@ Data berikut **WAJIB persis** dan **dilarang diubah** tanpa konfirmasi eksplisit
     * `+62 822-9943-4398` (`https://wa.me/6282299434398`)
     * `+62 821-2455-2687` (`https://wa.me/6282124552687`)
 * **Struktur Pengurus:**
+  * **Dewan Pembina:** `Junisra Syam` (Former International Trainer · TTA International BV · JPM Automotive Education Center)
   * **Ketua Yayasan:** `Bambang Tri Saputra`
   * **Sekretaris:** `Ahmad Sidik`
   * **Humas:** `Asep Budi Asikin`
