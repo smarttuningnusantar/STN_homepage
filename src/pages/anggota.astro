@@ -150,7 +150,7 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
           <div class="map-legend">
             <span class="map-legend-dot" aria-hidden="true"></span>
             <span class="map-legend-text">
-              Klik klaster biru untuk memperbesar · Zoom dekat menampilkan nama bengkel
+              Klik pointer untuk detail bengkel &amp; rute · Zoom dekat menampilkan nama bengkel
             </span>
             <span class="map-legend-count" id="mapCount">{totalMapped}</span>
           </div>
@@ -270,7 +270,6 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
     let mapResizeObserver: IntersectionObserver | null = null;
     let mapInstance: any = null;
     let markerLayer: any = null;
-    let useCluster = false;
     let baseLayers: Record<string, any> = {};
     let currentBaseKey: 'dark' | 'osm' | 'sat' = 'dark';
     let leafletStarted = false;
@@ -462,15 +461,9 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
 
     const showMarkerPopup = (mk: any, lat: number, lng: number) => {
       if (!mapInstance || !mk) return;
-      if (useCluster && markerLayer && typeof markerLayer.zoomToShowLayer === 'function') {
-        markerLayer.zoomToShowLayer(mk, () => {
-          mapInstance.panTo([lat, lng], { animate: true });
-          mk.openPopup();
-        });
-      } else {
-        mapInstance.flyTo([lat, lng], 15, { duration: 0.65 });
-        mk.openPopup();
-      }
+      const pos = typeof mk.getLatLng === 'function' ? mk.getLatLng() : { lat, lng };
+      mapInstance.flyTo([pos.lat, pos.lng], 15, { duration: 0.65 });
+      mk.openPopup();
     };
 
     const setRegionUI = (region: RegionKey) => {
@@ -919,42 +912,47 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
           className: 'stn-logo-marker',
           html:
             '<div class="stn-pin">' +
+            '<span class="stn-pointer" aria-hidden="true">' +
+            '<svg viewBox="0 0 24 32" width="18" height="24">' +
+            '<path d="M12 1C6.2 1 1.5 5.7 1.5 11.5C1.5 19.2 12 31 12 31C12 31 22.5 19.2 22.5 11.5C22.5 5.7 17.8 1 12 1Z" fill="#3b82f6" stroke="#dbeafe" stroke-width="1.6"/>' +
+            '<circle cx="12" cy="11.5" r="4" fill="#04111f"/>' +
+            '<circle cx="12" cy="11.5" r="2" fill="#93c5fd"/>' +
+            '</svg>' +
+            '</span>' +
             '<span class="stn-pin-ico"><img src="/images/marker-stn.png" alt="" width="24" height="24"></span>' +
             `<span class="stn-pin-label">${esc(nama)}</span>` +
             '</div>',
-          iconSize: [28, 28],
-          iconAnchor: [14, 14],
-          popupAnchor: [0, -16],
+          iconSize: [18, 24],
+          iconAnchor: [9, 24],
+          popupAnchor: [0, -24],
         });
 
-      useCluster = typeof L.markerClusterGroup === 'function';
-      markerLayer = useCluster
-        ? L.markerClusterGroup({
-            maxClusterRadius: 48,
-            spiderfyOnMaxZoom: true,
-            showCoverageOnHover: false,
-            zoomToBoundsOnClick: true,
-            iconCreateFunction: (cluster: any) => {
-              const cnt = cluster.getChildCount();
-              const tier = cnt >= 20 ? 'lg' : cnt >= 8 ? 'md' : 'sm';
-              return L.divIcon({
-                html: `<div class="stn-cluster stn-cluster-${tier}"><span>${cnt}</span></div>`,
-                className: 'stn-cluster-wrap',
-                iconSize: [42, 42],
-              });
-            },
-          }).addTo(map)
-        : L.layerGroup().addTo(map);
-
+      markerLayer = L.layerGroup().addTo(map);
       const mapCountEl = document.getElementById('mapCount');
 
       renderMapMarkers = (list: AnggotaItem[], fitToList = true) => {
         markerLayer.clearLayers();
         markerMap.clear();
         const bounds: Array<[number, number]> = [];
+        const seenCoords = new Map<string, number>();
+
         list.forEach((a) => {
           if (typeof a.lat !== 'number' || typeof a.lng !== 'number') return;
-          const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}`;
+          const origLat = a.lat;
+          const origLng = a.lng;
+          const coordHash = `${origLat.toFixed(5)},${origLng.toFixed(5)}`;
+          const dupIdx = seenCoords.get(coordHash) || 0;
+          seenCoords.set(coordHash, dupIdx + 1);
+          let pinLat = origLat;
+          let pinLng = origLng;
+          if (dupIdx > 0) {
+            const angle = dupIdx * 2.2;
+            const radius = 0.00018 * dupIdx;
+            pinLat += Math.sin(angle) * radius;
+            pinLng += Math.cos(angle) * radius;
+          }
+
+          const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${origLat},${origLng}`;
           const waHref = formatWaHref(a.kontak);
           let popup = `<div class="map-popup"><span class="mp-badge">Anggota Resmi STN</span><h4>${esc(a.nama)}</h4>`;
           if (a.alamat) popup += `<p class="mp-row"><strong>Alamat:</strong> ${esc(a.alamat)}</p>`;
@@ -966,10 +964,10 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
           }
           popup += `</div></div>`;
 
-          const mk = L.marker([a.lat, a.lng], { icon: makeIcon(a.nama), title: a.nama })
+          const mk = L.marker([pinLat, pinLng], { icon: makeIcon(a.nama), title: a.nama })
             .bindTooltip(esc(a.nama), {
               direction: 'top',
-              offset: [0, -14],
+              offset: [0, -22],
               className: 'stn-tooltip',
             })
             .bindPopup(popup, {
@@ -978,8 +976,8 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
               minWidth: 230,
             });
           markerLayer.addLayer(mk);
-          markerMap.set(markerKey(a.lat, a.lng, a.nama), mk);
-          bounds.push([a.lat, a.lng]);
+          markerMap.set(markerKey(origLat, origLng, a.nama), mk);
+          bounds.push([origLat, origLng]);
         });
 
         if (fitToList && !pendingFocus) {
@@ -1025,42 +1023,9 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
       mapResizeObserver.observe(container);
     }
 
-    function ensureClusterAndInit() {
-      const L = window.L as any;
-      if (!L) return;
-      if (typeof L.markerClusterGroup === 'function') {
-        initMap();
-        return;
-      }
-
-      if (!document.querySelector('link[href*="leaflet.markercluster@1.5.3"]')) {
-        const mcCss = document.createElement('link');
-        mcCss.rel = 'stylesheet';
-        mcCss.href = 'https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css';
-        mcCss.crossOrigin = '';
-        document.head.appendChild(mcCss);
-      }
-
-      const existingMc = document.querySelector<HTMLScriptElement>(
-        'script[src*="leaflet.markercluster@1.5.3"]'
-      );
-      if (existingMc) {
-        existingMc.addEventListener('load', initMap, { once: true, signal: ac.signal });
-        existingMc.addEventListener('error', initMap, { once: true, signal: ac.signal });
-        return;
-      }
-
-      const mcJs = document.createElement('script');
-      mcJs.src = 'https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js';
-      mcJs.crossOrigin = '';
-      mcJs.addEventListener('load', initMap, { once: true, signal: ac.signal });
-      mcJs.addEventListener('error', initMap, { once: true, signal: ac.signal });
-      document.head.appendChild(mcJs);
-    }
-
     function loadLeaflet() {
       if (window.L) {
-        ensureClusterAndInit();
+        initMap();
         return;
       }
       if (leafletStarted) return;
@@ -1077,7 +1042,7 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
 
       const existingScript = document.querySelector<HTMLScriptElement>('script[src*="leaflet@1.9.4"]');
       if (existingScript) {
-        existingScript.addEventListener('load', ensureClusterAndInit, { once: true, signal: ac.signal });
+        existingScript.addEventListener('load', initMap, { once: true, signal: ac.signal });
         return;
       }
 
@@ -1085,7 +1050,7 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
       js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
       js.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
       js.crossOrigin = '';
-      js.addEventListener('load', ensureClusterAndInit, { once: true, signal: ac.signal });
+      js.addEventListener('load', initMap, { once: true, signal: ac.signal });
       document.head.appendChild(js);
     }
 
@@ -1593,43 +1558,6 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
     font-weight: 700;
   }
 
-  :global(.stn-cluster-wrap) {
-    background: transparent;
-    border: none;
-  }
-
-  :global(.stn-cluster) {
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(59, 130, 246, 0.95) 0%, rgba(29, 78, 216, 0.92) 100%);
-    border: 2px solid #93c5fd;
-    box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.24), 0 8px 18px rgba(2, 11, 22, 0.75);
-    color: #ffffff;
-    font-family: var(--font-head);
-    font-weight: 800;
-    font-size: 13px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  :global(.stn-cluster-md) {
-    width: 46px;
-    height: 46px;
-    font-size: 14px;
-    box-shadow: 0 0 0 8px rgba(59, 130, 246, 0.28), 0 10px 22px rgba(2, 11, 22, 0.8);
-  }
-
-  :global(.stn-cluster-lg) {
-    width: 52px;
-    height: 52px;
-    font-size: 15px;
-    border-color: #fde68a;
-    background: radial-gradient(circle, rgba(37, 99, 235, 0.98) 0%, rgba(15, 23, 42, 0.95) 100%);
-    box-shadow: 0 0 0 9px rgba(59, 130, 246, 0.32), 0 12px 26px rgba(2, 11, 22, 0.85);
-  }
-
   :global(.stn-logo-marker) {
     background: transparent;
     border: none;
@@ -1640,18 +1568,28 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
     align-items: center;
     gap: 5px;
     transform: scale(var(--mk-scale, 1));
-    transform-origin: center center;
+    transform-origin: center bottom;
     white-space: nowrap;
   }
 
+  :global(.stn-pointer) {
+    display: inline-flex;
+    filter: drop-shadow(0 3px 6px rgba(2, 11, 22, 0.78));
+    transition: transform 0.16s var(--ease);
+  }
+
+  :global(.stn-pin:hover .stn-pointer) {
+    transform: scale(1.18);
+  }
+
   :global(.stn-pin-ico) {
-    width: 28px;
-    height: 28px;
+    display: none;
+    width: 26px;
+    height: 26px;
     border-radius: 50%;
     background: #04111f;
     border: 2px solid #3b82f6;
     box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
-    display: inline-flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
@@ -1673,6 +1611,14 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
     color: #f0f6ff;
     font-size: 11px;
     font-weight: 600;
+  }
+
+  :global(#stnMap.show-pin-labels .stn-pointer) {
+    display: none;
+  }
+
+  :global(#stnMap.show-pin-labels .stn-pin-ico) {
+    display: inline-flex;
   }
 
   :global(#stnMap.show-pin-labels .stn-pin-label) {
