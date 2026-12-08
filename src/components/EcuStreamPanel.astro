@@ -1,4 +1,6 @@
 ---
+import Icon from './Icon.astro';
+
 const profiles = [
   {
     id: 'efi',
@@ -6,14 +8,31 @@ const profiles = [
     legendA: 'O2 B1S1 (V)',
     legendB: 'MAP Tracking',
     axis: ['0.9V', '0.5V', '0.1V'],
-    metrics: [
-      { label: 'RPM', value: '820', note: 'Idle Stabil', ok: false },
-      { label: 'MAP', value: '31 kPa', note: 'Vakum Normal', ok: false },
-      { label: 'STFT', value: '+1.2%', note: 'Campuran Ideal', ok: true },
-      { label: 'ECT', value: '89 °C', note: 'Suhu Kerja', ok: false },
-    ],
-    footerLeft: 'Mode 01 · DTC: 0 Faults',
-    footerRight: 'EFI Data Stream Ready',
+    normal: {
+      badge: 'ECU · CONNECTED',
+      metrics: [
+        { label: 'RPM', value: '820', note: 'Idle Stabil', state: 'neutral' },
+        { label: 'MAP', value: '31 kPa', note: 'Vakum Normal', state: 'neutral' },
+        { label: 'STFT', value: '+1.2%', note: 'Campuran Ideal', state: 'ok' },
+        { label: 'ECT', value: '89 °C', note: 'Suhu Kerja', state: 'neutral' },
+      ],
+      footerLeft: 'Mode 01 · DTC: 0 Faults',
+      footerRight: 'EFI Data Stream Ready',
+      analysis: '',
+    },
+    fault: {
+      badge: 'DTC · P0171',
+      metrics: [
+        { label: 'RPM', value: '980', note: 'Idle Kasar', state: 'warn' },
+        { label: 'MAP', value: '48 kPa', note: 'Vakum Lemah', state: 'warn' },
+        { label: 'STFT', value: '+21.8%', note: 'Terlalu Miskin (Lean)', state: 'err' },
+        { label: 'ECT', value: '90 °C', note: 'Suhu Kerja', state: 'neutral' },
+      ],
+      footerLeft: 'Mode 03 · 1 DTC (System Too Lean)',
+      footerRight: 'Simulasi Kebocoran Vakum',
+      analysis:
+        'STFT +21.8% & MAP 48 kPa menandakan kebocoran udara (vacuum leak) di intake—cek selang & gasket sebelum ganti sensor O2.',
+    },
   },
   {
     id: 'crdi',
@@ -21,14 +40,31 @@ const profiles = [
     legendA: 'Rail Press (MPa)',
     legendB: 'SCV Duty (%)',
     axis: ['180', '90', '25'],
-    metrics: [
-      { label: 'RAIL PRESS', value: '32 MPa', note: 'Idle 25–40 MPa', ok: false },
-      { label: 'SCV DUTY', value: '44%', note: 'Normal 35–55%', ok: true },
-      { label: 'VGT POS', value: '52%', note: 'Idle 40–65%', ok: false },
-      { label: 'MAF', value: '11.4 g/s', note: 'Normal 8–15 g/s', ok: false },
-    ],
-    footerLeft: 'Toyota 2GD-FTV · Idle Warm',
-    footerRight: 'CRDI Reference Active',
+    normal: {
+      badge: 'ECU · CONNECTED',
+      metrics: [
+        { label: 'RAIL PRESS', value: '32 MPa', note: 'Idle 25–40 MPa', state: 'neutral' },
+        { label: 'SCV DUTY', value: '44%', note: 'Normal 35–55%', state: 'ok' },
+        { label: 'VGT POS', value: '52%', note: 'Idle 40–65%', state: 'neutral' },
+        { label: 'MAF', value: '11.4 g/s', note: 'Normal 8–15 g/s', state: 'neutral' },
+      ],
+      footerLeft: 'Toyota 2GD-FTV · Idle Warm',
+      footerRight: 'CRDI Reference Active',
+      analysis: '',
+    },
+    fault: {
+      badge: 'DTC · P0087',
+      metrics: [
+        { label: 'RAIL PRESS', value: '18 MPa', note: 'Tekanan Drop', state: 'err' },
+        { label: 'SCV DUTY', value: '74%', note: 'SCV Kerja Ekstra', state: 'warn' },
+        { label: 'VGT POS', value: '48%', note: 'Idle Normal', state: 'neutral' },
+        { label: 'MAF', value: '10.9 g/s', note: 'Normal 8–15 g/s', state: 'neutral' },
+      ],
+      footerLeft: 'Toyota 2GD-FTV · Fuel Rail Low Pressure',
+      footerRight: 'Simulasi Back-Leak Injektor',
+      analysis:
+        'Rail Pressure drop 18 MPa saat SCV Duty naik 74% mengarah ke kebocoran balik (back-leak) injektor atau relief valve—uji gelas ukur dulu.',
+    },
   },
   {
     id: 'can',
@@ -36,18 +72,36 @@ const profiles = [
     legendA: 'CAN High (Pin 6)',
     legendB: 'CAN Low (Pin 14)',
     axis: ['3.5V', '2.5V', '1.5V'],
-    metrics: [
-      { label: 'RESISTANSI', value: '60 Ω', note: '2×120Ω Paralel', ok: true },
-      { label: 'CAN HIGH', value: '2.5→3.5 V', note: 'Pin 6 Aktif', ok: false },
-      { label: 'CAN LOW', value: '2.5→1.5 V', note: 'Pin 14 Aktif', ok: false },
-      { label: 'PIN 16', value: '12.6 V', note: 'B+ Langsung Aki', ok: false },
-    ],
-    footerLeft: 'DLC 16-Pin · ISO 15765-4',
-    footerRight: 'CAN-Bus Sehat & Aman',
+    normal: {
+      badge: 'ECU · CONNECTED',
+      metrics: [
+        { label: 'RESISTANSI', value: '60 Ω', note: '2×120Ω Paralel', state: 'ok' },
+        { label: 'CAN HIGH', value: '2.5→3.5 V', note: 'Pin 6 Aktif', state: 'neutral' },
+        { label: 'CAN LOW', value: '2.5→1.5 V', note: 'Pin 14 Aktif', state: 'neutral' },
+        { label: 'PIN 16', value: '12.6 V', note: 'B+ Langsung Aki', state: 'neutral' },
+      ],
+      footerLeft: 'DLC 16-Pin · ISO 15765-4',
+      footerRight: 'CAN-Bus Sehat & Aman',
+      analysis: '',
+    },
+    fault: {
+      badge: 'DTC · U0100',
+      metrics: [
+        { label: 'RESISTANSI', value: '120 Ω', note: '1 Resistor Terputus!', state: 'err' },
+        { label: 'CAN HIGH', value: '2.50 V', note: 'Datar / No Signal', state: 'warn' },
+        { label: 'CAN LOW', value: '2.50 V', note: 'Datar / No Signal', state: 'warn' },
+        { label: 'PIN 16', value: '12.6 V', note: 'Suplai B+ Aman', state: 'neutral' },
+      ],
+      footerLeft: 'DLC 16-Pin · Lost Comm with ECM',
+      footerRight: 'Simulasi 1 Jalur Putus',
+      analysis:
+        'Resistansi terbaca 120 Ω (seharusnya 60 Ω) berarti salah satu jalur terminasi CAN putus—telusuri soket junction sebelum vonis ECU rusak.',
+    },
   },
 ] as const;
 
 const initial = profiles[0];
+const initialState = initial.normal;
 ---
 
 <div class="ecu-panel" data-pause-offscreen aria-label="Simulasi Grafik Live Data Stream ECU">
@@ -56,7 +110,7 @@ const initial = profiles[0];
       <span class="ecu-dot" aria-hidden="true"></span>
       <span class="ecu-title">OBD-II LIVE STREAM</span>
     </div>
-    <span class="ecu-badge">ECU · CONNECTED</span>
+    <span class="ecu-badge" data-ecu-badge>{initialState.badge}</span>
   </div>
 
   <div class="ecu-tabs" role="tablist" aria-label="Pilih profil data ECU">
@@ -71,6 +125,15 @@ const initial = profiles[0];
         {p.label}
       </button>
     ))}
+  </div>
+
+  <div class="ecu-mode-bar" role="group" aria-label="Kondisi simulasi ECU">
+    <button type="button" class="ecu-mode-btn active" data-mode="normal" aria-pressed="true">
+      Kondisi Normal
+    </button>
+    <button type="button" class="ecu-mode-btn fault" data-mode="fault" aria-pressed="false">
+      Simulasi Gangguan (Fault)
+    </button>
   </div>
 
   <div class="ecu-chart-box">
@@ -93,99 +156,142 @@ const initial = profiles[0];
       </div>
 
       <div class="ecu-viewport">
-        <svg
-          class="ecu-wave ecu-wave-blue"
-          viewBox="0 0 600 110"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id="ecuBlueFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.34" />
-              <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
-            </linearGradient>
-          </defs>
-          <path
-            d="M0,55 C20,18 30,18 50,55 C70,92 80,92 100,55 C120,18 130,18 150,55 C170,92 180,92 200,55 C220,18 230,18 250,55 C270,92 280,92 300,55 C320,18 330,18 350,55 C370,92 380,92 400,55 C420,18 430,18 450,55 C470,92 480,92 500,55 C520,18 530,18 550,55 C570,92 580,92 600,55 L600,110 L0,110 Z"
-            fill="url(#ecuBlueFill)"
-          />
-          <path
-            d="M0,55 C20,18 30,18 50,55 C70,92 80,92 100,55 C120,18 130,18 150,55 C170,92 180,92 200,55 C220,18 230,18 250,55 C270,92 280,92 300,55 C320,18 330,18 350,55 C370,92 380,92 400,55 C420,18 430,18 450,55 C470,92 480,92 500,55 C520,18 530,18 550,55 C570,92 580,92 600,55"
-            fill="none"
-            stroke="#60a5fa"
-            stroke-width="2.2"
-          />
-        </svg>
+        <div class="ecu-wave-stage">
+          <svg
+            class="ecu-wave ecu-wave-blue"
+            viewBox="0 0 600 110"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="ecuBlueFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.34" />
+                <stop offset="100%" stop-color="#3b82f6" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+            <path
+              class="ecu-wave-area"
+              d="M0,55 C20,18 30,18 50,55 C70,92 80,92 100,55 C120,18 130,18 150,55 C170,92 180,92 200,55 C220,18 230,18 250,55 C270,92 280,92 300,55 C320,18 330,18 350,55 C370,92 380,92 400,55 C420,18 430,18 450,55 C470,92 480,92 500,55 C520,18 530,18 550,55 C570,92 580,92 600,55 L600,110 L0,110 Z"
+              fill="url(#ecuBlueFill)"
+            />
+            <path
+              class="ecu-wave-line"
+              d="M0,55 C20,18 30,18 50,55 C70,92 80,92 100,55 C120,18 130,18 150,55 C170,92 180,92 200,55 C220,18 230,18 250,55 C270,92 280,92 300,55 C320,18 330,18 350,55 C370,92 380,92 400,55 C420,18 430,18 450,55 C470,92 480,92 500,55 C520,18 530,18 550,55 C570,92 580,92 600,55"
+              fill="none"
+              stroke="#60a5fa"
+              stroke-width="2.2"
+            />
+          </svg>
 
-        <svg
-          class="ecu-wave ecu-wave-green"
-          viewBox="0 0 600 110"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <path
-            d="M0,62 C35,44 45,44 75,62 C105,80 115,80 150,62 C185,44 195,44 225,62 C255,80 265,80 300,62 C335,44 345,44 375,62 C405,80 415,80 450,62 C485,44 495,44 525,62 C555,80 565,80 600,62"
-            fill="none"
-            stroke="#22c55e"
-            stroke-width="1.9"
-            stroke-opacity="0.9"
-          />
-        </svg>
+          <svg
+            class="ecu-wave ecu-wave-green"
+            viewBox="0 0 600 110"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M0,62 C35,44 45,44 75,62 C105,80 115,80 150,62 C185,44 195,44 225,62 C255,80 265,80 300,62 C335,44 345,44 375,62 C405,80 415,80 450,62 C485,44 495,44 525,62 C555,80 565,80 600,62"
+              fill="none"
+              stroke="#22c55e"
+              stroke-width="1.9"
+              stroke-opacity="0.9"
+            />
+          </svg>
+        </div>
       </div>
     </div>
   </div>
 
   <div class="ecu-metrics" data-ecu-metrics>
-    {initial.metrics.map((m) => (
+    {initialState.metrics.map((m) => (
       <div class="metric-card">
         <span class="metric-label">{m.label}</span>
-        <strong class:list={['metric-value', { ok: m.ok }]}>{m.value}</strong>
+        <strong class:list={['metric-value', m.state]}>{m.value}</strong>
         <span class="metric-note">{m.note}</span>
       </div>
     ))}
   </div>
 
+  <div class="ecu-diagnosis" data-ecu-diagnosis hidden>
+    <span class="diag-ico"><Icon name="alert-triangle" size={15} /></span>
+    <p data-ecu-analysis></p>
+  </div>
+
   <div class="ecu-footer">
-    <span data-ecu-footer-left>{initial.footerLeft}</span>
-    <span data-ecu-footer-right>{initial.footerRight}</span>
+    <span data-ecu-footer-left>{initialState.footerLeft}</span>
+    <span data-ecu-footer-right>{initialState.footerRight}</span>
   </div>
 
   <script type="application/json" data-ecu-profiles set:html={JSON.stringify(profiles)} />
 </div>
 
 <script>
-  document.querySelectorAll('.ecu-panel').forEach((panel) => {
-    const raw = panel.querySelector('[data-ecu-profiles]')?.textContent;
-    if (!raw) return;
-    const profiles = JSON.parse(raw) as Array<{
-      id: string;
-      legendA: string;
-      legendB: string;
-      axis: string[];
-      metrics: Array<{ label: string; value: string; note: string; ok: boolean }>;
-      footerLeft: string;
-      footerRight: string;
-    }>;
+  interface EcuMetric {
+    label: string;
+    value: string;
+    note: string;
+    state: 'neutral' | 'ok' | 'warn' | 'err';
+  }
+  interface EcuModeState {
+    badge: string;
+    metrics: EcuMetric[];
+    footerLeft: string;
+    footerRight: string;
+    analysis: string;
+  }
+  interface EcuProfile {
+    id: string;
+    legendA: string;
+    legendB: string;
+    axis: string[];
+    normal: EcuModeState;
+    fault: EcuModeState;
+  }
 
-    const tabs = panel.querySelectorAll<HTMLButtonElement>('.ecu-tab');
-    const legendA = panel.querySelector('[data-ecu-legend-a]');
-    const legendB = panel.querySelector('[data-ecu-legend-b]');
-    const axisEl = panel.querySelector('[data-ecu-axis]');
-    const metricCards = panel.querySelectorAll('.metric-card');
-    const footerLeft = panel.querySelector('[data-ecu-footer-left]');
-    const footerRight = panel.querySelector('[data-ecu-footer-right]');
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('.ecu-panel').forEach((panel) => {
+      if (panel.dataset.init === '1') return;
+      panel.dataset.init = '1';
 
-    tabs.forEach((tab) => {
-      tab.addEventListener('click', () => {
-        const profile = profiles.find((p) => p.id === tab.dataset.profile);
+      const raw = panel.querySelector('[data-ecu-profiles]')?.textContent;
+      if (!raw) return;
+      const profiles = JSON.parse(raw) as EcuProfile[];
+
+      let currentProfileId = profiles[0]?.id || 'efi';
+      let currentMode: 'normal' | 'fault' = 'normal';
+
+      const tabs = panel.querySelectorAll<HTMLButtonElement>('.ecu-tab');
+      const modeBtns = panel.querySelectorAll<HTMLButtonElement>('.ecu-mode-btn');
+      const badgeEl = panel.querySelector('[data-ecu-badge]');
+      const legendA = panel.querySelector('[data-ecu-legend-a]');
+      const legendB = panel.querySelector('[data-ecu-legend-b]');
+      const axisEl = panel.querySelector('[data-ecu-axis]');
+      const metricCards = panel.querySelectorAll('.metric-card');
+      const diagnosisBox = panel.querySelector<HTMLElement>('[data-ecu-diagnosis]');
+      const analysisEl = panel.querySelector('[data-ecu-analysis]');
+      const footerLeft = panel.querySelector('[data-ecu-footer-left]');
+      const footerRight = panel.querySelector('[data-ecu-footer-right]');
+
+      const renderPanel = () => {
+        const profile = profiles.find((p) => p.id === currentProfileId) ?? profiles[0];
         if (!profile) return;
+        const stateData = currentMode === 'fault' ? profile.fault : profile.normal;
+
+        panel.classList.toggle('is-fault', currentMode === 'fault');
 
         tabs.forEach((t) => {
-          const active = t === tab;
+          const active = t.dataset.profile === profile.id;
           t.classList.toggle('active', active);
           t.setAttribute('aria-selected', String(active));
         });
 
+        modeBtns.forEach((b) => {
+          const active = b.dataset.mode === currentMode;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-pressed', String(active));
+        });
+
+        if (badgeEl) badgeEl.textContent = stateData.badge;
         if (legendA) legendA.textContent = profile.legendA;
         if (legendB) legendB.textContent = profile.legendB;
         if (axisEl) {
@@ -193,8 +299,9 @@ const initial = profiles[0];
             if (profile.axis[i] !== undefined) sp.textContent = profile.axis[i];
           });
         }
+
         metricCards.forEach((card, i) => {
-          const m = profile.metrics[i];
+          const m = stateData.metrics[i];
           if (!m) return;
           const lbl = card.querySelector('.metric-label');
           const val = card.querySelector('.metric-value');
@@ -202,12 +309,37 @@ const initial = profiles[0];
           if (lbl) lbl.textContent = m.label;
           if (val) {
             val.textContent = m.value;
-            val.classList.toggle('ok', Boolean(m.ok));
+            val.className = 'metric-value ' + m.state;
           }
           if (note) note.textContent = m.note;
         });
-        if (footerLeft) footerLeft.textContent = profile.footerLeft;
-        if (footerRight) footerRight.textContent = profile.footerRight;
+
+        if (diagnosisBox && analysisEl) {
+          if (currentMode === 'fault' && stateData.analysis) {
+            analysisEl.textContent = stateData.analysis;
+            diagnosisBox.hidden = false;
+          } else {
+            diagnosisBox.hidden = true;
+          }
+        }
+
+        if (footerLeft) footerLeft.textContent = stateData.footerLeft;
+        if (footerRight) footerRight.textContent = stateData.footerRight;
+      };
+
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          if (!tab.dataset.profile) return;
+          currentProfileId = tab.dataset.profile;
+          renderPanel();
+        });
+      });
+
+      modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentMode = btn.dataset.mode === 'fault' ? 'fault' : 'normal';
+          renderPanel();
+        });
       });
     });
   });
@@ -290,7 +422,66 @@ const initial = profiles[0];
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.4rem;
-    margin-bottom: 0.75rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .ecu-mode-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .ecu-mode-btn {
+    padding: 0.34rem 0.55rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-1);
+    background: rgba(2, 11, 22, 0.45);
+    color: var(--text-3);
+    font-family: var(--font-head);
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition), color var(--transition);
+  }
+
+  .ecu-mode-btn:hover {
+    color: var(--text-1);
+    border-color: var(--border-2);
+  }
+
+  .ecu-mode-btn.active {
+    background: rgba(34, 197, 94, 0.14);
+    border-color: rgba(34, 197, 94, 0.45);
+    color: #86efac;
+  }
+
+  .ecu-mode-btn.fault.active {
+    background: rgba(239, 68, 68, 0.16);
+    border-color: rgba(239, 68, 68, 0.55);
+    color: #fca5a5;
+  }
+
+  .ecu-panel.is-fault {
+    border-color: rgba(239, 68, 68, 0.45);
+  }
+
+  .ecu-panel.is-fault::before {
+    background: linear-gradient(90deg, #ef4444, #f59e0b);
+  }
+
+  .ecu-panel.is-fault .ecu-dot {
+    background: #ef4444;
+  }
+
+  .ecu-panel.is-fault .ecu-dot::after {
+    border-color: #ef4444;
+  }
+
+  .ecu-panel.is-fault .ecu-badge {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
   }
 
   .ecu-tab {
@@ -379,6 +570,26 @@ const initial = profiles[0];
     overflow: hidden;
   }
 
+  .ecu-wave-stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-origin: center;
+    transition: transform 0.35s var(--ease);
+  }
+
+  .ecu-panel.is-fault .ecu-wave-stage {
+    transform: scaleY(0.28);
+  }
+
+  .ecu-panel.is-fault .ecu-wave-line {
+    stroke: #f87171;
+  }
+
+  .ecu-panel.is-fault .ecu-wave-green path {
+    stroke: #f59e0b;
+  }
+
   .ecu-wave {
     position: absolute;
     top: 0;
@@ -440,10 +651,48 @@ const initial = profiles[0];
     color: #86efac;
   }
 
+  .metric-value.warn {
+    color: #fcd34d;
+  }
+
+  .metric-value.err {
+    color: #fca5a5;
+  }
+
   .metric-note {
     display: block;
     font-size: 0.71rem;
     color: var(--text-2);
+  }
+
+  .ecu-diagnosis {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 0.7rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fecaca;
+    font-size: 0.76rem;
+    line-height: 1.45;
+  }
+
+  .ecu-diagnosis[hidden] {
+    display: none;
+  }
+
+  .diag-ico {
+    color: #f87171;
+    flex-shrink: 0;
+    margin-top: 0.08rem;
+    display: inline-flex;
+  }
+
+  .ecu-diagnosis p {
+    margin: 0;
+    color: #fecaca;
   }
 
   .ecu-footer {

@@ -1,0 +1,1042 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+
+interface ObdPin {
+  pin: number;
+  code: string;
+  title: string;
+  role: 'power' | 'ground' | 'can' | 'kline' | 'oem';
+  roleLabel: string;
+  voltage: string;
+  resistanceTest: string;
+  fieldNote: string;
+}
+
+const obdPins: ObdPin[] = [
+  {
+    pin: 1,
+    code: 'OEM',
+    title: 'Manufacturer Discretionary (OEM)',
+    role: 'oem',
+    roleLabel: 'Jalur Pabrikan',
+    voltage: 'Bervariasi tergantung merek (0V atau 12V IG ON)',
+    resistanceTest: 'Jangan sambungkan probe sembarangan sebelum cek wiring diagram.',
+    fieldNote: 'Dipakai sebagian pabrikan untuk modul khusus (mis. sinyal IG atau modul bodi).',
+  },
+  {
+    pin: 2,
+    code: 'J1850+',
+    title: 'SAE J1850 Bus+ (VPW / PWM)',
+    role: 'kline',
+    roleLabel: 'Protokol Lama',
+    voltage: '0V idle → pulsa 5V atau 7V saat komunikasi aktif',
+    resistanceTest: 'Tidak ada terminasi 60 Ω seperti CAN-Bus.',
+    fieldNote: 'Umum pada kendaraan Amerika & sebagian produksi sebelum tahun 2008.',
+  },
+  {
+    pin: 3,
+    code: 'OEM',
+    title: 'Manufacturer Discretionary (OEM / MS-CAN+)',
+    role: 'oem',
+    roleLabel: 'Jalur Pabrikan',
+    voltage: 'Bervariasi (beberapa model memakai ~2.5V MS-CAN High)',
+    resistanceTest: 'Cek spesifikasi pabrikan bila digunakan sebagai CAN sekunder.',
+    fieldNote: 'Sering digunakan sebagai jalur komunikasi sekunder (modul ABS, SRS, atau bodi).',
+  },
+  {
+    pin: 4,
+    code: 'CGND',
+    title: 'Chassis Ground (Massa Bodi / Negatif Aki)',
+    role: 'ground',
+    roleLabel: 'Ground / Massa',
+    voltage: '0.00V – 0.05V terhadap terminal negatif (-) aki',
+    resistanceTest: '< 0.5 Ω ke bodi kendaraan / terminal (-) aki.',
+    fieldNote: 'Ground utama daya scanner. Jika putus atau korosi, scanner gagal menyala.',
+  },
+  {
+    pin: 5,
+    code: 'SGND',
+    title: 'Signal Ground (Massa Referensi Sinyal ECU)',
+    role: 'ground',
+    roleLabel: 'Ground / Massa',
+    voltage: '0.00V – 0.05V terhadap negatif (-) aki',
+    resistanceTest: '< 1 Ω ke Pin 4 dan negatif (-) aki.',
+    fieldNote: 'Massa referensi komunikasi data. Tegangan melayang (>0.2V) menyebabkan data stream terputus.',
+  },
+  {
+    pin: 6,
+    code: 'CAN-H',
+    title: 'CAN High (ISO 15765-4 / J-2284)',
+    role: 'can',
+    roleLabel: 'CAN-Bus Utama',
+    voltage: '2.5V idle → berdenyut 2.6V–3.5V (terukur ~2.6V–2.8V di DMM)',
+    resistanceTest: '60 Ω tepat antara Pin 6 & Pin 14 (Kunci OFF, aki dilepas).',
+    fieldNote: 'Jika terbaca 120 Ω berarti salah satu resistor terminasi putus. Jika 0 Ω berarti short antar jalur.',
+  },
+  {
+    pin: 7,
+    code: 'K-LINE',
+    title: 'K-Line (ISO 9141-2 / ISO 14230 KWP2000)',
+    role: 'kline',
+    roleLabel: 'K-Line / Serial',
+    voltage: '~9V–12V saat Kunci ON (turun berdenyut saat komunikasi)',
+    resistanceTest: 'Uji kontinuitas ke pin K-Line ECU saat soket ECU dilepas.',
+    fieldNote: 'Masih banyak dipakai mobil Asia tahun 2000–2012 serta motor injeksi standar.',
+  },
+  {
+    pin: 8,
+    code: 'OEM',
+    title: 'Manufacturer Discretionary (OEM)',
+    role: 'oem',
+    roleLabel: 'Jalur Pabrikan',
+    voltage: 'Sering 12V saat Kunci ON atau sinyal khusus pabrikan',
+    resistanceTest: 'Ikuti buku manual servis sesuai merek kendaraan.',
+    fieldNote: 'Beberapa mobil Jepang memakai pin ini sebagai deteksi Ignition ON untuk alat diagnosa.',
+  },
+  {
+    pin: 9,
+    code: 'OEM',
+    title: 'Manufacturer Discretionary (OEM)',
+    role: 'oem',
+    roleLabel: 'Jalur Pabrikan',
+    voltage: 'Kosong atau sinyal khusus pabrikan',
+    resistanceTest: 'Bukan jalur standar OBD-II generik.',
+    fieldNote: 'Tidak diperlukan untuk pembacaan DTC atau Live Data Stream OBD-II standar.',
+  },
+  {
+    pin: 10,
+    code: 'J1850-',
+    title: 'SAE J1850 Bus- (PWM)',
+    role: 'kline',
+    roleLabel: 'Protokol Lama',
+    voltage: '5V idle → turun ke 0V saat transmisi diferensial',
+    resistanceTest: 'Khusus sistem J1850 PWM dual-wire.',
+    fieldNote: 'Jarang dijumpai pada kendaraan injeksi modern di Indonesia.',
+  },
+  {
+    pin: 11,
+    code: 'OEM',
+    title: 'Manufacturer Discretionary (OEM / MS-CAN-)',
+    role: 'oem',
+    roleLabel: 'Jalur Pabrikan',
+    voltage: 'Kosong atau ~2.5V CAN sekunder pabrikan',
+    resistanceTest: 'Cek wiring khusus jika menangani jaringan dual-CAN.',
+    fieldNote: 'Pasangan dari Pin 3 pada beberapa kendaraan dengan arsitektur dual CAN-Bus.',
+  },
+  {
+    pin: 12,
+    code: 'OEM',
+    title: 'Manufacturer Discretionary (OEM)',
+    role: 'oem',
+    roleLabel: 'Jalur Pabrikan',
+    voltage: 'Kosong atau sinyal pemrograman/servis',
+    resistanceTest: 'Tidak digunakan oleh scanner OBD-II generik.',
+    fieldNote: 'Sebagian merek memanfaatkan pin ini untuk protokol khusus dealer.',
+  },
+  {
+    pin: 13,
+    code: 'OEM / TC',
+    title: 'Manufacturer Discretionary (Toyota Tc / OEM)',
+    role: 'oem',
+    roleLabel: 'Jalur Pabrikan',
+    voltage: 'Umumnya ~12V terbuka atau sinyal diagnostik pabrikan',
+    resistanceTest: 'Cek manual pabrikan sebelum melakukan jumper manual.',
+    fieldNote: 'Pada beberapa model Toyota/Daihatsu lama digunakan untuk kalibrasi/flash code (Tc ke CG).',
+  },
+  {
+    pin: 14,
+    code: 'CAN-L',
+    title: 'CAN Low (ISO 15765-4 / J-2284)',
+    role: 'can',
+    roleLabel: 'CAN-Bus Utama',
+    voltage: '2.5V idle → berdenyut 2.4V–1.5V (terukur ~2.2V–2.4V di DMM)',
+    resistanceTest: '60 Ω tepat ke Pin 6 (Kunci OFF, negatif aki dilepas).',
+    fieldNote: 'Pasangan diferensial dari Pin 6. Jika dijumlahkan, rata-rata tegangan Pin 6 + Pin 14 ≈ 5.0V.',
+  },
+  {
+    pin: 15,
+    code: 'L-LINE',
+    title: 'L-Line (ISO 9141-2 / KWP2000 Wake-up)',
+    role: 'kline',
+    roleLabel: 'K-Line / Serial',
+    voltage: 'Aktif sesaat ~12V→0V saat inisialisasi koneksi awal',
+    resistanceTest: 'Opsional; sebagian kendaraan hanya memakai Pin 7.',
+    fieldNote: 'Berfungsi sebagai sinyal pemicu bangun ECU pada protokol ISO lama.',
+  },
+  {
+    pin: 16,
+    code: 'B+ 12V',
+    title: 'Battery Positive (+12V Langsung dari Aki)',
+    role: 'power',
+    roleLabel: 'Daya Utama (+12V)',
+    voltage: '12.4V – 12.7V (Mesin Mati) · 13.8V – 14.4V (Mesin Hidup)',
+    resistanceTest: 'Cek sekring OBD/DOME (7.5A–10A) jika tegangan 0V.',
+    fieldNote: 'Langkah PERTAMA sebelum menyalahkan scanner rusak: pastikan Pin 16 (+12V) dan Pin 4 & 5 (Ground) hadir.',
+  },
+];
+
+const rowTop = obdPins.slice(0, 8);
+const rowBottom = obdPins.slice(8, 16);
+---
+
+<BaseLayout
+  title={`Alat Bantu Teknis ECU & OBD-II | ${site.shortName}`}
+  description="Simulator pinout soket DLC 16-pin OBD-II interaktif dan kalkulator analisis Fuel Trim (STFT + LTFT) gratis untuk mekanik otomotif Indonesia."
+>
+  <section class="subpage-hero">
+    <div class="container">
+      <nav class="breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Beranda</a>
+        <span>/</span>
+        <span>Alat Bantu ECU</span>
+      </nav>
+      <div class="section-tag">Utilitas Bengkel Gratis</div>
+      <h1>Alat Bantu <span class="text-accent">Diagnosa ECU</span></h1>
+      <p class="subpage-lead">
+        Referensi saku interaktif untuk mekanik lapangan: periksa fungsi pin soket DLC 16-pin OBD-II
+        dan hitung kombinasi <em>Short Term + Long Term Fuel Trim</em> sebelum membongkar komponen.
+      </p>
+      <div class="tool-jumps">
+        <a href="#dlc-obd2" class="btn btn-primary btn-sm">
+          <Icon name="microchip" size={16} />
+          <span>Pinout Soket 16-Pin OBD-II</span>
+        </a>
+        <a href="#kalkulator-fuel-trim" class="btn btn-outline btn-sm">
+          <Icon name="chart-line" size={16} />
+          <span>Kalkulator Fuel Trim</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOL 1: SOKET DLC 16-PIN INTERAKTIF -->
+  <section id="dlc-obd2" class="sect">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Alat 1 · Standar SAE J1962</div>
+        <h2 class="section-title">Pinout Soket <span class="text-accent">DLC 16-Pin OBD-II</span></h2>
+        <div class="title-bar"></div>
+        <p class="section-desc">
+          Klik salah satu pin (1–16) di bawah ini atau pilih paket pemeriksaan cepat untuk melihat
+          tegangan kerja, uji resistansi multimeter, dan catatan lapangan STN.
+        </p>
+      </div>
+
+      <div class="quick-groups" role="group" aria-label="Sorot jalur pemeriksaan cepat">
+        <button type="button" class="q-chip active" data-focus-pins="6,14" data-default-pin="6">
+          Jalur CAN-Bus (Pin 6 &amp; 14)
+        </button>
+        <button type="button" class="q-chip" data-focus-pins="4,5,16" data-default-pin="16">
+          Cek Daya Scanner (Pin 4, 5, 16)
+        </button>
+        <button type="button" class="q-chip" data-focus-pins="7,15" data-default-pin="7">
+          Jalur K-Line (Pin 7 &amp; 15)
+        </button>
+        <button type="button" class="q-chip" data-focus-pins="" data-default-pin="6">
+          Tampilkan Semua
+        </button>
+      </div>
+
+      <div class="dlc-grid">
+        <div class="card dlc-socket-card">
+          <div class="dlc-top-note">
+            <span>Tampak Depan Soket OBD-II (Sisi Mobil)</span>
+            <span class="dlc-std">ISO 15765-4</span>
+          </div>
+
+          <div class="dlc-shell" aria-label="Diagram interaktif 16 pin OBD-II">
+            <div class="dlc-row">
+              {rowTop.map((p) => (
+                <button
+                  type="button"
+                  class:list={['pin-btn', `role-${p.role}`, { active: p.pin === 6 }]}
+                  data-pin={p.pin}
+                  aria-label={`Pin ${p.pin}: ${p.title}`}
+                  aria-pressed={p.pin === 6 ? 'true' : 'false'}
+                >
+                  <span class="pin-num">{p.pin}</span>
+                  <span class="pin-code">{p.code}</span>
+                </button>
+              ))}
+            </div>
+
+            <div class="dlc-divider" aria-hidden="true"></div>
+
+            <div class="dlc-row dlc-row-bottom">
+              {rowBottom.map((p) => (
+                <button
+                  type="button"
+                  class:list={['pin-btn', `role-${p.role}`]}
+                  data-pin={p.pin}
+                  aria-label={`Pin ${p.pin}: ${p.title}`}
+                  aria-pressed="false"
+                >
+                  <span class="pin-num">{p.pin}</span>
+                  <span class="pin-code">{p.code}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div class="dlc-legend">
+            <span><i class="lg lg-power"></i> Power +12V</span>
+            <span><i class="lg lg-ground"></i> Ground</span>
+            <span><i class="lg lg-can"></i> CAN-Bus</span>
+            <span><i class="lg lg-kline"></i> K-Line / J1850</span>
+            <span><i class="lg lg-oem"></i> OEM</span>
+          </div>
+        </div>
+
+        <div class="card pin-detail-card" id="pinDetailCard" aria-live="polite">
+          <div class="pin-detail-head">
+            <span class="pin-big-badge role-can" id="pinDetailNum">PIN 6</span>
+            <span class="pin-role-pill" id="pinDetailRole">CAN-Bus Utama</span>
+          </div>
+          <h3 id="pinDetailTitle">{obdPins[5].title}</h3>
+
+          <dl class="pin-specs">
+            <div class="spec-row">
+              <dt>Tegangan Kerja (Kunci ON / Idle)</dt>
+              <dd id="pinDetailVolt">{obdPins[5].voltage}</dd>
+            </div>
+            <div class="spec-row">
+              <dt>Uji Multimeter / Resistansi (Kunci OFF)</dt>
+              <dd id="pinDetailOhm">{obdPins[5].resistanceTest}</dd>
+            </div>
+            <div class="spec-row spec-note">
+              <dt>Catatan Praktik Lapangan STN</dt>
+              <dd id="pinDetailNote">{obdPins[5].fieldNote}</dd>
+            </div>
+          </dl>
+
+          <a href="/artikel/pinout-dlc-16-pin-obd2-uji-60-ohm-can-bus/" class="btn btn-outline btn-sm">
+            <span>Baca Panduan Lengkap Uji 60 Ω CAN-Bus</span>
+            <Icon name="chevron-right" size={16} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOOL 2: KALKULATOR FUEL TRIM (STFT + LTFT) -->
+  <section id="kalkulator-fuel-trim" class="sect-alt">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-tag">Alat 2 · Analisis Campuran Bahan Bakar</div>
+        <h2 class="section-title">Kalkulator Cepat <span class="text-accent">Fuel Trim (STFT + LTFT)</span></h2>
+        <div class="title-bar"></div>
+        <p class="section-desc">
+          Geser nilai STFT dan LTFT sesuai pembacaan scanner saat idle maupun putaran 2.500 RPM
+          untuk menentukan arah pemeriksaan mekanikal.
+        </p>
+      </div>
+
+      <div class="ft-grid">
+        <div class="card ft-controls">
+          <div class="ft-presets" role="group" aria-label="Skenario contoh Fuel Trim">
+            <button type="button" class="ft-preset" data-stft="0" data-ltft="1">Idle Ideal (0% / +1%)</button>
+            <button type="button" class="ft-preset" data-stft="18" data-ltft="8">Vacuum Leak (+18% / +8%)</button>
+            <button type="button" class="ft-preset" data-stft="6" data-ltft="12">MAF Kotor (+6% / +12%)</button>
+            <button type="button" class="ft-preset" data-stft="-11" data-ltft="-9">Injektor Bocor (-11% / -9%)</button>
+          </div>
+
+          <div class="slider-group">
+            <label for="stftRange">
+              <span>STFT (Short Term Fuel Trim)</span>
+              <strong id="stftReadout">0.0%</strong>
+            </label>
+            <input type="range" id="stftRange" min="-30" max="30" step="0.5" value="0" />
+            <div class="slider-scale"><span>-30% (Rich)</span><span>0%</span><span>+30% (Lean)</span></div>
+          </div>
+
+          <div class="slider-group">
+            <label for="ltftRange">
+              <span>LTFT (Long Term Fuel Trim)</span>
+              <strong id="ltftReadout">+1.0%</strong>
+            </label>
+            <input type="range" id="ltftRange" min="-30" max="30" step="0.5" value="1" />
+            <div class="slider-scale"><span>-30% (Rich)</span><span>0%</span><span>+30% (Lean)</span></div>
+          </div>
+
+          <div class="ft-gauge-wrap">
+            <div class="ft-gauge-labels">
+              <span>-35% Terlalu Kaya</span>
+              <span>Zona Aman (±10%)</span>
+              <span>+35% Terlalu Miskin</span>
+            </div>
+            <div class="ft-gauge-track" aria-hidden="true">
+              <div class="ft-safe-zone"></div>
+              <div class="ft-gauge-needle" id="ftNeedle" style="left: 51.4%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card ft-result" id="ftResultCard" aria-live="polite">
+          <div class="ft-total-row">
+            <div>
+              <span class="ft-total-label">Total Koreksi (STFT + LTFT)</span>
+              <strong class="ft-total-num ok" id="ftTotalNum">+1.0%</strong>
+            </div>
+            <span class="ft-status-pill ok" id="ftStatusPill">Campuran Ideal</span>
+          </div>
+
+          <p class="ft-summary" id="ftSummary">
+            Campuran udara dan bahan bakar seimbang. ECU hanya melakukan koreksi minor harian.
+          </p>
+
+          <div class="ft-check-box">
+            <strong>Prioritas Pemeriksaan Lapangan:</strong>
+            <ul id="ftChecklist">
+              <li>Pastikan tidak ada kebocoran kecil pada selang vakum &amp; breather PCV.</li>
+              <li>Bandingkan pembacaan MAP (~28–34 kPa) atau MAF saat idle hangat.</li>
+              <li>Verifikasi sensor O2 B1S1 berayun aktif 0.1V–0.9V.</li>
+              <li>Lakukan uji jalan (road test) jika keluhan hanya muncul saat beban penuh.</li>
+            </ul>
+          </div>
+
+          <div class="ft-actions">
+            <a href="/artikel/studi-kasus-brebet-rpm-rendah-analisis-fuel-trim/" class="btn btn-primary btn-sm">
+              <span>Baca Studi Kasus Fuel Trim</span>
+              <Icon name="chevron-right" size={16} />
+            </a>
+            <a href="/program" class="btn btn-outline btn-sm">
+              <span>Pelajari di Program 6 Bulan</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="application/json" id="obd-pins-data" set:html={JSON.stringify(obdPins)} />
+</BaseLayout>
+
+<script>
+  interface ObdPinData {
+    pin: number;
+    code: string;
+    title: string;
+    role: string;
+    roleLabel: string;
+    voltage: string;
+    resistanceTest: string;
+    fieldNote: string;
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const rawPins = document.getElementById('obd-pins-data')?.textContent;
+    const dlcRoot = document.getElementById('dlc-obd2');
+    if (rawPins && dlcRoot && dlcRoot.dataset.init !== '1') {
+      dlcRoot.dataset.init = '1';
+      const pins = JSON.parse(rawPins) as ObdPinData[];
+      const pinBtns = dlcRoot.querySelectorAll<HTMLButtonElement>('.pin-btn');
+      const quickBtns = dlcRoot.querySelectorAll<HTMLButtonElement>('.q-chip');
+
+      const detailNum = document.getElementById('pinDetailNum');
+      const detailRole = document.getElementById('pinDetailRole');
+      const detailTitle = document.getElementById('pinDetailTitle');
+      const detailVolt = document.getElementById('pinDetailVolt');
+      const detailOhm = document.getElementById('pinDetailOhm');
+      const detailNote = document.getElementById('pinDetailNote');
+
+      const selectPin = (pinNum: number) => {
+        const info = pins.find((p) => p.pin === pinNum);
+        if (!info) return;
+
+        pinBtns.forEach((btn) => {
+          const active = Number(btn.dataset.pin) === pinNum;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+
+        if (detailNum) {
+          detailNum.textContent = `PIN ${info.pin}`;
+          detailNum.className = `pin-big-badge role-${info.role}`;
+        }
+        if (detailRole) detailRole.textContent = info.roleLabel;
+        if (detailTitle) detailTitle.textContent = info.title;
+        if (detailVolt) detailVolt.textContent = info.voltage;
+        if (detailOhm) detailOhm.textContent = info.resistanceTest;
+        if (detailNote) detailNote.textContent = info.fieldNote;
+      };
+
+      pinBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const num = Number(btn.dataset.pin);
+          if (num) selectPin(num);
+        });
+      });
+
+      quickBtns.forEach((qBtn) => {
+        qBtn.addEventListener('click', () => {
+          quickBtns.forEach((b) => b.classList.toggle('active', b === qBtn));
+          const focusList = (qBtn.dataset.focusPins || '')
+            .split(',')
+            .map((v) => Number(v.trim()))
+            .filter(Boolean);
+
+          pinBtns.forEach((btn) => {
+            const p = Number(btn.dataset.pin);
+            const dimmed = focusList.length > 0 && !focusList.includes(p);
+            btn.classList.toggle('dimmed', dimmed);
+          });
+
+          const defPin = Number(qBtn.dataset.defaultPin);
+          if (defPin) selectPin(defPin);
+        });
+      });
+    }
+
+    const ftRoot = document.getElementById('kalkulator-fuel-trim');
+    if (ftRoot && ftRoot.dataset.init !== '1') {
+      ftRoot.dataset.init = '1';
+
+      const stftRange = document.getElementById('stftRange') as HTMLInputElement | null;
+      const ltftRange = document.getElementById('ltftRange') as HTMLInputElement | null;
+      const stftReadout = document.getElementById('stftReadout');
+      const ltftReadout = document.getElementById('ltftReadout');
+      const ftNeedle = document.getElementById('ftNeedle') as HTMLElement | null;
+      const ftTotalNum = document.getElementById('ftTotalNum');
+      const ftStatusPill = document.getElementById('ftStatusPill');
+      const ftSummary = document.getElementById('ftSummary');
+      const ftChecklist = document.getElementById('ftChecklist');
+      const presets = ftRoot.querySelectorAll<HTMLButtonElement>('.ft-preset');
+
+      const fmtPct = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(1)}%`;
+
+      const updateFuelTrim = () => {
+        if (!stftRange || !ltftRange) return;
+        const stft = Number(stftRange.value);
+        const ltft = Number(ltftRange.value);
+        const total = stft + ltft;
+
+        if (stftReadout) stftReadout.textContent = fmtPct(stft);
+        if (ltftReadout) ltftReadout.textContent = fmtPct(ltft);
+        if (ftTotalNum) ftTotalNum.textContent = fmtPct(total);
+
+        const clamped = Math.max(-35, Math.min(35, total));
+        const pct = ((clamped + 35) / 70) * 100;
+        if (ftNeedle) ftNeedle.style.left = `${pct.toFixed(1)}%`;
+
+        let tone: 'ok' | 'warn' | 'err' = 'ok';
+        let label = 'Campuran Ideal';
+        let summary =
+          'Campuran udara dan bahan bakar seimbang. ECU hanya melakukan koreksi minor harian.';
+        let steps = [
+          'Pastikan tidak ada kebocoran kecil pada selang vakum & breather PCV.',
+          'Bandingkan pembacaan MAP (~28–34 kPa) atau MAF saat idle hangat.',
+          'Verifikasi sensor O2 B1S1 berayun aktif 0.1V–0.9V.',
+          'Lakukan uji jalan (road test) jika keluhan hanya muncul saat beban penuh.',
+        ];
+
+        if (total > 15) {
+          tone = 'err';
+          label = 'Terlalu Miskin (Lean · Potensi P0171)';
+          summary =
+            'Total Fuel Trim positif tinggi: ECU menyemprot bensin ekstra karena mendeteksi kelebihan udara atau suplai bensin kurang.';
+          steps =
+            Math.abs(stft) >= Math.abs(ltft)
+              ? [
+                  'Prioritas #1: Cek kebocoran vakum (selang booster rem, intake manifold gasket, selang PCV) saat idle.',
+                  'Bandingkan STFT saat idle vs 2.500 RPM: jika membaik di RPM tinggi, hampir pasti vacuum leak.',
+                  'Ukur tekanan pompa bahan bakar (fuel pressure) bila angka makin naik saat digas.',
+                  'Cek kebocoran knalpot sebelum sensor O2 B1S1 dan bersihkan MAF bila nilainya terlalu rendah.',
+                ]
+              : [
+                  'LTFT dominan positif: indikasi gangguan jangka panjang (tekanan pompa bensin lemah atau filter bensin mampet).',
+                  'Periksa apakah nilai MAF g/s terbaca lebih rendah dari kapasitas cc mesin.',
+                  'Uji flow rate & pola semprot injektor untuk mendeteksi endapan kotoran.',
+                  'Lakukan smoke test atau inspeksi fisik seluruh jalur udara sesudah throttle body.',
+                ];
+        } else if (total < -15) {
+          tone = 'err';
+          label = 'Terlalu Kaya (Rich · Potensi P0172)';
+          summary =
+            'Total Fuel Trim negatif tinggi: ECU memangkas bensin karena campuran terlalu boros atau ada bahan bakar berlebih masuk ke ruang bakar.';
+          steps = [
+            'Periksa kebocoran injektor (injektor menetes) dan tekanan bahan bakar berlebih (regulator macet).',
+            'Cek selang purge valve EVAP — pastikan tidak macet terbuka (stuck open) menyedot uap bensin terus-menerus.',
+            'Periksa kondisi filter udara mampet parah atau pembacaan MAP terlalu tinggi saat idle.',
+            'Pastikan oli mesin tidak tercampur bensin akibat kebocoran seal atau pembakaran tidak sempurna.',
+          ];
+        } else if (Math.abs(total) > 10) {
+          tone = 'warn';
+          label = total > 0 ? 'Cenderung Miskin (Waspada)' : 'Cenderung Kaya (Waspada)';
+          summary =
+            'Total Fuel Trim berada di zona peringatan (10%–15%). Lampu Check Engine mungkin belum menyala, tetapi gejala awal sudah terbaca.';
+          steps = [
+            'Catat nilai STFT & LTFT saat idle dingin, idle panas, dan kecepatan jelajah 2.500 RPM.',
+            'Periksa kebersihan throttle body, sensor MAF/MAP, serta kondisi filter udara & busi.',
+            'Amati apakah nilai koreksi cepat (STFT) merespons normal saat digas mendadak.',
+            'Simpan log data sebagai pembanding setelah servis dilakukan.',
+          ];
+        }
+
+        if (ftTotalNum) ftTotalNum.className = `ft-total-num ${tone}`;
+        if (ftStatusPill) {
+          ftStatusPill.textContent = label;
+          ftStatusPill.className = `ft-status-pill ${tone}`;
+        }
+        if (ftSummary) ftSummary.textContent = summary;
+        if (ftChecklist) {
+          ftChecklist.innerHTML = steps.map((s) => `<li>${s}</li>`).join('');
+        }
+      };
+
+      stftRange?.addEventListener('input', updateFuelTrim);
+      ltftRange?.addEventListener('input', updateFuelTrim);
+      presets.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (!stftRange || !ltftRange) return;
+          stftRange.value = btn.dataset.stft || '0';
+          ltftRange.value = btn.dataset.ltft || '0';
+          presets.forEach((b) => b.classList.toggle('active', b === btn));
+          updateFuelTrim();
+        });
+      });
+
+      updateFuelTrim();
+    }
+  });
+</script>
+
+<style>
+  .tool-jumps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 1.6rem;
+  }
+
+  .quick-groups {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .q-chip,
+  .ft-preset {
+    padding: 0.48rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-2);
+    background: var(--bg-3);
+    color: var(--text-2);
+    font-family: var(--font-head);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition), color var(--transition);
+  }
+
+  .q-chip:hover,
+  .q-chip.active,
+  .ft-preset:hover,
+  .ft-preset.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #ffffff;
+  }
+
+  .dlc-grid {
+    display: grid;
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .dlc-socket-card:hover,
+  .pin-detail-card:hover,
+  .ft-controls:hover,
+  .ft-result:hover {
+    transform: none;
+  }
+
+  .dlc-top-note {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--text-3);
+    margin-bottom: 0.95rem;
+  }
+
+  .dlc-std {
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.14);
+    color: var(--blue-lt);
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.72rem;
+  }
+
+  .dlc-shell {
+    padding: 1rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-0);
+    border: 2px solid var(--border-accent);
+    box-shadow: inset 0 0 0 1px rgba(126, 179, 255, 0.08);
+    overflow-x: auto;
+  }
+
+  .dlc-row {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(46px, 1fr));
+    gap: 0.4rem;
+  }
+
+  .dlc-divider {
+    height: 6px;
+    margin: 0.65rem auto;
+    width: 68%;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.18);
+  }
+
+  .pin-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.18rem;
+    min-height: 58px;
+    padding: 0.35rem 0.2rem;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border-2);
+    background: var(--bg-2);
+    color: var(--text-1);
+    cursor: pointer;
+    transition: transform 0.15s var(--ease), border-color 0.15s var(--ease), opacity 0.2s var(--ease), background 0.15s var(--ease);
+  }
+
+  .pin-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--blue-lt);
+  }
+
+  .pin-btn.dimmed {
+    opacity: 0.28;
+  }
+
+  .pin-btn.active {
+    opacity: 1;
+    border-color: #ffffff;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.45);
+    background: var(--bg-4);
+  }
+
+  .pin-num {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 0.92rem;
+  }
+
+  .pin-code {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--text-2);
+  }
+
+  .role-power { border-color: rgba(239, 68, 68, 0.5); }
+  .role-power .pin-code { color: #fca5a5; }
+  .role-ground { border-color: rgba(34, 197, 94, 0.5); }
+  .role-ground .pin-code { color: #86efac; }
+  .role-can { border-color: rgba(59, 130, 246, 0.6); }
+  .role-can .pin-code { color: var(--blue-lt); }
+  .role-kline { border-color: rgba(245, 158, 11, 0.5); }
+  .role-kline .pin-code { color: #fcd34d; }
+
+  .dlc-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    margin-top: 0.95rem;
+    font-size: 0.78rem;
+    color: var(--text-2);
+  }
+
+  .dlc-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+
+  .lg {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .lg-power { background: #ef4444; }
+  .lg-ground { background: #22c55e; }
+  .lg-can { background: #3b82f6; }
+  .lg-kline { background: #f59e0b; }
+  .lg-oem { background: #64748b; }
+
+  .pin-detail-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .pin-big-badge {
+    padding: 0.28rem 0.75rem;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 0.88rem;
+    background: var(--bg-0);
+    border: 1.5px solid var(--blue);
+    color: var(--text-1);
+  }
+
+  .pin-role-pill {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--blue-lt);
+  }
+
+  .pin-detail-card h3 {
+    font-size: 1.2rem;
+    margin-bottom: 1rem;
+  }
+
+  .pin-specs {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .spec-row {
+    padding: 0.75rem 0.9rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-1);
+    border: 1px solid var(--border-1);
+  }
+
+  .spec-row dt {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-3);
+    margin-bottom: 0.25rem;
+  }
+
+  .spec-row dd {
+    margin: 0;
+    font-size: 0.92rem;
+    color: var(--text-1);
+  }
+
+  .spec-note {
+    border-color: var(--border-accent);
+  }
+
+  /* TOOL 2: FUEL TRIM */
+  .ft-grid {
+    display: grid;
+    grid-template-columns: 0.95fr 1.05fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  .ft-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .ft-preset {
+    font-size: 0.75rem;
+    padding: 0.4rem 0.75rem;
+  }
+
+  .slider-group {
+    margin-bottom: 1.2rem;
+  }
+
+  .slider-group label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--text-1);
+    margin-bottom: 0.45rem;
+  }
+
+  .slider-group strong {
+    font-family: var(--font-head);
+    color: var(--blue-lt);
+  }
+
+  .slider-group input[type='range'] {
+    width: 100%;
+    accent-color: var(--blue);
+    cursor: pointer;
+  }
+
+  .slider-scale {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.74rem;
+    color: var(--text-3);
+    margin-top: 0.2rem;
+  }
+
+  .ft-gauge-wrap {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-1);
+  }
+
+  .ft-gauge-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--text-3);
+    margin-bottom: 0.4rem;
+  }
+
+  .ft-gauge-track {
+    position: relative;
+    height: 12px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, rgba(239, 68, 68, 0.55) 0%, rgba(245, 158, 11, 0.55) 26%, rgba(34, 197, 94, 0.55) 50%, rgba(245, 158, 11, 0.55) 74%, rgba(239, 68, 68, 0.55) 100%);
+    border: 1px solid var(--border-2);
+  }
+
+  .ft-safe-zone {
+    position: absolute;
+    left: 35.7%;
+    width: 28.6%;
+    top: -1px;
+    bottom: -1px;
+    border-left: 1px dashed rgba(255, 255, 255, 0.45);
+    border-right: 1px dashed rgba(255, 255, 255, 0.45);
+    pointer-events: none;
+  }
+
+  .ft-gauge-needle {
+    position: absolute;
+    top: -4px;
+    width: 10px;
+    height: 18px;
+    border-radius: 4px;
+    background: #ffffff;
+    border: 2px solid var(--bg-0);
+    transform: translateX(-50%);
+    transition: left 0.15s var(--ease);
+  }
+
+  .ft-total-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .ft-total-label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-3);
+    font-weight: 600;
+  }
+
+  .ft-total-num {
+    font-family: var(--font-head);
+    font-size: 2.1rem;
+    font-weight: 900;
+    line-height: 1.1;
+  }
+
+  .ft-total-num.ok { color: #86efac; }
+  .ft-total-num.warn { color: #fcd34d; }
+  .ft-total-num.err { color: #fca5a5; }
+
+  .ft-status-pill {
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    font-family: var(--font-head);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .ft-status-pill.ok {
+    background: rgba(34, 197, 94, 0.16);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #86efac;
+  }
+
+  .ft-status-pill.warn {
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fcd34d;
+  }
+
+  .ft-status-pill.err {
+    background: rgba(239, 68, 68, 0.16);
+    border: 1px solid rgba(239, 68, 68, 0.4);
+    color: #fca5a5;
+  }
+
+  .ft-summary {
+    font-size: 0.94rem;
+    color: var(--text-2);
+    margin-bottom: 1.05rem;
+  }
+
+  .ft-check-box {
+    padding: 0.95rem 1.05rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-1);
+    border: 1px solid var(--border-1);
+    margin-bottom: 1.15rem;
+  }
+
+  .ft-check-box strong {
+    display: block;
+    font-size: 0.86rem;
+    color: var(--text-1);
+    margin-bottom: 0.55rem;
+  }
+
+  .ft-check-box ul {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding-left: 1.15rem;
+    list-style: disc;
+  }
+
+  .ft-check-box li {
+    font-size: 0.88rem;
+    color: var(--text-2);
+    line-height: 1.5;
+  }
+
+  .ft-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  @media (max-width: 960px) {
+    .dlc-grid,
+    .ft-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+

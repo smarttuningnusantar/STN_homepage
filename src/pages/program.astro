@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
+import DiagnosticQuiz from '../components/DiagnosticQuiz.astro';
 import type { IconName } from '../data/icons';
 import { site, buildWhatsAppUrl } from '../data/site';
 import programData from '../data/program.json';
@@ -92,8 +93,15 @@ const waDaftarUrl = buildWhatsAppUrl(
     </div>
   </section>
 
-  <!-- ALUR PENDAFTARAN -->
+  <!-- KUIS MINI DIAGNOSA -->
   <section class="sect">
+    <div class="container reveal">
+      <DiagnosticQuiz />
+    </div>
+  </section>
+
+  <!-- ALUR PENDAFTARAN -->
+  <section class="sect-alt">
     <div class="container">
       <div class="section-header-center">
         <div class="section-tag">Pendaftaran Peserta</div>
@@ -125,7 +133,7 @@ const waDaftarUrl = buildWhatsAppUrl(
   </section>
 
   <!-- FAQ -->
-  <section class="sect-alt">
+  <section class="sect">
     <div class="container faq-wrap">
       <div class="section-header-center">
         <div class="section-tag">Tanya Jawab</div>

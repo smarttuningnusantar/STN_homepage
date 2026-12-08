@@ -49,50 +49,86 @@ const categories = ['Semua', 'Berita Yayasan', 'Edukasi ECU', 'Studi Kasus Diagn
           ))}
         </div>
 
-        <a href="/rss.xml" class="btn btn-outline btn-sm">
-          <Icon name="external-link" size={15} />
-          <span>RSS Feed</span>
-        </a>
+        <div class="filter-right">
+          <label class="artikel-search" for="artikelSearch">
+            <Icon name="search" size={16} />
+            <input
+              type="search"
+              id="artikelSearch"
+              placeholder="Cari judul, topik, DTC..."
+              aria-label="Cari artikel teknis"
+            />
+          </label>
+          <a href="/rss.xml" class="btn btn-outline btn-sm">
+            <Icon name="external-link" size={15} />
+            <span>RSS Feed</span>
+          </a>
+        </div>
       </div>
+
+      <p class="artikel-count" id="artikelCount">Menampilkan {posts.length} artikel</p>
 
       <div class="articles-grid" id="artikelGrid">
         {posts.map((post) => (
-          <div class="article-slot" data-category={post.data.category}>
+          <div
+            class="article-slot"
+            data-category={post.data.category}
+            data-search={`${post.data.title} ${post.data.description} ${post.data.category} ${post.data.tags.join(' ')}`.toLowerCase()}
+          >
             <ArticleCard post={post} />
           </div>
         ))}
       </div>
 
       <p class="empty-note" id="artikelEmpty" hidden>
-        Belum ada artikel pada kategori ini.
+        Tidak ada artikel yang cocok dengan kata kunci atau kategori ini.
       </p>
     </div>
   </section>
 </BaseLayout>
 
 <script>
-  const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-pill');
-  const slots = document.querySelectorAll<HTMLElement>('.article-slot');
-  const emptyNote = document.getElementById('artikelEmpty');
+  document.addEventListener('astro:page-load', () => {
+    const grid = document.getElementById('artikelGrid');
+    if (!grid || grid.dataset.init === '1') return;
+    grid.dataset.init = '1';
 
-  buttons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.category || 'Semua';
-      buttons.forEach((b) => {
-        const active = b === btn;
-        b.classList.toggle('active', active);
-        b.setAttribute('aria-selected', String(active));
-      });
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-pill');
+    const slots = document.querySelectorAll<HTMLElement>('.article-slot');
+    const searchInput = document.getElementById('artikelSearch') as HTMLInputElement | null;
+    const countEl = document.getElementById('artikelCount');
+    const emptyNote = document.getElementById('artikelEmpty');
 
+    let activeCategory = 'Semua';
+
+    const applyFilter = () => {
+      const q = (searchInput?.value || '').trim().toLowerCase();
       let visible = 0;
       slots.forEach((slot) => {
-        const match = target === 'Semua' || slot.dataset.category === target;
+        const catOk = activeCategory === 'Semua' || slot.dataset.category === activeCategory;
+        const textOk = !q || (slot.dataset.search || '').includes(q);
+        const match = catOk && textOk;
         slot.hidden = !match;
         if (match) visible += 1;
       });
 
+      if (countEl) countEl.textContent = `Menampilkan ${visible} artikel`;
       if (emptyNote) emptyNote.hidden = visible > 0;
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCategory = btn.dataset.category || 'Semua';
+        buttons.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        applyFilter();
+      });
     });
+
+    searchInput?.addEventListener('input', applyFilter);
   });
 </script>
 
@@ -103,7 +139,45 @@ const categories = ['Semua', 'Berita Yayasan', 'Edukasi ECU', 'Studi Kasus Diagn
     justify-content: space-between;
     flex-wrap: wrap;
     gap: 1rem;
-    margin-bottom: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .filter-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .artikel-search {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.48rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-3);
+    border: 1px solid var(--border-2);
+    color: var(--text-3);
+  }
+
+  .artikel-search:focus-within {
+    border-color: var(--blue);
+  }
+
+  .artikel-search input {
+    width: 195px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text-1);
+    font-family: var(--font-body);
+    font-size: 0.86rem;
+  }
+
+  .artikel-count {
+    font-size: 0.85rem;
+    color: var(--text-3);
+    margin-bottom: 1.4rem;
   }
 
   .filter-pills {

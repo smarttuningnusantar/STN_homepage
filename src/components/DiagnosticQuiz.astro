@@ -1,0 +1,495 @@
+---
+import Icon from './Icon.astro';
+import { site } from '../data/site';
+
+interface QuizQuestion {
+  topic: string;
+  prompt: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+}
+
+const questions: QuizQuestion[] = [
+  {
+    topic: 'Fuel Trim · EFI Bensin',
+    prompt:
+      'Saat mesin idle, scanner menunjukkan STFT +22% dan MAP terbaca 48 kPa (normal ~30 kPa). Ketika putaran dinaikkan ke 2.500 RPM, STFT turun mendekati +3%. Langkah pertama paling tepat adalah:',
+    options: [
+      'Langsung mengganti sensor O2 Bank 1 Sensor 1',
+      'Memeriksa kebocoran vakum (selang atau gasket intake manifold)',
+      'Menguras tangki dan mengganti fuel pump',
+      'Melakukan reset ECU lalu mengganti busi',
+    ],
+    correctIndex: 1,
+    explanation:
+      'STFT tinggi saat idle namun membaik saat RPM naik adalah ciri khas vacuum leak (udara liar masuk setelah throttle). Ganti O2 tidak akan menyelesaikan masalah jika penyebab aslinya selang bocor.',
+  },
+  {
+    topic: 'Diesel CRDI 2GD',
+    prompt:
+      'Mesin diesel common-rail susah hidup saat panas. Pada data stream, Actual Fuel Rail Pressure tertinggal di 14 MPa (target 32 MPa) sementara SCV Duty naik tinggi ke 72%. Uji fisik yang paling cepat membuktikan penyebabnya adalah:',
+    options: [
+      'Melepas sensor MAF dan mencuci dengan bensin',
+      'Mengukur celah katup buang terlebih dahulu',
+      'Uji return/back-leak injektor (gelas ukur) dan cek pressure relief valve',
+      'Mengganti aki dengan ampere lebih besar',
+    ],
+    correctIndex: 2,
+    explanation:
+      'ECU sudah memerintahkan SCV membuka lebih lebar untuk menaikkan tekanan, tetapi tekanan rail tetap rendah. Artinya tekanan bocor keluar (biasanya lewat back-leak injektor atau limiter valve).',
+  },
+  {
+    topic: 'Jaringan CAN-Bus',
+    prompt:
+      'Scanner tidak bisa komunikasi ke ECU. Setelah aki dilepas, pengukuran ohm antara Pin 6 (CAN High) dan Pin 14 (CAN Low) pada soket DLC terbaca 120 Ω (bukan 60 Ω). Kesimpulan paling akurat adalah:',
+    options: [
+      'ECU dipastikan rusak dan harus diganti',
+      'Jalur CAN High dan CAN Low mengalami short-circuit (korslet)',
+      'Salah satu jalur/resistor terminasi 120 Ω terputus atau soket modul lepas',
+      'Tegangan pengisian alternator terlalu tinggi',
+    ],
+    correctIndex: 2,
+    explanation:
+      'CAN-Bus memakai 2 resistor 120 Ω paralel sehingga nilai sehatnya 60 Ω. Jika terbaca 120 Ω berarti salah satu cabang terputus (open circuit); jika 0 Ω baru berarti short antar kabel.',
+  },
+  {
+    topic: 'Verifikasi Sensor MAF',
+    prompt:
+      'Untuk memastikan sensor MAF membaca akurat tanpa menebak atau langsung ganti baru, parameter paling mendasar yang dibandingkan saat idle hangat (tanpa AC) adalah:',
+    options: [
+      'Menyamakan angka g/s dengan perkiraan kapasitas liter mesin (mis. 1.5L → ~1.5–2.2 g/s atau 2.0L → ~2.0–2.8 g/s di bensin)',
+      'Mengukur warna kabel dengan tespen lampu',
+      'Menunggu lampu Check Engine berkedip selama 10 menit',
+      'Mengatur ulang bukaan sekrup idle pada throttle body',
+    ],
+    correctIndex: 0,
+    explanation:
+      'Aturan praktis volumetrik memudahkan teknisi memvalidasi sensor MAF dalam hitungan detik saat idle, lalu dicek kelipatannya saat putaran dinaikkan dan diuji dengan nilai Load / Fuel Trim.',
+  },
+  {
+    topic: 'OBD-II Mode 06 & Active Test',
+    prompt:
+      'Mesin terasa pincang ringan namun belum memunculkan kode DTC (MIL mati). Fitur scanner mana yang paling tepat untuk menemukan silinder bermasalah secara cepat?',
+    options: [
+      'Erase Fault Code secara berulang kali',
+      'Membaca Mode 06 (Misfire Counter per silinder) & Active Test Power Balance',
+      'Mengganti seluruh koil secara bersamaan',
+      'Membaca tegangan aki sebelum starter',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Mode 06 menampilkan hitungan misfire (miss count) per silinder sebelum ambang batas MIL tercapai, dan Active Test memutus injektor/koil satu per satu untuk memvalidasi kontribusi tiap silinder.',
+  },
+];
+
+const waBase = site.kontak.whatsapp[0].href;
+---
+
+<div class="card quiz-box" id="stnQuizBox" data-wa-base={waBase}>
+  <div class="quiz-head">
+    <div>
+      <span class="section-tag">Cek Kompetensi · 60 Detik</span>
+      <h3>Kuis Mini <span class="text-accent">Diagnosa Data Stream ECU</span></h3>
+    </div>
+    <span class="quiz-counter" id="quizCounter">Soal 1 / {questions.length}</span>
+  </div>
+
+  <div class="quiz-progress-track" aria-hidden="true">
+    <div class="quiz-progress-fill" id="quizProgressFill" style="width: 20%"></div>
+  </div>
+
+  <div id="quizQuestionView">
+    <span class="quiz-topic" id="quizTopic">{questions[0].topic}</span>
+    <p class="quiz-prompt" id="quizPrompt">{questions[0].prompt}</p>
+
+    <div class="quiz-options" id="quizOptions">
+      {questions[0].options.map((opt, idx) => (
+        <button type="button" class="quiz-opt" data-opt-idx={idx}>
+          <span class="opt-letter">{String.fromCharCode(65 + idx)}</span>
+          <span class="opt-text">{opt}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="quiz-explain" id="quizExplain" hidden aria-live="polite">
+      <strong id="quizExplainHead">Penjelasan Teknis STN</strong>
+      <p id="quizExplainText"></p>
+      <button type="button" class="btn btn-primary btn-sm" id="quizNextBtn">
+        <span>Soal Berikutnya</span>
+        <Icon name="chevron-right" size={16} />
+      </button>
+    </div>
+  </div>
+
+  <div class="quiz-result" id="quizResultView" hidden aria-live="polite">
+    <div class="result-score-badge" id="quizScoreBadge">0 / 5</div>
+    <h4 id="quizLevelTitle">—</h4>
+    <p id="quizLevelDesc"></p>
+    <div class="result-actions">
+      <a href={waBase} target="_blank" rel="noopener" class="btn btn-primary btn-sm" id="quizWaBtn">
+        <Icon name="whatsapp" size={16} />
+        <span>Konsultasi Hasil via WhatsApp</span>
+      </a>
+      <button type="button" class="btn btn-outline btn-sm" id="quizRetryBtn">
+        Ulangi Kuis
+      </button>
+    </div>
+  </div>
+
+  <script type="application/json" id="quiz-data" set:html={JSON.stringify(questions)} />
+</div>
+
+<script>
+  interface QuizItem {
+    topic: string;
+    prompt: string;
+    options: string[];
+    correctIndex: number;
+    explanation: string;
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const box = document.getElementById('stnQuizBox');
+    const raw = document.getElementById('quiz-data')?.textContent;
+    if (!box || !raw || box.dataset.init === '1') return;
+    box.dataset.init = '1';
+
+    const questions = JSON.parse(raw) as QuizItem[];
+    const waBase = box.dataset.waBase || 'https://wa.me/6282299434398';
+
+    const counterEl = document.getElementById('quizCounter');
+    const fillEl = document.getElementById('quizProgressFill') as HTMLElement | null;
+    const questionView = document.getElementById('quizQuestionView');
+    const resultView = document.getElementById('quizResultView');
+    const topicEl = document.getElementById('quizTopic');
+    const promptEl = document.getElementById('quizPrompt');
+    const optionsEl = document.getElementById('quizOptions');
+    const explainBox = document.getElementById('quizExplain');
+    const explainHead = document.getElementById('quizExplainHead');
+    const explainText = document.getElementById('quizExplainText');
+    const nextBtn = document.getElementById('quizNextBtn');
+
+    const scoreBadge = document.getElementById('quizScoreBadge');
+    const levelTitle = document.getElementById('quizLevelTitle');
+    const levelDesc = document.getElementById('quizLevelDesc');
+    const waBtn = document.getElementById('quizWaBtn') as HTMLAnchorElement | null;
+    const retryBtn = document.getElementById('quizRetryBtn');
+
+    let currentIdx = 0;
+    let score = 0;
+    let answered = false;
+
+    const renderQuestion = () => {
+      const q = questions[currentIdx];
+      if (!q) return;
+      answered = false;
+
+      if (questionView) questionView.hidden = false;
+      if (resultView) resultView.hidden = true;
+      if (explainBox) explainBox.hidden = true;
+
+      if (counterEl) counterEl.textContent = `Soal ${currentIdx + 1} / ${questions.length}`;
+      if (fillEl) {
+        fillEl.style.width = `${(((currentIdx + 1) / questions.length) * 100).toFixed(0)}%`;
+      }
+      if (topicEl) topicEl.textContent = q.topic;
+      if (promptEl) promptEl.textContent = q.prompt;
+
+      if (optionsEl) {
+        optionsEl.innerHTML = '';
+        q.options.forEach((opt, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-opt';
+          btn.innerHTML =
+            `<span class="opt-letter">${String.fromCharCode(65 + idx)}</span>` +
+            `<span class="opt-text"></span>`;
+          const textSpan = btn.querySelector('.opt-text');
+          if (textSpan) textSpan.textContent = opt;
+          btn.addEventListener('click', () => handleAnswer(idx));
+          optionsEl.appendChild(btn);
+        });
+      }
+    };
+
+    const handleAnswer = (chosenIdx: number) => {
+      if (answered) return;
+      answered = true;
+      const q = questions[currentIdx];
+      const isRight = chosenIdx === q.correctIndex;
+      if (isRight) score += 1;
+
+      const btns = optionsEl?.querySelectorAll<HTMLButtonElement>('.quiz-opt');
+      btns?.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === q.correctIndex) btn.classList.add('correct');
+        else if (idx === chosenIdx) btn.classList.add('wrong');
+      });
+
+      if (explainBox && explainHead && explainText) {
+        explainBox.hidden = false;
+        explainBox.className = `quiz-explain ${isRight ? 'ok' : 'err'}`;
+        explainHead.textContent = isRight
+          ? '✓ Tepat! Analisis sesuai standar data ECU'
+          : '✕ Kurang tepat — ini analisis berbasis datanya:';
+        explainText.textContent = q.explanation;
+      }
+
+      const nextLabel = nextBtn?.querySelector('span');
+      if (nextLabel) {
+        nextLabel.textContent =
+          currentIdx + 1 < questions.length ? 'Soal Berikutnya' : 'Lihat Hasil Diagnosa';
+      }
+    };
+
+    const showResult = () => {
+      if (questionView) questionView.hidden = true;
+      if (resultView) resultView.hidden = false;
+      if (counterEl) counterEl.textContent = 'Selesai';
+      if (fillEl) fillEl.style.width = '100%';
+
+      let level = 'Fondasi Mekanik';
+      let desc =
+        'Anda sudah mengenal gejala lapangan, namun masih perlu penguatan di Modul 01–03 (Penguasaan Scanner, Analisis Data Stream EFI/CRDI, & Kelistrikan CAN-Bus) agar diagnosa tidak lagi menebak-nebak.';
+      if (score >= 5) {
+        level = 'Siap Master Teknisi Digital';
+        desc =
+          'Logika diagnosa berbasis data Anda sangat kuat! Anda cocok langsung mendalami studi kasus lanjutan di Modul 04 (Strategi Diagnosa) & Forum Kasus Harian STN.';
+      } else if (score >= 3) {
+        level = 'Teknisi Menengah';
+        desc =
+          'Dasar pembacaan data stream Anda sudah baik. Program 6 Bulan STN akan mempertajam analisis korelasi antar-sensor (Fuel Trim, CRDI, dan CAN-Bus) dalam kasus bengkel nyata.';
+      }
+
+      if (scoreBadge) scoreBadge.textContent = `${score} / ${questions.length}`;
+      if (levelTitle) levelTitle.textContent = level;
+      if (levelDesc) levelDesc.textContent = desc;
+      if (waBtn) {
+        const msg = `Halo Sekretariat Yayasan STN, saya baru mencoba Kuis Diagnosa ECU di website STN dengan skor ${score}/${questions.length} (${level}). Saya ingin berkonsultasi mengenai Program 6 Bulan.`;
+        waBtn.href = `${waBase}?text=${encodeURIComponent(msg)}`;
+      }
+    };
+
+    nextBtn?.addEventListener('click', () => {
+      if (currentIdx + 1 < questions.length) {
+        currentIdx += 1;
+        renderQuestion();
+      } else {
+        showResult();
+      }
+    });
+
+    retryBtn?.addEventListener('click', () => {
+      currentIdx = 0;
+      score = 0;
+      renderQuestion();
+    });
+  });
+</script>
+
+<style>
+  .quiz-box {
+    max-width: 820px;
+    margin: 0 auto;
+  }
+
+  .quiz-box:hover {
+    transform: none;
+  }
+
+  .quiz-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .quiz-head h3 {
+    font-size: 1.35rem;
+    margin-top: 0.25rem;
+  }
+
+  .quiz-counter {
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+    background: var(--bg-1);
+    border: 1px solid var(--border-2);
+    font-family: var(--font-head);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--blue-lt);
+  }
+
+  .quiz-progress-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-1);
+    overflow: hidden;
+    margin-bottom: 1.35rem;
+  }
+
+  .quiz-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue), var(--green));
+    transition: width 0.3s var(--ease);
+  }
+
+  .quiz-topic {
+    display: inline-block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--blue-lt);
+    margin-bottom: 0.55rem;
+  }
+
+  .quiz-prompt {
+    font-size: 1.02rem;
+    font-weight: 600;
+    color: var(--text-1);
+    line-height: 1.6;
+    margin-bottom: 1.15rem;
+  }
+
+  .quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+  }
+
+  :global(.quiz-opt) {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    width: 100%;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-2);
+    background: var(--bg-1);
+    color: var(--text-2);
+    font-family: var(--font-body);
+    font-size: 0.93rem;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color var(--transition), background var(--transition), color var(--transition);
+  }
+
+  :global(.quiz-opt:hover:not(:disabled)) {
+    border-color: var(--blue);
+    background: var(--bg-4);
+    color: var(--text-1);
+  }
+
+  :global(.quiz-opt:disabled) {
+    cursor: default;
+  }
+
+  :global(.quiz-opt.correct) {
+    border-color: rgba(34, 197, 94, 0.75);
+    background: rgba(34, 197, 94, 0.14);
+    color: #dcfce7;
+  }
+
+  :global(.quiz-opt.wrong) {
+    border-color: rgba(239, 68, 68, 0.7);
+    background: rgba(239, 68, 68, 0.14);
+    color: #fee2e2;
+  }
+
+  :global(.opt-letter) {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--bg-3);
+    border: 1px solid var(--border-2);
+    color: var(--blue-lt);
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 0.82rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .quiz-explain {
+    margin-top: 1.2rem;
+    padding: 1rem 1.15rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-2);
+    background: var(--bg-1);
+  }
+
+  .quiz-explain[hidden],
+  .quiz-result[hidden],
+  #quizQuestionView[hidden] {
+    display: none;
+  }
+
+  .quiz-explain.ok {
+    border-color: rgba(34, 197, 94, 0.45);
+    background: rgba(34, 197, 94, 0.08);
+  }
+
+  .quiz-explain.err {
+    border-color: rgba(245, 158, 11, 0.45);
+    background: rgba(245, 158, 11, 0.08);
+  }
+
+  .quiz-explain strong {
+    display: block;
+    color: var(--text-1);
+    font-family: var(--font-head);
+    font-size: 0.92rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .quiz-explain p {
+    font-size: 0.9rem;
+    color: var(--text-2);
+    margin-bottom: 0.95rem;
+  }
+
+  .quiz-result {
+    text-align: center;
+    padding: 1rem 0 0.5rem;
+  }
+
+  .result-score-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 1.2rem;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.16);
+    border: 1px solid var(--border-accent);
+    color: var(--blue-lt);
+    font-family: var(--font-head);
+    font-size: 1.35rem;
+    font-weight: 900;
+    margin-bottom: 0.85rem;
+  }
+
+  .quiz-result h4 {
+    font-size: 1.35rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .quiz-result p {
+    max-width: 600px;
+    margin: 0 auto 1.4rem;
+    font-size: 0.95rem;
+  }
+
+  .result-actions {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+</style>
+

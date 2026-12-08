@@ -42,6 +42,7 @@ export const site = {
     { label: 'Tentang', href: '/tentang' },
     { label: 'Program', href: '/program' },
     { label: 'Artikel', href: '/artikel' },
+    { label: 'Alat ECU', href: '/alat-bantu' },
     { label: 'Anggota', href: '/anggota' },
     { label: 'Kontak', href: '/kontak' },
   ],

@@ -68,19 +68,19 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
 
       <div class="hero-stats hero-stagger" style="--stagger: 340ms">
         <div class="stat-item">
-          <span class="stat-num">6 Bulan</span>
+          <span class="stat-num" data-count-to="6" data-count-suffix=" Bulan">6 Bulan</span>
           <span class="stat-label">Durasi Program Intensif</span>
         </div>
         <div class="stat-item">
-          <span class="stat-num">{programData.modules.length} Modul</span>
+          <span class="stat-num" data-count-to={programData.modules.length} data-count-suffix=" Modul">{programData.modules.length} Modul</span>
           <span class="stat-label">Keahlian Teknis Terpadu</span>
         </div>
         <div class="stat-item">
-          <span class="stat-num">{totalBengkel}+</span>
+          <span class="stat-num" data-count-to={totalBengkel} data-count-suffix="+">{totalBengkel}+</span>
           <span class="stat-label">Jaringan Bengkel Anggota</span>
         </div>
         <div class="stat-item">
-          <span class="stat-num">100% Legal</span>
+          <span class="stat-num" data-count-to="100" data-count-suffix="% Legal">100% Legal</span>
           <span class="stat-label">Yayasan Resmi Kemenkumham</span>
         </div>
       </div>
@@ -162,6 +162,10 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
           <span>Pelajari Silabus, Metode &amp; FAQ</span>
           <Icon name="chevron-right" size={16} />
         </a>
+        <a href="/alat-bantu" class="btn btn-outline">
+          <Icon name="wrench" size={16} />
+          <span>Coba Alat Bantu ECU</span>
+        </a>
       </div>
     </div>
   </section>
@@ -217,6 +221,81 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  let heroStatsCleanup: (() => void) | null = null;
+
+  document.addEventListener('astro:before-swap', () => {
+    heroStatsCleanup?.();
+    heroStatsCleanup = null;
+  });
+
+  document.addEventListener('astro:page-load', () => {
+    heroStatsCleanup?.();
+    heroStatsCleanup = null;
+
+    const statsBox = document.querySelector<HTMLElement>('.hero-stats');
+    if (!statsBox || statsBox.dataset.counted === '1') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const counters = statsBox.querySelectorAll<HTMLElement>('[data-count-to]');
+    if (!counters.length) return;
+
+    let rafId = 0;
+    let observer: IntersectionObserver | null = null;
+
+    const runCount = () => {
+      if (statsBox.dataset.counted === '1') return;
+      statsBox.dataset.counted = '1';
+      const duration = 750;
+      const start = performance.now();
+
+      const tick = (now: number) => {
+        if (document.hidden) {
+          counters.forEach((el) => {
+            const target = Number(el.dataset.countTo || 0);
+            const suffix = el.dataset.countSuffix || '';
+            el.textContent = `${target}${suffix}`;
+          });
+          return;
+        }
+        const progress = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        counters.forEach((el) => {
+          const target = Number(el.dataset.countTo || 0);
+          const suffix = el.dataset.countSuffix || '';
+          const val = Math.round(target * eased);
+          el.textContent = `${val}${suffix}`;
+        });
+        if (progress < 1) {
+          rafId = window.requestAnimationFrame(tick);
+        }
+      };
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) {
+            observer?.disconnect();
+            runCount();
+          }
+        },
+        { threshold: 0.25 }
+      );
+      observer.observe(statsBox);
+    } else {
+      runCount();
+    }
+
+    heroStatsCleanup = () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      observer?.disconnect();
+    };
+  });
+</script>
 
 <style>
   .hero {
@@ -457,7 +536,10 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
 
   .center-cta {
     margin-top: 2.25rem;
-    text-align: center;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.85rem;
   }
 
   .section-top-row {

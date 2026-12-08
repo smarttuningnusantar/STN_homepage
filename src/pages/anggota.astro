@@ -33,6 +33,10 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
           <Icon name="map-pin" size={16} />
           <span>Lihat Peta Lokasi</span>
         </a>
+        <button type="button" class="btn btn-outline btn-sm" id="btnFindNearest">
+          <Icon name="locate" size={16} />
+          <span>Cari Bengkel Terdekat</span>
+        </button>
         <a href="#daftar-anggota" class="btn btn-outline btn-sm">
           <Icon name="search" size={16} />
           <span>Cari di Daftar (<span id="heroAnggotaCount">{anggotaData.length}</span> Bengkel)</span>
@@ -51,6 +55,16 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
         <p class="section-desc">
           Klik titik lokasi untuk melihat detail bengkel, nomor kontak, dan rute Google Maps.
         </p>
+      </div>
+
+      <div class="nearest-box" id="nearestBox" hidden aria-live="polite">
+        <div class="nearest-head">
+          <strong id="nearestStatus">Mencari bengkel terdekat...</strong>
+          <button type="button" class="nearest-close" id="btnCloseNearest" aria-label="Tutup daftar bengkel terdekat">
+            Tutup
+          </button>
+        </div>
+        <div class="nearest-grid" id="nearestList"></div>
       </div>
 
       <div class="map-wrap">
@@ -151,251 +165,493 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
 <script>
   import { formatWaHref, parseSheetCSV, type AnggotaItem } from '../utils/anggotaCsv';
 
-  const seedEl = document.getElementById('anggota-seed');
-  let anggotaList: AnggotaItem[] = [];
-  try {
-    anggotaList = seedEl?.textContent ? JSON.parse(seedEl.textContent) : [];
-  } catch {
-    anggotaList = [];
-  }
+  let anggotaCleanup: (() => void) | null = null;
 
-  const subscribers: Array<(list: AnggotaItem[]) => void> = [];
-  const onAnggotaUpdate = (fn: (list: AnggotaItem[]) => void) => subscribers.push(fn);
-
-  // Sinkron Google Sheets CSV
-  const sectionEl = document.getElementById('daftar-anggota');
-  const heroCountEl = document.getElementById('heroAnggotaCount');
-  const csvUrl = sectionEl?.dataset.csvUrl?.trim() || '';
-  if (csvUrl) {
-    fetch(csvUrl)
-      .then((res) => {
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        return res.text();
-      })
-      .then((text) => {
-        const parsed = parseSheetCSV(text);
-        if (!parsed.length) throw new Error('CSV kosong');
-        anggotaList = parsed;
-        if (heroCountEl) heroCountEl.textContent = String(parsed.length);
-        subscribers.forEach((fn) => fn(anggotaList));
-      })
-      .catch((err) => {
-        console.warn('Gagal memuat Google Sheets anggota, memakai data lokal:', err);
-      });
-  }
-
-  // Tabel & Pencarian
-  const tbody = document.getElementById('anggotaTableBody');
-  const emptyEl = document.getElementById('anggotaEmpty');
-  const searchEl = document.getElementById('anggotaSearch') as HTMLInputElement | null;
-  const countEl = document.getElementById('anggotaCountInfo');
-  const loadMoreEl = document.getElementById('anggotaLoadMoreBtn') as HTMLButtonElement | null;
-  const PAGE_SIZE = 20;
-  let visibleCount = PAGE_SIZE;
-
-  const esc = (s: unknown) =>
-    String(s ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-
-  const formatWaLink = (kontak?: string, asPill = false) => {
-    const raw = String(kontak || '').trim();
-    if (!raw) return '—';
-    const href = formatWaHref(raw);
-    if (!href) return esc(raw);
-    const cls = asPill ? ' class="wa-pill-link"' : '';
-    return `<a${cls} href="${href}" target="_blank" rel="noopener">${esc(raw)}</a>`;
-  };
-
-  function renderTable(list: AnggotaItem[]) {
-    if (!tbody) return;
-    tbody.innerHTML = '';
-    if (!list.length) {
-      if (emptyEl) emptyEl.hidden = false;
-      return;
-    }
-    if (emptyEl) emptyEl.hidden = true;
-    list.forEach((a, i) => {
-      const tr = document.createElement('tr');
-      tr.innerHTML =
-        `<td class="col-no">${i + 1}</td>` +
-        `<td data-label="Nama Bengkel"><span class="cell-strong">${esc(a.nama)}</span></td>` +
-        `<td data-label="Alamat">${esc(a.alamat || '—')}</td>` +
-        `<td data-label="Nama Pemilik">${esc(a.pemilik || '—')}</td>` +
-        `<td data-label="No. HP / WA">${formatWaLink(a.kontak, true)}</td>`;
-      tbody.appendChild(tr);
-    });
-  }
-
-  function applyFilter(resetPage: boolean) {
-    if (resetPage) visibleCount = PAGE_SIZE;
-    const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
-    const filtered = !q
-      ? anggotaList
-      : anggotaList.filter(
-          (a) =>
-            (a.nama || '').toLowerCase().includes(q) ||
-            (a.pemilik || '').toLowerCase().includes(q) ||
-            (a.alamat || '').toLowerCase().includes(q) ||
-            (a.kontak || '').toLowerCase().includes(q)
-        );
-    const shownList = filtered.slice(0, visibleCount);
-    renderTable(shownList);
-
-    if (countEl) {
-      countEl.textContent = filtered.length
-        ? `Menampilkan ${shownList.length} dari ${filtered.length} bengkel`
-        : '';
-    }
-    if (loadMoreEl) {
-      const remaining = filtered.length - shownList.length;
-      if (remaining > 0) {
-        loadMoreEl.hidden = false;
-        loadMoreEl.textContent = `Tampilkan Lebih Banyak (sisa ${remaining})`;
-      } else {
-        loadMoreEl.hidden = true;
-      }
-    }
-  }
-
-  applyFilter(true);
-  onAnggotaUpdate(() => applyFilter(true));
-  searchEl?.addEventListener('input', () => applyFilter(true));
-  loadMoreEl?.addEventListener('click', () => {
-    visibleCount += PAGE_SIZE;
-    applyFilter(false);
+  document.addEventListener('astro:before-swap', () => {
+    anggotaCleanup?.();
+    anggotaCleanup = null;
   });
 
-  // Lazy-load Leaflet saat container peta mendekati viewport
-  const mapEl = document.getElementById('stnMap');
-  if (mapEl) {
-    let started = false;
-    const loadLeaflet = () => {
-      if (started) return;
-      started = true;
+  document.addEventListener('astro:page-load', () => {
+    anggotaCleanup?.();
+    anggotaCleanup = null;
 
-      const css = document.createElement('link');
-      css.rel = 'stylesheet';
-      css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-      css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
-      css.crossOrigin = '';
-      document.head.appendChild(css);
+    const sectionEl = document.getElementById('daftar-anggota');
+    const mapEl = document.getElementById('stnMap');
+    const seedEl = document.getElementById('anggota-seed');
+    if (!sectionEl || !mapEl || !seedEl) return;
+
+    const ac = new AbortController();
+    let mapLazyObserver: IntersectionObserver | null = null;
+    let mapResizeObserver: IntersectionObserver | null = null;
+    let mapInstance: any = null;
+    let leafletStarted = false;
+    let userCoords: { lat: number; lng: number } | null = null;
+    let pendingFocus: { lat: number; lng: number; nama: string } | null = null;
+
+    let anggotaList: AnggotaItem[] = [];
+    try {
+      anggotaList = seedEl.textContent ? JSON.parse(seedEl.textContent) : [];
+    } catch {
+      anggotaList = [];
+    }
+
+    const subscribers: Array<(list: AnggotaItem[]) => void> = [];
+    const onAnggotaUpdate = (fn: (list: AnggotaItem[]) => void) => subscribers.push(fn);
+
+    const heroCountEl = document.getElementById('heroAnggotaCount');
+    const csvUrl = sectionEl.dataset.csvUrl?.trim() || '';
+    if (csvUrl) {
+      fetch(csvUrl, { signal: ac.signal })
+        .then((res) => {
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return res.text();
+        })
+        .then((text) => {
+          const parsed = parseSheetCSV(text);
+          if (!parsed.length) throw new Error('CSV kosong');
+          anggotaList = parsed;
+          if (heroCountEl) heroCountEl.textContent = String(parsed.length);
+          subscribers.forEach((fn) => fn(anggotaList));
+        })
+        .catch((err) => {
+          if (err?.name !== 'AbortError') {
+            console.warn('Gagal memuat Google Sheets anggota, memakai data lokal:', err);
+          }
+        });
+    }
+
+    const tbody = document.getElementById('anggotaTableBody');
+    const emptyEl = document.getElementById('anggotaEmpty');
+    const searchEl = document.getElementById('anggotaSearch') as HTMLInputElement | null;
+    const countEl = document.getElementById('anggotaCountInfo');
+    const loadMoreEl = document.getElementById('anggotaLoadMoreBtn') as HTMLButtonElement | null;
+    const btnFindNearest = document.getElementById('btnFindNearest') as HTMLButtonElement | null;
+    const nearestBox = document.getElementById('nearestBox');
+    const nearestStatus = document.getElementById('nearestStatus');
+    const nearestList = document.getElementById('nearestList');
+    const btnCloseNearest = document.getElementById('btnCloseNearest');
+
+    const PAGE_SIZE = 20;
+    let visibleCount = PAGE_SIZE;
+
+    const esc = (s: unknown) =>
+      String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    const formatWaLink = (kontak?: string, asPill = false) => {
+      const raw = String(kontak || '').trim();
+      if (!raw) return '—';
+      const href = formatWaHref(raw);
+      if (!href) return esc(raw);
+      const cls = asPill ? ' class="wa-pill-link"' : '';
+      return `<a${cls} href="${href}" target="_blank" rel="noopener">${esc(raw)}</a>`;
+    };
+
+    const markerMap = new Map<string, any>();
+    const markerKey = (lat: number, lng: number, nama: string) =>
+      `${lat.toFixed(5)}_${lng.toFixed(5)}_${nama.trim().toLowerCase()}`;
+
+    let userLayer: any = null;
+    const drawUserMarkerAndFit = (topItems: Array<AnggotaItem & { distKm: number }>) => {
+      const L = window.L;
+      if (!mapInstance || !L || !userCoords) return;
+      if (!userLayer) {
+        userLayer = L.layerGroup().addTo(mapInstance);
+      }
+      userLayer.clearLayers();
+      L.circleMarker([userCoords.lat, userCoords.lng], {
+        radius: 8,
+        color: '#ffffff',
+        weight: 2,
+        fillColor: '#22c55e',
+        fillOpacity: 0.95,
+      })
+        .bindPopup('<strong>Lokasi Anda Saat Ini</strong>')
+        .addTo(userLayer);
+
+      const pts: Array<[number, number]> = [[userCoords.lat, userCoords.lng]];
+      topItems.slice(0, 3).forEach((item) => {
+        if (typeof item.lat === 'number' && typeof item.lng === 'number') {
+          pts.push([item.lat, item.lng]);
+        }
+      });
+      if (pts.length > 1) {
+        mapInstance.fitBounds(pts, { padding: [45, 45], maxZoom: 13 });
+      }
+    };
+
+    const focusWorkshopOnMap = (lat: number, lng: number, nama: string) => {
+      document.getElementById('peta')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (!mapInstance) {
+        pendingFocus = { lat, lng, nama };
+        loadLeaflet();
+        return;
+      }
+      mapInstance.setView([lat, lng], 15, { animate: true });
+      const mk = markerMap.get(markerKey(lat, lng, nama));
+      mk?.openPopup();
+    };
+
+    const distanceKm = (lat1: number, lng1: number, lat2: number, lng2: number) => {
+      const toRad = (deg: number) => (deg * Math.PI) / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a =
+        Math.sin(dLat / 2) ** 2 +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) ** 2;
+      return 6371 * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    };
+
+    const formatDistance = (km: number) =>
+      km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1).replace('.', ',')} km`;
+
+    const renderNearest = () => {
+      if (!userCoords || !nearestBox || !nearestStatus || !nearestList) return;
+      const coords = userCoords;
+      const mapped = anggotaList
+        .filter((a): a is AnggotaItem & { lat: number; lng: number } =>
+          typeof a.lat === 'number' && typeof a.lng === 'number'
+        )
+        .map((a) => ({
+          ...a,
+          distKm: distanceKm(coords.lat, coords.lng, a.lat, a.lng),
+        }))
+        .sort((a, b) => a.distKm - b.distKm)
+        .slice(0, 5);
+
+      nearestBox.hidden = false;
+      if (!mapped.length) {
+        nearestStatus.textContent = 'Belum ada bengkel dengan koordinat peta yang tersedia.';
+        nearestList.innerHTML = '';
+        return;
+      }
+
+      nearestStatus.textContent = `5 Bengkel Anggota STN Terdekat dari Lokasi Anda:`;
+      nearestList.innerHTML = '';
+      mapped.forEach((a, idx) => {
+        const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}`;
+        const waHref = formatWaHref(a.kontak);
+        const card = document.createElement('div');
+        card.className = 'nearest-card';
+        card.innerHTML =
+          `<div class="nearest-top"><span class="nearest-rank">#${idx + 1}</span><span class="nearest-dist">${formatDistance(a.distKm)}</span></div>` +
+          `<strong class="nearest-name">${esc(a.nama)}</strong>` +
+          `<p class="nearest-addr">${esc(a.alamat || a.pemilik || 'Alamat belum tersedia')}</p>` +
+          `<div class="nearest-actions">` +
+          `<button type="button" class="n-btn n-focus">Lihat di Peta</button>` +
+          `<a class="n-btn n-route" href="${gmaps}" target="_blank" rel="noopener">Rute Maps</a>` +
+          (waHref ? `<a class="n-btn n-wa" href="${waHref}" target="_blank" rel="noopener">WA</a>` : '') +
+          `</div>`;
+
+        card.querySelector('.n-focus')?.addEventListener(
+          'click',
+          () => focusWorkshopOnMap(a.lat, a.lng, a.nama),
+          { signal: ac.signal }
+        );
+        nearestList.appendChild(card);
+      });
+
+      drawUserMarkerAndFit(mapped);
+    };
+
+    btnFindNearest?.addEventListener(
+      'click',
+      () => {
+        if (!('geolocation' in navigator)) {
+          if (nearestBox && nearestStatus && nearestList) {
+            nearestBox.hidden = false;
+            nearestStatus.textContent = 'Browser Anda tidak mendukung fitur lokasi GPS.';
+            nearestList.innerHTML = '';
+          }
+          return;
+        }
+
+        const labelSpan = btnFindNearest.querySelector('span');
+        btnFindNearest.disabled = true;
+        if (labelSpan) labelSpan.textContent = 'Mencari Lokasi GPS...';
+        if (nearestBox && nearestStatus) {
+          nearestBox.hidden = false;
+          nearestStatus.textContent = 'Mengambil koordinat lokasi Anda (mohon izinkan akses lokasi)...';
+        }
+
+        loadLeaflet();
+
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            btnFindNearest.disabled = false;
+            if (labelSpan) labelSpan.textContent = 'Cari Bengkel Terdekat';
+            userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+            document.getElementById('peta')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            renderNearest();
+          },
+          (err) => {
+            btnFindNearest.disabled = false;
+            if (labelSpan) labelSpan.textContent = 'Cari Bengkel Terdekat';
+            if (nearestBox && nearestStatus && nearestList) {
+              nearestBox.hidden = false;
+              nearestList.innerHTML = '';
+              nearestStatus.textContent =
+                err.code === 1
+                  ? 'Izin akses lokasi ditolak. Aktifkan izin lokasi di browser lalu coba lagi.'
+                  : 'Gagal membaca koordinat GPS (timeout). Pastikan GPS aktif atau berada di area terbuka.';
+            }
+          },
+          { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+        );
+      },
+      { signal: ac.signal }
+    );
+
+    btnCloseNearest?.addEventListener(
+      'click',
+      () => {
+        if (nearestBox) nearestBox.hidden = true;
+      },
+      { signal: ac.signal }
+    );
+
+    function renderTable(list: AnggotaItem[]) {
+      if (!tbody) return;
+      tbody.innerHTML = '';
+      if (!list.length) {
+        if (emptyEl) emptyEl.hidden = false;
+        return;
+      }
+      if (emptyEl) emptyEl.hidden = true;
+      list.forEach((a, i) => {
+        const hasPin = typeof a.lat === 'number' && typeof a.lng === 'number';
+        const tr = document.createElement('tr');
+        tr.innerHTML =
+          `<td class="col-no">${i + 1}</td>` +
+          `<td data-label="Nama Bengkel"><span class="cell-strong">${esc(a.nama)}</span>` +
+          (hasPin ? ` <button type="button" class="tbl-map-btn">Peta</button>` : '') +
+          `</td>` +
+          `<td data-label="Alamat">${esc(a.alamat || '—')}</td>` +
+          `<td data-label="Nama Pemilik">${esc(a.pemilik || '—')}</td>` +
+          `<td data-label="No. HP / WA">${formatWaLink(a.kontak, true)}</td>`;
+
+        if (hasPin) {
+          tr.querySelector('.tbl-map-btn')?.addEventListener(
+            'click',
+            () => focusWorkshopOnMap(a.lat as number, a.lng as number, a.nama),
+            { signal: ac.signal }
+          );
+        }
+        tbody.appendChild(tr);
+      });
+    }
+
+    function applyFilter(resetPage: boolean) {
+      if (resetPage) visibleCount = PAGE_SIZE;
+      const q = searchEl ? searchEl.value.trim().toLowerCase() : '';
+      const filtered = !q
+        ? anggotaList
+        : anggotaList.filter(
+            (a) =>
+              (a.nama || '').toLowerCase().includes(q) ||
+              (a.pemilik || '').toLowerCase().includes(q) ||
+              (a.alamat || '').toLowerCase().includes(q) ||
+              (a.kontak || '').toLowerCase().includes(q)
+          );
+      const shownList = filtered.slice(0, visibleCount);
+      renderTable(shownList);
+
+      if (countEl) {
+        countEl.textContent = filtered.length
+          ? `Menampilkan ${shownList.length} dari ${filtered.length} bengkel`
+          : '';
+      }
+      if (loadMoreEl) {
+        const remaining = filtered.length - shownList.length;
+        if (remaining > 0) {
+          loadMoreEl.hidden = false;
+          loadMoreEl.textContent = `Tampilkan Lebih Banyak (sisa ${remaining})`;
+        } else {
+          loadMoreEl.hidden = true;
+        }
+      }
+    }
+
+    applyFilter(true);
+    onAnggotaUpdate(() => {
+      applyFilter(true);
+      if (userCoords) renderNearest();
+    });
+    searchEl?.addEventListener('input', () => applyFilter(true), { signal: ac.signal });
+    loadMoreEl?.addEventListener(
+      'click',
+      () => {
+        visibleCount += PAGE_SIZE;
+        applyFilter(false);
+      },
+      { signal: ac.signal }
+    );
+
+    function initMap() {
+      const L = window.L;
+      const container = document.getElementById('stnMap');
+      if (!container || !L || mapInstance) return;
+
+      const map = L.map('stnMap', {
+        center: [-2.5, 118.0],
+        zoom: 5,
+        minZoom: 4,
+        maxZoom: 18,
+        scrollWheelZoom: false,
+      });
+      mapInstance = map;
+
+      map.on('focus', () => map.scrollWheelZoom.enable());
+      map.on('blur', () => map.scrollWheelZoom.disable());
+
+      L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+        {
+          maxZoom: 18,
+          maxNativeZoom: 16,
+          attribution:
+            'Tiles &copy; Esri &mdash; &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        }
+      ).addTo(map);
+
+      const makeIcon = (nama: string) =>
+        L.divIcon({
+          className: 'stn-logo-marker',
+          html:
+            '<div class="stn-pin">' +
+            '<span class="stn-pin-ico"><img src="/images/marker-stn.png" alt="" width="24" height="24"></span>' +
+            `<span class="stn-pin-label">${esc(nama)}</span>` +
+            '</div>',
+          iconSize: [26, 26],
+          iconAnchor: [13, 13],
+          popupAnchor: [0, -14],
+        });
+
+      const markerLayer = L.layerGroup().addTo(map);
+      const mapCountEl = document.getElementById('mapCount');
+
+      const renderMarkers = (list: AnggotaItem[]) => {
+        markerLayer.clearLayers();
+        markerMap.clear();
+        const bounds: Array<[number, number]> = [];
+        list.forEach((a) => {
+          if (typeof a.lat !== 'number' || typeof a.lng !== 'number') return;
+          const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}`;
+          let popup = `<div class="map-popup"><h4>${esc(a.nama)}</h4>`;
+          if (a.alamat) popup += `<p><strong>Alamat:</strong> ${esc(a.alamat)}</p>`;
+          if (a.pemilik) popup += `<p><strong>Pemilik:</strong> ${esc(a.pemilik)}</p>`;
+          if (a.kontak) popup += `<p><strong>Kontak:</strong> ${formatWaLink(a.kontak)}</p>`;
+          popup += `<a class="map-route-btn" href="${gmaps}" target="_blank" rel="noopener">Buka Rute Google Maps</a></div>`;
+
+          const mk = L.marker([a.lat, a.lng], { icon: makeIcon(a.nama), title: a.nama })
+            .addTo(markerLayer)
+            .bindPopup(popup);
+          markerMap.set(markerKey(a.lat, a.lng, a.nama), mk);
+          bounds.push([a.lat, a.lng]);
+        });
+
+        if (!userCoords && !pendingFocus) {
+          if (bounds.length > 1) {
+            map.fitBounds(bounds, { padding: [40, 40], maxZoom: 12 });
+          } else if (bounds.length === 1) {
+            map.setView(bounds[0], 11);
+          }
+        }
+
+        if (mapCountEl) mapCountEl.textContent = String(bounds.length);
+      };
+
+      const updateMarkerScale = () => {
+        const z = map.getZoom();
+        const s = Math.max(0.85, Math.min(1 + (z - 5) * 0.1, 1.5));
+        container.style.setProperty('--mk-scale', s.toFixed(2));
+      };
+
+      map.on('zoomend', updateMarkerScale);
+      updateMarkerScale();
+
+      renderMarkers(anggotaList);
+      onAnggotaUpdate(renderMarkers);
+
+      if (userCoords) {
+        renderNearest();
+      }
+      if (pendingFocus) {
+        const target = pendingFocus;
+        pendingFocus = null;
+        focusWorkshopOnMap(target.lat, target.lng, target.nama);
+      }
+
+      mapResizeObserver = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((e) => e.isIntersecting)) map.invalidateSize();
+        },
+        { threshold: 0.1 }
+      );
+      mapResizeObserver.observe(container);
+    }
+
+    function loadLeaflet() {
+      if (window.L) {
+        initMap();
+        return;
+      }
+      if (leafletStarted) return;
+      leafletStarted = true;
+
+      if (!document.querySelector('link[href*="leaflet@1.9.4"]')) {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+        css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+        css.crossOrigin = '';
+        document.head.appendChild(css);
+      }
+
+      const existingScript = document.querySelector<HTMLScriptElement>('script[src*="leaflet@1.9.4"]');
+      if (existingScript) {
+        existingScript.addEventListener('load', initMap, { once: true, signal: ac.signal });
+        return;
+      }
 
       const js = document.createElement('script');
       js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
       js.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
       js.crossOrigin = '';
-      js.onload = initMap;
+      js.addEventListener('load', initMap, { once: true, signal: ac.signal });
       document.head.appendChild(js);
-    };
+    }
 
     if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver(
+      mapLazyObserver = new IntersectionObserver(
         (entries) => {
           if (entries.some((e) => e.isIntersecting)) {
-            io.disconnect();
+            mapLazyObserver?.disconnect();
             loadLeaflet();
           }
         },
         { rootMargin: '600px 0px' }
       );
-      io.observe(mapEl);
+      mapLazyObserver.observe(mapEl);
     } else {
       loadLeaflet();
     }
-  }
 
-  function initMap() {
-    const L = window.L;
-    const container = document.getElementById('stnMap');
-    if (!container || !L) return;
-
-    const map = L.map('stnMap', {
-      center: [-2.5, 118.0],
-      zoom: 5,
-      minZoom: 4,
-      maxZoom: 18,
-      scrollWheelZoom: false,
-    });
-
-    map.on('focus', () => map.scrollWheelZoom.enable());
-    map.on('blur', () => map.scrollWheelZoom.disable());
-
-    L.tileLayer(
-      'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-      {
-        maxZoom: 18,
-        maxNativeZoom: 16,
-        attribution:
-          'Tiles &copy; Esri &mdash; &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    anggotaCleanup = () => {
+      ac.abort();
+      mapLazyObserver?.disconnect();
+      mapResizeObserver?.disconnect();
+      if (mapInstance) {
+        mapInstance.remove();
+        mapInstance = null;
       }
-    ).addTo(map);
-
-    const makeIcon = (nama: string) =>
-      L.divIcon({
-        className: 'stn-logo-marker',
-        html:
-          '<div class="stn-pin">' +
-          '<span class="stn-pin-ico"><img src="/images/marker-stn.png" alt="" width="24" height="24"></span>' +
-          `<span class="stn-pin-label">${esc(nama)}</span>` +
-          '</div>',
-        iconSize: [26, 26],
-        iconAnchor: [13, 13],
-        popupAnchor: [0, -14],
-      });
-
-    const markerLayer = L.layerGroup().addTo(map);
-    const mapCountEl = document.getElementById('mapCount');
-
-    const renderMarkers = (list: AnggotaItem[]) => {
-      markerLayer.clearLayers();
-      const bounds: Array<[number, number]> = [];
-      list.forEach((a) => {
-        if (typeof a.lat !== 'number' || typeof a.lng !== 'number') return;
-        const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}`;
-        let popup = `<div class="map-popup"><h4>${esc(a.nama)}</h4>`;
-        if (a.alamat) popup += `<p><strong>Alamat:</strong> ${esc(a.alamat)}</p>`;
-        if (a.pemilik) popup += `<p><strong>Pemilik:</strong> ${esc(a.pemilik)}</p>`;
-        if (a.kontak) popup += `<p><strong>Kontak:</strong> ${formatWaLink(a.kontak)}</p>`;
-        popup += `<a class="map-route-btn" href="${gmaps}" target="_blank" rel="noopener">Buka Rute Google Maps</a></div>`;
-
-        L.marker([a.lat, a.lng], { icon: makeIcon(a.nama), title: a.nama })
-          .addTo(markerLayer)
-          .bindPopup(popup);
-        bounds.push([a.lat, a.lng]);
-      });
-
-      if (bounds.length > 1) {
-        map.fitBounds(bounds, { padding: [40, 40], maxZoom: 12 });
-      } else if (bounds.length === 1) {
-        map.setView(bounds[0], 11);
-      }
-
-      if (mapCountEl) mapCountEl.textContent = String(bounds.length);
+      userLayer = null;
     };
-
-    const updateMarkerScale = () => {
-      const z = map.getZoom();
-      const s = Math.max(0.85, Math.min(1 + (z - 5) * 0.1, 1.5));
-      container.style.setProperty('--mk-scale', s.toFixed(2));
-    };
-
-    map.on('zoomend', updateMarkerScale);
-    updateMarkerScale();
-
-    renderMarkers(anggotaList);
-    onAnggotaUpdate(renderMarkers);
-
-    const ro = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) map.invalidateSize();
-      },
-      { threshold: 0.1 }
-    );
-    ro.observe(container);
-  }
+  });
 </script>
 
 <style>
@@ -404,6 +660,157 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
     flex-wrap: wrap;
     gap: 0.85rem;
     margin-top: 1.6rem;
+  }
+
+  .nearest-box {
+    margin-bottom: 1.4rem;
+    padding: 1.15rem 1.25rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-3);
+    border: 1px solid var(--border-accent);
+  }
+
+  .nearest-box[hidden] {
+    display: none;
+  }
+
+  .nearest-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .nearest-head strong {
+    font-family: var(--font-head);
+    font-size: 0.96rem;
+    color: var(--text-1);
+  }
+
+  .nearest-close {
+    padding: 0.25rem 0.65rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-2);
+    background: var(--bg-1);
+    color: var(--text-2);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .nearest-close:hover {
+    color: var(--text-1);
+    border-color: var(--blue);
+  }
+
+  .nearest-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 0.85rem;
+  }
+
+  :global(.nearest-card) {
+    background: var(--bg-1);
+    border: 1px solid var(--border-1);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 0.95rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+
+  :global(.nearest-top) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  :global(.nearest-rank) {
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 0.74rem;
+    color: var(--text-3);
+  }
+
+  :global(.nearest-dist) {
+    padding: 0.14rem 0.5rem;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.16);
+    color: #86efac;
+    font-family: var(--font-head);
+    font-size: 0.72rem;
+    font-weight: 700;
+  }
+
+  :global(.nearest-name) {
+    color: var(--text-1);
+    font-size: 0.92rem;
+  }
+
+  :global(.nearest-addr) {
+    font-size: 0.78rem;
+    color: var(--text-3);
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  :global(.nearest-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: auto;
+    padding-top: 0.45rem;
+  }
+
+  :global(.n-btn) {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.6rem;
+    border-radius: 6px;
+    border: 1px solid var(--border-2);
+    background: var(--bg-3);
+    color: var(--text-1);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  :global(.n-btn:hover) {
+    border-color: var(--blue);
+    color: #ffffff;
+  }
+
+  :global(.n-btn.n-route) {
+    background: rgba(59, 130, 246, 0.18);
+    border-color: rgba(59, 130, 246, 0.4);
+    color: var(--blue-lt);
+  }
+
+  :global(.n-btn.n-wa) {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: rgba(34, 197, 94, 0.35);
+    color: #86efac;
+  }
+
+  :global(.tbl-map-btn) {
+    margin-left: 0.45rem;
+    padding: 0.12rem 0.48rem;
+    border-radius: 999px;
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    background: rgba(59, 130, 246, 0.12);
+    color: var(--blue-lt);
+    font-size: 0.7rem;
+    font-weight: 700;
+    cursor: pointer;
+    vertical-align: middle;
+  }
+
+  :global(.tbl-map-btn:hover) {
+    background: var(--blue);
+    color: #ffffff;
   }
 
   .map-wrap {

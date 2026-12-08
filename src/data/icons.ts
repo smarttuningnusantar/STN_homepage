@@ -31,5 +31,10 @@ export type IconName =
   | 'external-link'
   | 'graduation-cap'
   | 'user'
-  | 'info';
+  | 'info'
+  | 'arrow-up'
+  | 'locate'
+  | 'wrench'
+  | 'alert-triangle'
+  | 'zoom-in';
 

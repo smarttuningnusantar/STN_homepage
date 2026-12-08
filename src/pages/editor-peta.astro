@@ -172,14 +172,29 @@ import anggotaData from '../data/anggota.json';
 <script>
   import { extractCoords, parseSheetCSV, type AnggotaItem } from '../utils/anggotaCsv';
 
-  interface EditorItem extends AnggotaItem {
-    saved?: boolean;
-  }
+  let editorCleanup: (() => void) | null = null;
 
-  const STORAGE_URL_KEY = 'stn_apps_script_url';
-  const STORAGE_PIN_KEY = 'stn_admin_pin';
+  document.addEventListener('astro:before-swap', () => {
+    editorCleanup?.();
+    editorCleanup = null;
+  });
 
-  const seedEl = document.getElementById('editor-seed');
+  document.addEventListener('astro:page-load', () => {
+    editorCleanup?.();
+    editorCleanup = null;
+
+    const mapRoot = document.getElementById('editorMap');
+    if (!mapRoot || mapRoot.dataset.init === '1') return;
+    mapRoot.dataset.init = '1';
+
+    interface EditorItem extends AnggotaItem {
+      saved?: boolean;
+    }
+
+    const STORAGE_URL_KEY = 'stn_apps_script_url';
+    const STORAGE_PIN_KEY = 'stn_admin_pin';
+
+    const seedEl = document.getElementById('editor-seed');
   let items: EditorItem[] = [];
   try {
     const raw = seedEl?.textContent ? JSON.parse(seedEl.textContent) : [];
@@ -847,12 +862,25 @@ import anggotaData from '../data/anggota.json';
 
   // Load Leaflet segera untuk halaman editor
   function loadLeafletAndInit() {
-    const css = document.createElement('link');
-    css.rel = 'stylesheet';
-    css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-    css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
-    css.crossOrigin = '';
-    document.head.appendChild(css);
+    if (window.L) {
+      initEditorMap();
+      return;
+    }
+
+    if (!document.querySelector('link[href*="leaflet@1.9.4"]')) {
+      const css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+      css.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+      css.crossOrigin = '';
+      document.head.appendChild(css);
+    }
+
+    const existingScript = document.querySelector<HTMLScriptElement>('script[src*="leaflet@1.9.4"]');
+    if (existingScript) {
+      existingScript.addEventListener('load', initEditorMap, { once: true });
+      return;
+    }
 
     const js = document.createElement('script');
     js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
@@ -864,7 +892,7 @@ import anggotaData from '../data/anggota.json';
 
   function initEditorMap() {
     const L = window.L;
-    if (!L) return;
+    if (!L || map) return;
 
     const satImagery = L.tileLayer(
       'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
@@ -915,7 +943,20 @@ import anggotaData from '../data/anggota.json';
     reloadFromSheet();
   }
 
+  editorCleanup = () => {
+    activeSaveController?.abort();
+    if (retryTimerId !== null) {
+      window.clearTimeout(retryTimerId);
+      retryTimerId = null;
+    }
+    if (map) {
+      map.remove();
+      map = null;
+    }
+  };
+
   loadLeafletAndInit();
+  });
 </script>
 
 <style>

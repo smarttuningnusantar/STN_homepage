@@ -62,24 +62,53 @@ const isActive = (href: string) => {
 </header>
 
 <script>
-  const toggle = document.getElementById('navToggle');
-  const menu = document.getElementById('navMenu');
-  if (toggle && menu) {
+  let navCleanup: (() => void) | null = null;
+
+  document.addEventListener('astro:before-swap', () => {
+    navCleanup?.();
+    navCleanup = null;
+  });
+
+  document.addEventListener('astro:page-load', () => {
+    navCleanup?.();
+    navCleanup = null;
+
+    const toggle = document.getElementById('navToggle');
+    const menu = document.getElementById('navMenu');
+    if (!toggle || !menu) return;
+
+    const ac = new AbortController();
     const closeMenu = () => {
       menu.classList.remove('open');
       toggle.setAttribute('aria-expanded', 'false');
     };
-    toggle.addEventListener('click', () => {
-      const open = menu.classList.toggle('open');
-      toggle.setAttribute('aria-expanded', String(open));
-    });
+
+    toggle.addEventListener(
+      'click',
+      () => {
+        const open = menu.classList.toggle('open');
+        toggle.setAttribute('aria-expanded', String(open));
+      },
+      { signal: ac.signal }
+    );
+
     menu.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', closeMenu);
+      link.addEventListener('click', closeMenu, { signal: ac.signal });
     });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeMenu();
-    });
-  }
+
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key === 'Escape') closeMenu();
+      },
+      { signal: ac.signal }
+    );
+
+    navCleanup = () => {
+      ac.abort();
+      closeMenu();
+    };
+  });
 </script>
 
 <style>

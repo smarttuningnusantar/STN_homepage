@@ -1,9 +1,11 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import '../styles/tokens.css';
 import '../styles/global.css';
-import { site } from '../data/site';
+import { site, buildWhatsAppUrl } from '../data/site';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
 
 interface Props {
   title: string;
@@ -46,6 +48,9 @@ const defaultSchema = {
 };
 
 const jsonLd = JSON.stringify(schema ?? defaultSchema);
+const quickWaUrl = buildWhatsAppUrl(
+  'Halo Sekretariat Yayasan STN, saya ingin berkonsultasi mengenai pelatihan atau jaringan bengkel STN.'
+);
 ---
 
 <!DOCTYPE html>
@@ -89,10 +94,23 @@ const jsonLd = JSON.stringify(schema ?? defaultSchema);
   />
 
   <script type="application/ld+json" set:html={jsonLd} />
+  <ClientRouter />
   <script is:inline>
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-      document.documentElement.classList.add('js-reveal');
-    }
+    (function () {
+      var enableReveal = function () {
+        if (
+          !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
+          'IntersectionObserver' in window
+        ) {
+          document.documentElement.classList.add('js-reveal');
+        }
+      };
+      enableReveal();
+      if (!window.__stnRevealAfterSwap) {
+        window.__stnRevealAfterSwap = true;
+        document.addEventListener('astro:after-swap', enableReveal);
+      }
+    })();
   </script>
   <slot name="head" />
 </head>
@@ -102,48 +120,207 @@ const jsonLd = JSON.stringify(schema ?? defaultSchema);
     <slot />
   </main>
   <Footer />
+  {!noindex && (
+    <div class="floating-actions" aria-label="Aksi cepat">
+      <button
+        type="button"
+        class="fab-btn fab-top"
+        id="btnBackTop"
+        aria-label="Kembali ke atas"
+        title="Kembali ke atas"
+      >
+        <Icon name="arrow-up" size={18} />
+      </button>
+      <a
+        href={quickWaUrl}
+        target="_blank"
+        rel="noopener"
+        class="fab-btn fab-wa"
+        aria-label="Konsultasi WhatsApp Yayasan STN"
+        title="Konsultasi via WhatsApp"
+      >
+        <Icon name="whatsapp" size={20} />
+      </a>
+    </div>
+  )}
   <script>
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduced && 'IntersectionObserver' in window) {
-      const revealEls = document.querySelectorAll('.reveal');
-      if (revealEls.length) {
-        const revealObserver = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                revealObserver.unobserve(entry.target);
-              }
-            });
-          },
-          { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
-        );
-        revealEls.forEach((el) => revealObserver.observe(el));
+    let baseCleanup: (() => void) | null = null;
+
+    document.addEventListener('astro:before-swap', () => {
+      baseCleanup?.();
+      baseCleanup = null;
+    });
+
+    document.addEventListener('astro:page-load', () => {
+      baseCleanup?.();
+      baseCleanup = null;
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const ac = new AbortController();
+      let revealObserver: IntersectionObserver | null = null;
+      let pauseObserver: IntersectionObserver | null = null;
+
+      if (!reduced && 'IntersectionObserver' in window) {
+        const revealEls = document.querySelectorAll('.reveal');
+        if (revealEls.length) {
+          revealObserver = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add('is-visible');
+                  revealObserver?.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.12, rootMargin: '0px 0px -30px 0px' }
+          );
+          revealEls.forEach((el) => revealObserver?.observe(el));
+        }
+
+        const pauseEls = document.querySelectorAll('[data-pause-offscreen]');
+        if (pauseEls.length) {
+          const pauseState = new WeakMap<Element, boolean>();
+          const syncPause = (el: Element) => {
+            const inView = pauseState.get(el) !== false;
+            el.classList.toggle('anim-paused', document.hidden || !inView);
+          };
+          pauseObserver = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                pauseState.set(entry.target, entry.isIntersecting);
+                syncPause(entry.target);
+              });
+            },
+            { threshold: 0.05 }
+          );
+          pauseEls.forEach((el) => pauseObserver?.observe(el));
+          document.addEventListener(
+            'visibilitychange',
+            () => {
+              pauseEls.forEach((el) => syncPause(el));
+            },
+            { signal: ac.signal }
+          );
+        }
+      } else {
+        document.querySelectorAll('.reveal').forEach((el) => el.classList.add('is-visible'));
       }
 
-      const pauseEls = document.querySelectorAll('[data-pause-offscreen]');
-      if (pauseEls.length) {
-        const pauseState = new WeakMap<Element, boolean>();
-        const syncPause = (el: Element) => {
-          const inView = pauseState.get(el) !== false;
-          el.classList.toggle('anim-paused', document.hidden || !inView);
+      const backTopBtn = document.getElementById('btnBackTop');
+      let rafTicking = false;
+      if (backTopBtn) {
+        const updateBackTop = () => {
+          rafTicking = false;
+          backTopBtn.classList.toggle('visible', window.scrollY > 420);
         };
-        const pauseObserver = new IntersectionObserver(
-          (entries) => {
-            entries.forEach((entry) => {
-              pauseState.set(entry.target, entry.isIntersecting);
-              syncPause(entry.target);
+        updateBackTop();
+
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (rafTicking) return;
+            rafTicking = true;
+            window.requestAnimationFrame(updateBackTop);
+          },
+          { passive: true, signal: ac.signal }
+        );
+
+        backTopBtn.addEventListener(
+          'click',
+          () => {
+            window.scrollTo({
+              top: 0,
+              behavior: reduced ? 'auto' : 'smooth',
             });
           },
-          { threshold: 0.05 }
+          { signal: ac.signal }
         );
-        pauseEls.forEach((el) => pauseObserver.observe(el));
-        document.addEventListener('visibilitychange', () => {
-          pauseEls.forEach((el) => syncPause(el));
-        });
       }
-    }
+
+      baseCleanup = () => {
+        ac.abort();
+        revealObserver?.disconnect();
+        pauseObserver?.disconnect();
+      };
+    });
   </script>
 </body>
 </html>
+
+<style>
+  .floating-actions {
+    position: fixed;
+    right: 1.15rem;
+    bottom: 1.15rem;
+    z-index: 90;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    pointer-events: none;
+  }
+
+  .fab-btn {
+    pointer-events: auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border-2);
+    box-shadow: 0 10px 24px -8px rgba(2, 11, 22, 0.85);
+    cursor: pointer;
+    transition: transform 0.22s var(--ease), opacity 0.22s var(--ease), background 0.2s var(--ease);
+  }
+
+  .fab-top {
+    background: rgba(10, 30, 53, 0.92);
+    color: var(--text-1);
+    opacity: 0;
+    transform: translateY(10px) scale(0.92);
+    pointer-events: none;
+  }
+
+  .fab-top.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .fab-top:hover {
+    background: var(--bg-4);
+    border-color: var(--blue);
+    transform: translateY(-2px);
+  }
+
+  .fab-wa {
+    background: #16a34a;
+    border-color: rgba(134, 239, 172, 0.35);
+    color: #ffffff;
+  }
+
+  .fab-wa:hover {
+    background: #15803d;
+    color: #ffffff;
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 560px) {
+    .floating-actions {
+      right: 0.85rem;
+      bottom: 0.85rem;
+    }
+
+    .fab-btn {
+      width: 42px;
+      height: 42px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fab-btn {
+      transition: none;
+    }
+  }
+</style>
 
