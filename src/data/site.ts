@@ -8,7 +8,12 @@ export const site = {
   tagline: '"Mari Bersama Memajukan Dunia Otomotif Indonesia."',
   url: 'https://www.smarttuningnusantara.or.id',
   domain: 'www.smarttuningnusantara.or.id',
-  ogImage: '/images/logo-stn.webp',
+  logo: '/images/logo-stn.webp',
+  ogImage: '/images/og-stn-banner.jpg',
+  googleSiteVerification: 'b20axJulQkwmP8K0hr4BL89TQLWanItgWGJ4RzwvazM',
+  gaMeasurementId: '' as string,
+  cloudflareBeaconToken: '' as string,
+  sameAs: [] as string[],
   legalitas: {
     skKemenkumham: 'No. AHU-0012927.AH.01.04.Tahun 2025',
     aktaNotaris: 'No. 01, Tanggal 04 Juli 2025',

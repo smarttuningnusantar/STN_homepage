@@ -12,11 +12,43 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
 const waJoinUrl = buildWhatsAppUrl(
   'Halo Sekretariat Yayasan STN, saya ingin menanyakan cara bergabung menjadi bengkel anggota tersertifikasi STN.'
 );
+
+const allAnggota = anggotaData as AnggotaItem[];
+const anggotaSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: 'Direktori Bengkel Anggota Resmi Yayasan Smart Tuning Nusantara',
+  url: new URL('/anggota/', site.url).toString(),
+  numberOfItems: allAnggota.length,
+  itemListElement: allAnggota.map((item, idx) => ({
+    '@type': 'ListItem',
+    position: idx + 1,
+    item: {
+      '@type': 'AutoRepair',
+      name: item.nama,
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: item.alamat,
+        addressCountry: 'ID',
+      },
+      ...(typeof item.lat === 'number' && typeof item.lng === 'number'
+        ? {
+            geo: {
+              '@type': 'GeoCoordinates',
+              latitude: item.lat,
+              longitude: item.lng,
+            },
+          }
+        : {}),
+    },
+  })),
+};
 ---
 
 <BaseLayout
   title={`Peta & Daftar Bengkel Anggota | ${site.name}`}
   description="Peta sebaran dan direktori resmi bengkel anggota Yayasan Smart Tuning Nusantara di seluruh Indonesia."
+  schema={anggotaSchema}
 >
   <section class="subpage-hero">
     <div class="container">

@@ -36,7 +36,8 @@ const defaultSchema = {
   description: site.description,
   url: site.url,
   email: site.kontak.email,
-  logo: new URL(site.ogImage, site.url).toString(),
+  logo: new URL(site.logo, site.url).toString(),
+  ...(site.sameAs.length > 0 ? { sameAs: site.sameAs } : {}),
   address: {
     '@type': 'PostalAddress',
     streetAddress: 'Perumahan Grand Duta Blok D Nomor 12 RT. 000 RW. 000, Kel. Kemantren, Kec. Sumber',
@@ -60,6 +61,9 @@ const quickWaUrl = buildWhatsAppUrl(
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{title}</title>
   <meta name="description" content={description} />
+  {site.googleSiteVerification && (
+    <meta name="google-site-verification" content={site.googleSiteVerification} />
+  )}
   {noindex && <meta name="robots" content="noindex, nofollow" />}
   <link rel="canonical" href={canonicalUrl} />
 
@@ -71,11 +75,20 @@ const quickWaUrl = buildWhatsAppUrl(
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonicalUrl} />
   <meta property="og:image" content={ogImageUrl} />
+  {ogImage === site.ogImage && (
+    <>
+      <meta property="og:image:type" content="image/jpeg" />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content="Yayasan Smart Tuning Nusantara — Pusat Vokasi Otomotif Digital" />
+    </>
+  )}
 
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
   <meta name="twitter:image" content={ogImageUrl} />
+  <meta name="twitter:image:alt" content="Yayasan Smart Tuning Nusantara — Pusat Vokasi Otomotif Digital" />
 
   <!-- Favicon & RSS -->
   <link rel="apple-touch-icon" sizes="180x180" href="/favicon_io/apple-touch-icon.png" />
@@ -94,6 +107,24 @@ const quickWaUrl = buildWhatsAppUrl(
   />
 
   <script type="application/ld+json" set:html={jsonLd} />
+  {site.gaMeasurementId && (
+    <>
+      <script async src={`https://www.googletagmanager.com/gtag/js?id=${site.gaMeasurementId}`} />
+      <script is:inline define:vars={{ gaId: site.gaMeasurementId }}>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', gaId);
+      </script>
+    </>
+  )}
+  {site.cloudflareBeaconToken && (
+    <script
+      defer
+      src="https://static.cloudflareinsights.com/beacon.min.js"
+      data-cf-beacon={JSON.stringify({ token: site.cloudflareBeaconToken })}
+    />
+  )}
   <ClientRouter />
   <script is:inline>
     (function () {

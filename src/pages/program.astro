@@ -10,11 +10,58 @@ import programData from '../data/program.json';
 const waDaftarUrl = buildWhatsAppUrl(
   'Halo Sekretariat Yayasan STN, saya ingin mendaftar / menanyakan jadwal angkatan terbaru Program Master Teknisi Digital 6 Bulan.'
 );
+
+const programSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Course',
+      name: programData.programTitle,
+      description: programData.programDesc,
+      url: new URL('/program/', site.url).toString(),
+      inLanguage: 'id',
+      educationalLevel: 'Vocational / Non-Formal',
+      timeRequired: 'P6M',
+      provider: {
+        '@type': 'EducationalOrganization',
+        name: site.name,
+        url: site.url,
+      },
+      hasCourseInstance: {
+        '@type': 'CourseInstance',
+        courseMode: ['online', 'onsite'],
+        location: {
+          '@type': 'Place',
+          name: 'Sekretariat & Bengkel Pusat Yayasan STN',
+          address: {
+            '@type': 'PostalAddress',
+            streetAddress: site.sekretariat,
+            addressLocality: 'Kab. Cirebon',
+            addressRegion: 'Jawa Barat',
+            addressCountry: 'ID',
+          },
+        },
+      },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: programData.faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    },
+  ],
+};
 ---
 
 <BaseLayout
   title={`Program & Kurikulum 6 Bulan | ${site.name}`}
   description="Detail kurikulum 5 modul Master Teknisi Digital 6 Bulan, metode Blended Mentorship 3 fase, alur pendaftaran, dan FAQ Yayasan STN."
+  schema={programSchema}
 >
   <section class="subpage-hero">
     <div class="container">

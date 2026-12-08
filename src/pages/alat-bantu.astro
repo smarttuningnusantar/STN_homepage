@@ -180,11 +180,83 @@ const obdPins: ObdPin[] = [
 
 const rowTop = obdPins.slice(0, 8);
 const rowBottom = obdPins.slice(8, 16);
+
+const toolFaqs = [
+  {
+    question: 'Bagaimana cara menghitung rasio kompresi statis & memilih oktan BBM yang tepat?',
+    answer:
+      'Masukkan diameter piston (bore), langkah piston (stroke), volume ruang bakar head (Vc), ketebalan paking gasket, dan deck clearance pada Tab 5 (Kompresi & Bocor). Di bawah 9,5:1 cocok memakai RON 90; rentang 9,5–10,5:1 disarankan RON 92; 10,6–11,5:1 RON 95; dan di atas 11,5:1 wajib RON 98+ untuk mencegah knocking.',
+  },
+  {
+    question: 'Berapa batas aman total Fuel Trim (STFT + LTFT) sebelum memicu DTC P0171 atau P0172?',
+    answer:
+      'Total gabungan STFT + LTFT yang sehat berada di rentang ±5% (maksimal toleransi ±10%). Jika melewati +15% dalam waktu lama, ECU biasanya mencatat DTC P0171 (System Too Lean); jika di bawah -15%, berpotensi muncul DTC P0172 (System Too Rich). Gunakan Tab 6 (Lambda & AFR) untuk simulasi kasus scanner.',
+  },
+  {
+    question: 'Berapa batas maksimal Drop Voltage yang diperbolehkan pada kabel aki dan ground?',
+    answer:
+      'Menurut standar toleransi OEM di Tab 2 (Drop Voltage), jalur negatif aki ke blok mesin maupun blok mesin ke sasis maksimal 50 mV (0,05V), sensor signal ground maksimal 20 mV, kontak relay maksimal 100 mV, dan jalur positif utama starter saat cranking maksimal 500 mV (0,50V).',
+  },
+  {
+    question: 'Bagaimana cara menguji jalur CAN-Bus pada soket DLC 16-pin OBD-II dengan multimeter?',
+    answer:
+      'Pastikan kunci kontak OFF dan terminal negatif aki dilepas, lalu ukur hambatan antara Pin 6 (CAN-H) dan Pin 14 (CAN-L). Nilai normal adalah 60 Ohm (dua resistor terminasi 120 Ohm paralel). Saat kunci ON, ukur tegangan terhadap ground: Pin 6 terbaca sekitar 2,6V–2,8V dan Pin 14 sekitar 2,2V–2,4V.',
+  },
+];
+
+const toolsSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebApplication',
+      name: 'Kalkulator Bengkel & Pinout Soket OBD-II — Smart Tuning Nusantara',
+      url: new URL('/alat-bantu/', site.url).toString(),
+      description:
+        'Kalkulator bengkel otomotif 8-tab (Hukum Ohm, Drop Voltage, Tekanan & Oli, Injektor, Kompresi, Lambda & AFR, Viskositas, Timing & Dwell) serta simulator pinout soket DLC 16-pin OBD-II gratis.',
+      applicationCategory: 'UtilitiesApplication',
+      operatingSystem: 'Web',
+      inLanguage: 'id',
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'IDR',
+      },
+      featureList: [
+        '1. Kalkulator Hukum Ohm, Daya Listrik & Rekomendasi Sekring',
+        '2. Kalkulator Drop Voltage & Kapasitas Kabel AWG',
+        '3. Konverter Tekanan Bahan Bakar, Oli, Boost & Vakum (Bar/PSI/kPa/inHg)',
+        '4. Kalkulator Flow Injektor, Duty Cycle (IDC) & Status ECT',
+        '5. Kalkulator Rasio Kompresi Statis, Preset OEM & Panduan Leakdown',
+        '6. Konverter Lambda, AFR & Analyzer STFT + LTFT Fuel Trim',
+        '7. Estimator Viskositas Oli Aktual & Efek Fuel Dilution',
+        '8. Kalkulator Dwell Time Koil Pengapian, Arus Puncak & Energi Percikan',
+        '9. Simulator Pinout Soket DLC 16-Pin OBD-II (SAE J1962 / CAN-Bus)',
+      ],
+      provider: {
+        '@type': 'EducationalOrganization',
+        name: site.name,
+        url: site.url,
+      },
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: toolFaqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    },
+  ],
+};
 ---
 
 <BaseLayout
   title={`Kalkulator Bengkel & Diagnosa ECU OBD-II | ${site.shortName}`}
   description="Kalkulator bengkel otomotif 8-tab (Hukum Ohm, Drop Voltage, Tekanan & Oli, Injektor, Kompresi, Lambda & AFR, Viskositas, Timing & Dwell) serta pinout soket DLC 16-pin OBD-II interaktif."
+  schema={toolsSchema}
 >
   <section class="subpage-hero">
     <div class="container">
@@ -321,6 +393,26 @@ const rowBottom = obdPins.slice(8, 16);
             <Icon name="chevron-right" size={16} />
           </a>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ KALKULATOR BENGKEL & OBD-II -->
+  <section id="faq-kalkulator" class="sect">
+    <div class="container faq-tools-wrap">
+      <div class="section-header-center">
+        <div class="section-tag">Panduan Penggunaan</div>
+        <h2 class="section-title">Pertanyaan Umum <span class="text-accent">Kalkulator &amp; OBD-II</span></h2>
+        <div class="title-bar center"></div>
+      </div>
+
+      <div class="faq-tools-list">
+        {toolFaqs.map((faq) => (
+          <details class="faq-tools-item">
+            <summary>{faq.question}</summary>
+            <p>{faq.answer}</p>
+          </details>
+        ))}
       </div>
     </div>
   </section>
@@ -834,6 +926,63 @@ const rowBottom = obdPins.slice(8, 16);
     display: flex;
     flex-wrap: wrap;
     gap: 0.65rem;
+  }
+
+  .faq-tools-wrap {
+    max-width: 860px;
+  }
+
+  .faq-tools-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .faq-tools-item {
+    background: var(--bg-3);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-md);
+    padding: 1.05rem 1.3rem;
+  }
+
+  .faq-tools-item[open] {
+    border-color: var(--border-accent);
+    background: var(--bg-4);
+  }
+
+  .faq-tools-item summary {
+    cursor: pointer;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: 0.96rem;
+    color: var(--text-1);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .faq-tools-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-tools-item summary::after {
+    content: '+';
+    font-size: 1.2rem;
+    color: var(--blue-lt);
+    flex-shrink: 0;
+  }
+
+  .faq-tools-item[open] summary::after {
+    content: '−';
+  }
+
+  .faq-tools-item p {
+    margin: 0.75rem 0 0;
+    font-size: 0.9rem;
+    line-height: 1.65;
+    color: var(--text-2);
   }
 
   @media (max-width: 960px) {

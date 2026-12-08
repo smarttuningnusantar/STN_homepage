@@ -12,6 +12,22 @@ import Icon from './Icon.astro';
             <Icon name="wrench" size={14} />
             <span>[V/Ohm] KALKULATOR &amp; KONVERSI UKUR BENGKEL (WORKSHOP TOOLS)</span>
           </span>
+          <div class="wc-share-bar">
+            <a
+              id="wc-share-wa"
+              href="https://wa.me/?text=Kalkulator%20Bengkel%208-Tab%20Gratis%20Yayasan%20STN%20%E2%80%94%20https%3A%2F%2Fwww.smarttuningnusantara.or.id%2Falat-bantu%2F%23ohm"
+              target="_blank"
+              rel="noopener"
+              class="wc-share-btn wc-share-wa"
+            >
+              <Icon name="whatsapp" size={14} />
+              <span>Bagikan ke WA</span>
+            </a>
+            <button type="button" id="wc-copy-link" class="wc-share-btn">
+              <Icon name="share" size={14} />
+              <span>Salin Link</span>
+            </button>
+          </div>
         </div>
         <h2 class="wc-title">Kalkulator Mekatronika &amp; Diagnosa Bengkel</h2>
         <p class="wc-subtitle">
@@ -1382,6 +1398,50 @@ import Icon from './Icon.astro';
     margin-bottom: 0.15rem;
   }
 
+  .wc-header-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+  }
+  .wc-share-bar {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .wc-share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.32rem 0.7rem;
+    border-radius: 6px;
+    background: var(--bg-3);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    color: var(--text-1);
+    font-family: var(--font-head);
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color var(--ease), border-color var(--ease);
+  }
+  .wc-share-btn:hover {
+    background: var(--bg-4);
+    border-color: var(--blue);
+  }
+  .wc-share-wa {
+    background: rgba(34, 197, 94, 0.14);
+    border-color: rgba(34, 197, 94, 0.42);
+    color: #86efac;
+  }
+  .wc-share-wa:hover {
+    background: rgba(34, 197, 94, 0.24);
+    border-color: var(--green);
+    color: #ffffff;
+  }
+
   @media (max-width: 1120px) {
     .wc-tabs {
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -1412,20 +1472,70 @@ import Icon from './Icon.astro';
 
     const tabs = root.querySelectorAll<HTMLButtonElement>('[data-wc-tab]');
     const panels = root.querySelectorAll<HTMLElement>('[data-wc-panel]');
+    const tabSlugs = ['ohm', 'drop-voltage', 'tekanan', 'injektor', 'kompresi', 'afr', 'viskositas', 'dwell'];
+    const tabLabels = [
+      '1. Ohm & Daya',
+      '2. Drop Voltage',
+      '3. Tekanan & Oli',
+      '4. Injektor & Durasi',
+      '5. Kompresi & Bocor',
+      '6. Lambda & AFR',
+      '7. Viskositas & Oli',
+      '8. Timing & Dwell',
+    ];
+    const shareWaEl = document.getElementById('wc-share-wa') as HTMLAnchorElement | null;
+    const copyLinkBtn = document.getElementById('wc-copy-link') as HTMLButtonElement | null;
+    let activeSlug = tabSlugs[0];
+
+    const activateTab = (idxNum: number, updateHash: boolean) => {
+      const idx = String(idxNum);
+      const slug = tabSlugs[idxNum] || tabSlugs[0];
+      const label = tabLabels[idxNum] || tabLabels[0];
+      activeSlug = slug;
+
+      tabs.forEach((t) => {
+        const on = t.dataset.wcTab === idx;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      panels.forEach((p) => {
+        p.classList.toggle('active', p.dataset.wcPanel === idx);
+      });
+
+      const deepUrl = `https://www.smarttuningnusantara.or.id/alat-bantu/#${slug}`;
+      if (shareWaEl) {
+        const msg = `Kalkulator Bengkel STN (${label}) — Hitung data mekatronika bengkel gratis di: ${deepUrl}`;
+        shareWaEl.href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      }
+      if (updateHash && window.location.hash !== `#${slug}`) {
+        history.replaceState(null, '', `#${slug}`);
+      }
+    };
 
     tabs.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const idx = btn.dataset.wcTab;
-        tabs.forEach((t) => {
-          const on = t.dataset.wcTab === idx;
-          t.classList.toggle('active', on);
-          t.setAttribute('aria-selected', on ? 'true' : 'false');
-        });
-        panels.forEach((p) => {
-          p.classList.toggle('active', p.dataset.wcPanel === idx);
-        });
+        const idxNum = parseInt(btn.dataset.wcTab || '0', 10);
+        activateTab(Number.isFinite(idxNum) ? idxNum : 0, true);
       });
     });
+
+    copyLinkBtn?.addEventListener('click', async () => {
+      const url = `${window.location.origin}/alat-bantu/#${activeSlug}`;
+      const labelSpan = copyLinkBtn.querySelector('span');
+      try {
+        await navigator.clipboard.writeText(url);
+        if (labelSpan) labelSpan.textContent = 'Link Disalin!';
+        setTimeout(() => {
+          if (labelSpan) labelSpan.textContent = 'Salin Link';
+        }, 1800);
+      } catch {
+        window.prompt('Salin tautan Kalkulator Bengkel:', url);
+      }
+    });
+
+    const initialHash = window.location.hash.replace(/^#/, '').toLowerCase();
+    const initialIdx = tabSlugs.indexOf(initialHash);
+    activateTab(initialIdx >= 0 ? initialIdx : 0, false);
 
     // Sub-tabs (Tab 2, 3, 4, 7)
     root.querySelectorAll<HTMLButtonElement>('[data-sub-group]').forEach((btn) => {
