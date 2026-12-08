@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
+import WorkshopCalculator from '../components/WorkshopCalculator.astro';
 import { site } from '../data/site';
 
 interface ObdPin {
@@ -182,40 +183,44 @@ const rowBottom = obdPins.slice(8, 16);
 ---
 
 <BaseLayout
-  title={`Alat Bantu Teknis ECU & OBD-II | ${site.shortName}`}
-  description="Simulator pinout soket DLC 16-pin OBD-II interaktif dan kalkulator analisis Fuel Trim (STFT + LTFT) gratis untuk mekanik otomotif Indonesia."
+  title={`Kalkulator Bengkel & Diagnosa ECU OBD-II | ${site.shortName}`}
+  description="Kalkulator bengkel otomotif 8-tab (Hukum Ohm, Drop Voltage, Tekanan & Oli, Injektor, Kompresi, Lambda & AFR, Viskositas, Timing & Dwell) serta pinout soket DLC 16-pin OBD-II interaktif."
 >
   <section class="subpage-hero">
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="/">Beranda</a>
         <span>/</span>
-        <span>Alat Bantu ECU</span>
+        <span>Kalkulator Bengkel</span>
       </nav>
       <div class="section-tag">Utilitas Bengkel Gratis</div>
-      <h1>Alat Bantu <span class="text-accent">Diagnosa ECU</span></h1>
+      <h1>Kalkulator <span class="text-accent">Bengkel</span></h1>
       <p class="subpage-lead">
-        Referensi saku interaktif untuk mekanik lapangan: periksa fungsi pin soket DLC 16-pin OBD-II
-        dan hitung kombinasi <em>Short Term + Long Term Fuel Trim</em> sebelum membongkar komponen.
+        Alat bantu hitung mekatronika bengkel 8 modul (Hukum Ohm, Drop Voltage, Tekanan &amp; Oli,
+        Injektor, Kompresi, Lambda &amp; AFR, Viskositas, Timing &amp; Dwell) beserta simulator
+        pinout soket DLC 16-pin OBD-II.
       </p>
       <div class="tool-jumps">
-        <a href="#dlc-obd2" class="btn btn-primary btn-sm">
+        <a href="#kalkulator-bengkel" class="btn btn-primary btn-sm">
+          <Icon name="wrench" size={16} />
+          <span>Kalkulator Bengkel (8 Tab)</span>
+        </a>
+        <a href="#dlc-obd2" class="btn btn-outline btn-sm">
           <Icon name="microchip" size={16} />
           <span>Pinout Soket 16-Pin OBD-II</span>
-        </a>
-        <a href="#kalkulator-fuel-trim" class="btn btn-outline btn-sm">
-          <Icon name="chart-line" size={16} />
-          <span>Kalkulator Fuel Trim</span>
         </a>
       </div>
     </div>
   </section>
 
-  <!-- TOOL 1: SOKET DLC 16-PIN INTERAKTIF -->
-  <section id="dlc-obd2" class="sect">
+  <!-- TOOL 1: KALKULATOR BENGKEL 8-TAB (EDUMOTIVE EDITION) -->
+  <WorkshopCalculator />
+
+  <!-- TOOL 2: SOKET DLC 16-PIN INTERAKTIF -->
+  <section id="dlc-obd2" class="sect-alt">
     <div class="container">
       <div class="section-header">
-        <div class="section-tag">Alat 1 · Standar SAE J1962</div>
+        <div class="section-tag">Referensi Soket Diagnosa · Standar SAE J1962</div>
         <h2 class="section-title">Pinout Soket <span class="text-accent">DLC 16-Pin OBD-II</span></h2>
         <div class="title-bar"></div>
         <p class="section-desc">
@@ -320,96 +325,6 @@ const rowBottom = obdPins.slice(8, 16);
     </div>
   </section>
 
-  <!-- TOOL 2: KALKULATOR FUEL TRIM (STFT + LTFT) -->
-  <section id="kalkulator-fuel-trim" class="sect-alt">
-    <div class="container">
-      <div class="section-header">
-        <div class="section-tag">Alat 2 · Analisis Campuran Bahan Bakar</div>
-        <h2 class="section-title">Kalkulator Cepat <span class="text-accent">Fuel Trim (STFT + LTFT)</span></h2>
-        <div class="title-bar"></div>
-        <p class="section-desc">
-          Geser nilai STFT dan LTFT sesuai pembacaan scanner saat idle maupun putaran 2.500 RPM
-          untuk menentukan arah pemeriksaan mekanikal.
-        </p>
-      </div>
-
-      <div class="ft-grid">
-        <div class="card ft-controls">
-          <div class="ft-presets" role="group" aria-label="Skenario contoh Fuel Trim">
-            <button type="button" class="ft-preset" data-stft="0" data-ltft="1">Idle Ideal (0% / +1%)</button>
-            <button type="button" class="ft-preset" data-stft="18" data-ltft="8">Vacuum Leak (+18% / +8%)</button>
-            <button type="button" class="ft-preset" data-stft="6" data-ltft="12">MAF Kotor (+6% / +12%)</button>
-            <button type="button" class="ft-preset" data-stft="-11" data-ltft="-9">Injektor Bocor (-11% / -9%)</button>
-          </div>
-
-          <div class="slider-group">
-            <label for="stftRange">
-              <span>STFT (Short Term Fuel Trim)</span>
-              <strong id="stftReadout">0.0%</strong>
-            </label>
-            <input type="range" id="stftRange" min="-30" max="30" step="0.5" value="0" />
-            <div class="slider-scale"><span>-30% (Rich)</span><span>0%</span><span>+30% (Lean)</span></div>
-          </div>
-
-          <div class="slider-group">
-            <label for="ltftRange">
-              <span>LTFT (Long Term Fuel Trim)</span>
-              <strong id="ltftReadout">+1.0%</strong>
-            </label>
-            <input type="range" id="ltftRange" min="-30" max="30" step="0.5" value="1" />
-            <div class="slider-scale"><span>-30% (Rich)</span><span>0%</span><span>+30% (Lean)</span></div>
-          </div>
-
-          <div class="ft-gauge-wrap">
-            <div class="ft-gauge-labels">
-              <span>-35% Terlalu Kaya</span>
-              <span>Zona Aman (±10%)</span>
-              <span>+35% Terlalu Miskin</span>
-            </div>
-            <div class="ft-gauge-track" aria-hidden="true">
-              <div class="ft-safe-zone"></div>
-              <div class="ft-gauge-needle" id="ftNeedle" style="left: 51.4%"></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="card ft-result" id="ftResultCard" aria-live="polite">
-          <div class="ft-total-row">
-            <div>
-              <span class="ft-total-label">Total Koreksi (STFT + LTFT)</span>
-              <strong class="ft-total-num ok" id="ftTotalNum">+1.0%</strong>
-            </div>
-            <span class="ft-status-pill ok" id="ftStatusPill">Campuran Ideal</span>
-          </div>
-
-          <p class="ft-summary" id="ftSummary">
-            Campuran udara dan bahan bakar seimbang. ECU hanya melakukan koreksi minor harian.
-          </p>
-
-          <div class="ft-check-box">
-            <strong>Prioritas Pemeriksaan Lapangan:</strong>
-            <ul id="ftChecklist">
-              <li>Pastikan tidak ada kebocoran kecil pada selang vakum &amp; breather PCV.</li>
-              <li>Bandingkan pembacaan MAP (~28–34 kPa) atau MAF saat idle hangat.</li>
-              <li>Verifikasi sensor O2 B1S1 berayun aktif 0.1V–0.9V.</li>
-              <li>Lakukan uji jalan (road test) jika keluhan hanya muncul saat beban penuh.</li>
-            </ul>
-          </div>
-
-          <div class="ft-actions">
-            <a href="/artikel/studi-kasus-brebet-rpm-rendah-analisis-fuel-trim/" class="btn btn-primary btn-sm">
-              <span>Baca Studi Kasus Fuel Trim</span>
-              <Icon name="chevron-right" size={16} />
-            </a>
-            <a href="/program" class="btn btn-outline btn-sm">
-              <span>Pelajari di Program 6 Bulan</span>
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <script type="application/json" id="obd-pins-data" set:html={JSON.stringify(obdPins)} />
 </BaseLayout>
 
@@ -487,117 +402,6 @@ const rowBottom = obdPins.slice(8, 16);
           if (defPin) selectPin(defPin);
         });
       });
-    }
-
-    const ftRoot = document.getElementById('kalkulator-fuel-trim');
-    if (ftRoot && ftRoot.dataset.init !== '1') {
-      ftRoot.dataset.init = '1';
-
-      const stftRange = document.getElementById('stftRange') as HTMLInputElement | null;
-      const ltftRange = document.getElementById('ltftRange') as HTMLInputElement | null;
-      const stftReadout = document.getElementById('stftReadout');
-      const ltftReadout = document.getElementById('ltftReadout');
-      const ftNeedle = document.getElementById('ftNeedle') as HTMLElement | null;
-      const ftTotalNum = document.getElementById('ftTotalNum');
-      const ftStatusPill = document.getElementById('ftStatusPill');
-      const ftSummary = document.getElementById('ftSummary');
-      const ftChecklist = document.getElementById('ftChecklist');
-      const presets = ftRoot.querySelectorAll<HTMLButtonElement>('.ft-preset');
-
-      const fmtPct = (n: number) => `${n > 0 ? '+' : ''}${n.toFixed(1)}%`;
-
-      const updateFuelTrim = () => {
-        if (!stftRange || !ltftRange) return;
-        const stft = Number(stftRange.value);
-        const ltft = Number(ltftRange.value);
-        const total = stft + ltft;
-
-        if (stftReadout) stftReadout.textContent = fmtPct(stft);
-        if (ltftReadout) ltftReadout.textContent = fmtPct(ltft);
-        if (ftTotalNum) ftTotalNum.textContent = fmtPct(total);
-
-        const clamped = Math.max(-35, Math.min(35, total));
-        const pct = ((clamped + 35) / 70) * 100;
-        if (ftNeedle) ftNeedle.style.left = `${pct.toFixed(1)}%`;
-
-        let tone: 'ok' | 'warn' | 'err' = 'ok';
-        let label = 'Campuran Ideal';
-        let summary =
-          'Campuran udara dan bahan bakar seimbang. ECU hanya melakukan koreksi minor harian.';
-        let steps = [
-          'Pastikan tidak ada kebocoran kecil pada selang vakum & breather PCV.',
-          'Bandingkan pembacaan MAP (~28–34 kPa) atau MAF saat idle hangat.',
-          'Verifikasi sensor O2 B1S1 berayun aktif 0.1V–0.9V.',
-          'Lakukan uji jalan (road test) jika keluhan hanya muncul saat beban penuh.',
-        ];
-
-        if (total > 15) {
-          tone = 'err';
-          label = 'Terlalu Miskin (Lean · Potensi P0171)';
-          summary =
-            'Total Fuel Trim positif tinggi: ECU menyemprot bensin ekstra karena mendeteksi kelebihan udara atau suplai bensin kurang.';
-          steps =
-            Math.abs(stft) >= Math.abs(ltft)
-              ? [
-                  'Prioritas #1: Cek kebocoran vakum (selang booster rem, intake manifold gasket, selang PCV) saat idle.',
-                  'Bandingkan STFT saat idle vs 2.500 RPM: jika membaik di RPM tinggi, hampir pasti vacuum leak.',
-                  'Ukur tekanan pompa bahan bakar (fuel pressure) bila angka makin naik saat digas.',
-                  'Cek kebocoran knalpot sebelum sensor O2 B1S1 dan bersihkan MAF bila nilainya terlalu rendah.',
-                ]
-              : [
-                  'LTFT dominan positif: indikasi gangguan jangka panjang (tekanan pompa bensin lemah atau filter bensin mampet).',
-                  'Periksa apakah nilai MAF g/s terbaca lebih rendah dari kapasitas cc mesin.',
-                  'Uji flow rate & pola semprot injektor untuk mendeteksi endapan kotoran.',
-                  'Lakukan smoke test atau inspeksi fisik seluruh jalur udara sesudah throttle body.',
-                ];
-        } else if (total < -15) {
-          tone = 'err';
-          label = 'Terlalu Kaya (Rich · Potensi P0172)';
-          summary =
-            'Total Fuel Trim negatif tinggi: ECU memangkas bensin karena campuran terlalu boros atau ada bahan bakar berlebih masuk ke ruang bakar.';
-          steps = [
-            'Periksa kebocoran injektor (injektor menetes) dan tekanan bahan bakar berlebih (regulator macet).',
-            'Cek selang purge valve EVAP — pastikan tidak macet terbuka (stuck open) menyedot uap bensin terus-menerus.',
-            'Periksa kondisi filter udara mampet parah atau pembacaan MAP terlalu tinggi saat idle.',
-            'Pastikan oli mesin tidak tercampur bensin akibat kebocoran seal atau pembakaran tidak sempurna.',
-          ];
-        } else if (Math.abs(total) > 10) {
-          tone = 'warn';
-          label = total > 0 ? 'Cenderung Miskin (Waspada)' : 'Cenderung Kaya (Waspada)';
-          summary =
-            'Total Fuel Trim berada di zona peringatan (10%–15%). Lampu Check Engine mungkin belum menyala, tetapi gejala awal sudah terbaca.';
-          steps = [
-            'Catat nilai STFT & LTFT saat idle dingin, idle panas, dan kecepatan jelajah 2.500 RPM.',
-            'Periksa kebersihan throttle body, sensor MAF/MAP, serta kondisi filter udara & busi.',
-            'Amati apakah nilai koreksi cepat (STFT) merespons normal saat digas mendadak.',
-            'Simpan log data sebagai pembanding setelah servis dilakukan.',
-          ];
-        }
-
-        if (ftTotalNum) ftTotalNum.className = `ft-total-num ${tone}`;
-        if (ftStatusPill) {
-          ftStatusPill.textContent = label;
-          ftStatusPill.className = `ft-status-pill ${tone}`;
-        }
-        if (ftSummary) ftSummary.textContent = summary;
-        if (ftChecklist) {
-          ftChecklist.innerHTML = steps.map((s) => `<li>${s}</li>`).join('');
-        }
-      };
-
-      stftRange?.addEventListener('input', updateFuelTrim);
-      ltftRange?.addEventListener('input', updateFuelTrim);
-      presets.forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (!stftRange || !ltftRange) return;
-          stftRange.value = btn.dataset.stft || '0';
-          ltftRange.value = btn.dataset.ltft || '0';
-          presets.forEach((b) => b.classList.toggle('active', b === btn));
-          updateFuelTrim();
-        });
-      });
-
-      updateFuelTrim();
     }
   });
 </script>

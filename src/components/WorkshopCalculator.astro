@@ -1,0 +1,1957 @@
+---
+import Icon from './Icon.astro';
+---
+
+<section class="sect" id="kalkulator-bengkel">
+  <div class="container">
+    <div class="wc-shell card">
+      <!-- Header Banner -->
+      <div class="wc-header">
+        <div class="wc-header-title-row">
+          <span class="wc-badge">
+            <Icon name="wrench" size={14} />
+            <span>[V/Ohm] KALKULATOR &amp; KONVERSI UKUR BENGKEL (WORKSHOP TOOLS)</span>
+          </span>
+        </div>
+        <h2 class="wc-title">Kalkulator Mekatronika &amp; Diagnosa Bengkel</h2>
+        <p class="wc-subtitle">
+          Alat bantu hitung komprehensif mekatronika: Hukum Ohm, Drop Voltage, Tekanan Oli &amp; Manifold,
+          Injektor &amp; Durasi, Kompresi &amp; Bocor, Lambda &amp; AFR, Viskositas Oli, serta Timing &amp; Dwell.
+        </p>
+      </div>
+
+      <!-- 8 Tab Buttons -->
+      <div class="wc-tabs" role="tablist" aria-label="Kategori Kalkulator Bengkel">
+        <button type="button" class="wc-tab active" role="tab" aria-selected="true" data-wc-tab="0">
+          <Icon name="bolt" size={14} />
+          <span>1. Ohm &amp; Daya</span>
+        </button>
+        <button type="button" class="wc-tab" role="tab" aria-selected="false" data-wc-tab="1">
+          <Icon name="chart-line" size={14} />
+          <span>2. Drop Voltage</span>
+        </button>
+        <button type="button" class="wc-tab" role="tab" aria-selected="false" data-wc-tab="2">
+          <Icon name="gauge" size={14} />
+          <span>3. Tekanan &amp; Oli</span>
+        </button>
+        <button type="button" class="wc-tab" role="tab" aria-selected="false" data-wc-tab="3">
+          <Icon name="gears" size={14} />
+          <span>4. Injektor &amp; Durasi</span>
+        </button>
+        <button type="button" class="wc-tab" role="tab" aria-selected="false" data-wc-tab="4">
+          <Icon name="wrench" size={14} />
+          <span>5. Kompresi &amp; Bocor</span>
+        </button>
+        <button type="button" class="wc-tab" role="tab" aria-selected="false" data-wc-tab="5">
+          <Icon name="leaf" size={14} />
+          <span>6. Lambda &amp; AFR</span>
+        </button>
+        <button type="button" class="wc-tab" role="tab" aria-selected="false" data-wc-tab="6">
+          <Icon name="shield" size={14} />
+          <span>7. Viskositas &amp; Oli</span>
+        </button>
+        <button type="button" class="wc-tab" role="tab" aria-selected="false" data-wc-tab="7">
+          <Icon name="microchip" size={14} />
+          <span>8. Timing &amp; Dwell</span>
+        </button>
+      </div>
+
+      <!-- ==================== PANEL 0: OHM & DAYA ==================== -->
+      <div class="wc-panel active" data-wc-panel="0" role="tabpanel">
+        <div class="wc-grid">
+          <div class="wc-left">
+            <div class="wc-block-label">Mode Perhitungan Hukum Ohm &amp; Daya (V = I × R, P = V × I):</div>
+            <div class="wc-radio-row" role="radiogroup" aria-label="Mode Hukum Ohm">
+              <label class="wc-radio-pill">
+                <input type="radio" name="ohm-mode" value="0" checked />
+                <span>Hitung V &amp; P</span>
+              </label>
+              <label class="wc-radio-pill">
+                <input type="radio" name="ohm-mode" value="1" />
+                <span>Hitung I &amp; P</span>
+              </label>
+              <label class="wc-radio-pill">
+                <input type="radio" name="ohm-mode" value="2" />
+                <span>Hitung R &amp; P</span>
+              </label>
+              <label class="wc-radio-pill">
+                <input type="radio" name="ohm-mode" value="3" />
+                <span>Hitung dari Watt P</span>
+              </label>
+            </div>
+
+            <div class="wc-inputs-2">
+              <div class="wc-field" id="ohm-field-a">
+                <label for="ohm-input-a" id="ohm-label-a">Arus Listrik (I) — Ampere</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="ohm-input-a" step="0.01" min="0" value="0.93" />
+                  <span class="wc-unit" id="ohm-unit-a">A</span>
+                </div>
+              </div>
+              <div class="wc-field" id="ohm-field-b">
+                <label for="ohm-input-b" id="ohm-label-b">Tahanan Beban (R) — Ohm</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="ohm-input-b" step="0.01" min="0" value="13.5" />
+                  <span class="wc-unit" id="ohm-unit-b">Ω</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="wc-result-box">
+              <div class="wc-result-head">HASIL PERHITUNGAN ELEKTRIKAL:</div>
+              <div class="wc-kv-grid">
+                <div class="wc-kv">
+                  <span>Tegangan (V)</span>
+                  <strong id="ohm-out-v">12.56 Volt</strong>
+                </div>
+                <div class="wc-kv">
+                  <span>Hambatan (R)</span>
+                  <strong id="ohm-out-r">13.50 Ohm</strong>
+                </div>
+                <div class="wc-kv">
+                  <span>Arus Beban (I)</span>
+                  <strong id="ohm-out-i">0.93 A (930 mA)</strong>
+                </div>
+                <div class="wc-kv">
+                  <span>Daya Nyata (P)</span>
+                  <strong id="ohm-out-p">11.68 Watt</strong>
+                </div>
+              </div>
+              <div class="wc-fuse-line">
+                Rekomendasi Sekring: <strong id="ohm-out-fuse" class="text-green">1.3 A → Sekring 5A (Coklat)</strong>
+              </div>
+            </div>
+
+            <div class="wc-presets-wrap">
+              <div class="wc-block-label">Preset Komponen Otomotif:</div>
+              <div class="wc-presets">
+                <button type="button" class="wc-chip" data-ohm-preset="1,12.6,13.5">Injektor PFI (13.5 Ohm)</button>
+                <button type="button" class="wc-chip" data-ohm-preset="1,12.6,1.8">Injektor GDI (1.8 Ohm)</button>
+                <button type="button" class="wc-chip" data-ohm-preset="1,12.6,7.5">Solenoid VVT (7.5 Ohm)</button>
+                <button type="button" class="wc-chip" data-ohm-preset="1,12.6,12.0">O2 Heater (12.0 Ohm)</button>
+                <button type="button" class="wc-chip" data-ohm-preset="3,12.6,55.0">Lampu H4 Low (55 Watt)</button>
+                <button type="button" class="wc-chip" data-ohm-preset="1,12.6,1.8">Fuel Pump (1.8 Ohm)</button>
+                <button type="button" class="wc-chip" data-ohm-preset="1,10.0,0.08">Starter Cranking (0.08 Ohm)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="wc-right">
+            <div class="wc-ref-box">
+              <div class="wc-ref-title">Standar Spesifikasi Resistansi Aktuator &amp; Sensor OEM (@ 20°C):</div>
+              <div class="wc-ref-list">
+                <div class="wc-ref-item">
+                  <div class="wc-ref-top"><span class="ref-name c-blue">Injektor PFI Standar</span><span class="ref-val">12.0 – 14.5 Ohm</span></div>
+                  <p>High-impedance, arus 0.9–1.0A. Jika &lt;10 Ohm: driver ECU cepat panas.</p>
+                </div>
+                <div class="wc-ref-item">
+                  <div class="wc-ref-top"><span class="ref-name c-gold">Injektor GDI Direct Inj</span><span class="ref-val">1.5 – 2.5 Ohm</span></div>
+                  <p>Peak-and-Hold, tegangan boost 65V lalu ditahan 12V oleh EDU/driver khusus.</p>
+                </div>
+                <div class="wc-ref-item">
+                  <div class="wc-ref-top"><span class="ref-name c-blue">Solenoid VVT / OCV</span><span class="ref-val">6.9 – 7.9 Ohm</span></div>
+                  <p>Katup kontrol oli variabel. Putus (&gt;100 Ohm) memicu DTC P0011/P0012.</p>
+                </div>
+                <div class="wc-ref-item">
+                  <div class="wc-ref-top"><span class="ref-name c-red">Pemanas O2 Sensor</span><span class="ref-val">11.0 – 16.0 Ohm</span></div>
+                  <p>Heater resistor internal. Open circuit memicu DTC P0135 / P0141.</p>
+                </div>
+                <div class="wc-ref-item">
+                  <div class="wc-ref-top"><span class="ref-name c-green">Katup Purge EVAP</span><span class="ref-val">26.0 – 32.0 Ohm</span></div>
+                  <p>Katup canister uap bensin. Koil rusak memicu DTC P0443.</p>
+                </div>
+                <div class="wc-ref-item">
+                  <div class="wc-ref-top"><span class="ref-name c-gold">Coil Relay Starter/Fan</span><span class="ref-val">60.0 – 90.0 Ohm</span></div>
+                  <p>Kumparan elektromagnetik relay kaki 85–86 standar otomotif 12V.</p>
+                </div>
+                <div class="wc-ref-item">
+                  <div class="wc-ref-top"><span class="ref-name c-blue">Sensor ECT / IAT NTC</span><span class="ref-val">2.0 – 3.0 kOhm</span></div>
+                  <p>Termistor NTC @20°C. Nilai hambatan menurun drastis saat suhu mesin naik.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PANEL 1: DROP VOLTAGE ==================== -->
+      <div class="wc-panel" data-wc-panel="1" role="tabpanel">
+        <div class="wc-grid">
+          <div class="wc-left">
+            <div class="wc-block-label">Parameter Pengukuran Drop Voltage (Hukum Ohm Kabel &amp; Koneksi):</div>
+            <div class="wc-inputs-2">
+              <div class="wc-field">
+                <label for="dv-amps">Arus Mengalir (I) — Ampere</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="dv-amps" step="0.5" min="0" value="15" />
+                  <span class="wc-unit">A</span>
+                </div>
+              </div>
+              <div class="wc-field">
+                <label for="dv-awg">Penampang Kabel / Mode Input</label>
+                <select id="dv-awg">
+                  <option value="0">AWG 4 (Alternator / Aki) — 0.815 mΩ/m</option>
+                  <option value="1">AWG 8 (Power Utama / Audio) — 2.06 mΩ/m</option>
+                  <option value="2" selected>AWG 14 (Lampu / Fuel Pump) — 8.28 mΩ/m</option>
+                  <option value="3">AWG 18 (Sensor / ECU Logic) — 20.9 mΩ/m</option>
+                  <option value="4">Input Manual Tahanan (Ohm)</option>
+                </select>
+              </div>
+              <div class="wc-field" id="dv-len-wrap">
+                <label for="dv-len">Panjang Jalur Kabel (Meter)</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="dv-len" step="0.5" min="0.1" value="2.0" />
+                  <span class="wc-unit">m</span>
+                </div>
+              </div>
+              <div class="wc-field hidden" id="dv-res-wrap">
+                <label for="dv-res">Tahanan Terukur / Kontak (Ohm)</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="dv-res" step="0.001" min="0" value="0.080" />
+                  <span class="wc-unit">Ω</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="wc-result-box">
+              <div class="wc-result-head">HASIL ANALISIS LOSSES TEGANGAN:</div>
+              <div class="wc-kv-grid">
+                <div class="wc-kv">
+                  <span>Tegangan Jatuh (Drop)</span>
+                  <strong id="dv-out-mv">248.4 mV (0.248 V)</strong>
+                </div>
+                <div class="wc-kv">
+                  <span>Tahanan Jalur Total</span>
+                  <strong id="dv-out-ohm">0.0166 Ohm</strong>
+                </div>
+                <div class="wc-kv">
+                  <span>Daya Terbuang (Panas)</span>
+                  <strong id="dv-out-watt">3.73 Watt</strong>
+                </div>
+                <div class="wc-kv">
+                  <span>Tegangan Efektif @12.6V</span>
+                  <strong id="dv-out-eff">12.35 V</strong>
+                </div>
+              </div>
+              <div id="dv-verdict" class="wc-verdict is-warn">[WASPADA] Ada resistansi berlebih / kabel mulai menipis.</div>
+            </div>
+
+            <div class="wc-presets-wrap">
+              <div class="wc-block-label">Skenario Uji Drop Voltage Bengkel:</div>
+              <div class="wc-presets">
+                <button type="button" class="wc-chip" data-dv-preset="15,4,0.002">Lampu Normal (15A, 2 mΩ)</button>
+                <button type="button" class="wc-chip" data-dv-preset="15,4,0.15">Skun Ground Korosi (15A, 150 mΩ)</button>
+                <button type="button" class="wc-chip" data-dv-preset="120,4,0.003">Starter / Alternator (120A, 3 mΩ)</button>
+                <button type="button" class="wc-chip" data-dv-preset="10,4,0.05">Relay Fuel Pump Aus (10A, 50 mΩ)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="wc-right">
+            <div class="wc-ref-box">
+              <div class="wc-ref-title">Standar Toleransi Maksimal Drop Voltage OEM (Multimeter DC):</div>
+              <div class="wc-ref-list">
+                <div class="wc-ref-item">
+                  <div class="wc-ref-top"><span class="ref-name c-green">Negatif Aki → Blok Mesin</span><span class="ref-val">Maks. 50 mV (0.05V)</span></div>
+                  <p>Ukur saat cranking atau beban penuh AC &amp; lampu utama menyala.</p>
+                </div>
+                <div class="wc-ref-item">
+                  <div class="wc-ref-top"><span class="ref-name c-green">Blok Mesin → Sasis / Bodi</span><span class="ref-val">Maks. 50 mV (0.05V)</span></div>
+                  <p>Ground strap putus/berkarat memicu sensor error dan pembacaan aki palsu.</p>
+                </div>
+                <div class="wc-ref-item">
+                  <div class="wc-ref-top"><span class="ref-name c-gold">Positif Aki → Terminal B+ Starter</span><span class="ref-val">Maks. 500 mV (0.50V)</span></div>
+                  <p>Total drop kabel utama starter beserta kontak solenoid saat mesin diputar.</p>
+                </div>
+                <div class="wc-ref-item">
+                  <div class="wc-ref-top"><span class="ref-name c-blue">Kontak Relay (Pin 30 → 87)</span><span class="ref-val">Maks. 100 mV (0.10V)</span></div>
+                  <p>Jika &gt;200 mV saat beban hidup, titik kontak tembaga di dalam relay sudah aus.</p>
+                </div>
+                <div class="wc-ref-item">
+                  <div class="wc-ref-top"><span class="ref-name c-blue">Sensor Signal Ground → Negatif Aki</span><span class="ref-val">Maks. 20 mV (0.02V)</span></div>
+                  <p>Jalur referensi 5V ECU sangat sensitif; selisih kecil menggeser bacaan TPS/MAP.</p>
+                </div>
+                <div class="wc-ref-item">
+                  <div class="wc-ref-top"><span class="ref-name c-green">Terminal Aki → Klem Kepala Aki</span><span class="ref-val">Maks. 10 mV (0.01V)</span></div>
+                  <p>Harus mendekati nol volt. Serbuk oksidasi putih wajib dibersihkan.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PANEL 2: TEKANAN & OLI ==================== -->
+      <div class="wc-panel" data-wc-panel="2" role="tabpanel">
+        <div class="wc-grid">
+          <div class="wc-left">
+            <div class="wc-block-label">Konverter Dua Arah Tekanan Gauge (Bahan Bakar, Oli, Boost &amp; Vakum):</div>
+            <div class="wc-inputs-2">
+              <div class="wc-field">
+                <label for="pr-bar">Tekanan dalam Bar (-1.0 s/d 2200)</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="pr-bar" step="0.1" min="-1" max="2500" value="3.5" />
+                  <span class="wc-unit">Bar</span>
+                </div>
+              </div>
+              <div class="wc-field">
+                <label for="pr-psi">Tekanan dalam PSI (Pound/sq.in)</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="pr-psi" step="0.5" min="-14.7" value="50.76" />
+                  <span class="wc-unit">PSI</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="wc-result-box">
+              <div class="wc-result-head">HASIL KONVERSI MULTI-SATUAN OTOMATIS:</div>
+              <div class="wc-kv-grid">
+                <div class="wc-kv">
+                  <span>Kilopascal (kPa)</span>
+                  <strong id="pr-out-kpa">350.0 kPa</strong>
+                </div>
+                <div class="wc-kv">
+                  <span>kg/cm² (Metrik)</span>
+                  <strong id="pr-out-kgcm2">3.57 kg/cm²</strong>
+                </div>
+                <div class="wc-kv">
+                  <span>Inci Merkuri (inHg)</span>
+                  <strong id="pr-out-inhg">103.36 inHg</strong>
+                </div>
+                <div class="wc-kv">
+                  <span>Milimeter Hg (mmHg)</span>
+                  <strong id="pr-out-mmhg">2625.2 mmHg</strong>
+                </div>
+              </div>
+              <div id="pr-status" class="wc-verdict is-ok">Rentang EFI Bahan Bakar Standar (3.0–3.8 Bar).</div>
+            </div>
+
+            <div class="wc-presets-wrap">
+              <div class="wc-block-label">Preset Sistem Kendaraan (13 Benchmark Tekanan):</div>
+              <div class="wc-presets">
+                <button type="button" class="wc-chip" data-pr-preset="3.24">Fuel Rail EFI (3.24 Bar)</button>
+                <button type="button" class="wc-chip" data-pr-preset="40">GDI Idle (40 Bar)</button>
+                <button type="button" class="wc-chip" data-pr-preset="150">GDI Load Tinggi (150 Bar)</button>
+                <button type="button" class="wc-chip" data-pr-preset="280">CRDI Diesel Idle (280 Bar)</button>
+                <button type="button" class="wc-chip" data-pr-preset="1800">CRDI Full Load (1800 Bar)</button>
+                <button type="button" class="wc-chip" data-pr-preset="13.5">Kompresi Bensin (13.5 Bar)</button>
+                <button type="button" class="wc-chip" data-pr-preset="-0.67">Vakum Idle (-0.67 Bar)</button>
+                <button type="button" class="wc-chip" data-pr-preset="1.2">Boost Turbo (1.2 Bar)</button>
+                <button type="button" class="wc-chip" data-pr-preset="3.8">Oli Dingin (3.8 Bar)</button>
+                <button type="button" class="wc-chip" data-pr-preset="0.4">Oli Idle Panas (0.4 Bar)</button>
+                <button type="button" class="wc-chip" data-pr-preset="1.5">AC Low Side (1.5 Bar)</button>
+                <button type="button" class="wc-chip" data-pr-preset="2.1">Ban Harian (2.1 Bar)</button>
+                <button type="button" class="wc-chip" data-pr-preset="15.0">AC High Side (15.0 Bar)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="wc-right">
+            <div class="wc-ref-box">
+              <div class="wc-subtabs" role="tablist">
+                <button type="button" class="wc-subtab active" data-sub-group="pr" data-sub-idx="0">Benchmark Komparatif</button>
+                <button type="button" class="wc-subtab" data-sub-group="pr" data-sub-idx="1">Kontras 4 Arketipe &amp; Pitfall</button>
+              </div>
+
+              <div class="wc-subpanel active" data-sub-panel="pr-0">
+                <div class="wc-ref-list">
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">Fuel Rail EFI PFI</span><span class="ref-val">3.0 – 3.8 Bar (43–55 PSI)</span></div><p>Returnless modern 3.2–3.5 Bar; drop di bawah 2.5 Bar bikin tenaga loyo.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-gold">GDI Pompa Tekanan Tinggi</span><span class="ref-val">35 – 200 Bar</span></div><p>Idle sekitar 35–50 Bar; saat beban penuh bisa mencapai 150–200 Bar.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-red">CRDI Diesel Common Rail</span><span class="ref-val">250 – 2000 Bar</span></div><p>Idle ~250–320 Bar (25–32 MPa); akselerasi penuh menembus 1800+ Bar.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-green">Oli Mesin Idle Panas (@90°C)</span><span class="ref-val">0.35 – 1.0 Bar</span></div><p>Batas aman minimum; switch lampu oli umumnya menyala di bawah 0.3 Bar.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-green">Oli Mesin @ 3000 RPM</span><span class="ref-val">2.5 – 4.5 Bar</span></div><p>Penting untuk menggerakkan aktuator VVT-i / VTC dan pelumasan turbo.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">Kompresi Silinder Bensin</span><span class="ref-val">11.0 – 14.5 Bar</span></div><p>Antar silinder tidak boleh berselisih lebih dari 10% (maks ~1.4 Bar).</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-gold">Kompresi Silinder Diesel</span><span class="ref-val">24.0 – 32.0 Bar</span></div><p>Compression ignition membutuhkan kompresi tinggi agar solar menyala.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">Vakum Intake Idle Sehat</span><span class="ref-val">-0.60 s/d -0.75 Bar</span></div><p>Setara 18–22 inHg atau MAP 25–35 kPa absolut pada ketinggian laut.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">Tutup Radiator (Coolant Cap)</span><span class="ref-val">0.9 – 1.1 Bar</span></div><p>Menaikkan titik didih coolant hingga ±122°C agar tidak mendidih.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">AC Mobil Low Side (Suction)</span><span class="ref-val">1.5 – 2.5 Bar (22–36 PSI)</span></div><p>Diukur saat kompresor aktif dan blower kecepatan tinggi.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-gold">AC Mobil High Side (Discharge)</span><span class="ref-val">13.0 – 16.5 Bar (190–240 PSI)</span></div><p>Jika tembus &gt;20 Bar: cek kondensor kotor, ekstra fan lemah, atau freon berlebih.</p></div>
+                </div>
+              </div>
+
+              <div class="wc-subpanel" data-sub-panel="pr-1">
+                <div class="wc-ref-list">
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">1. Karburator (Mekanikal)</span><span class="ref-val">0.2 – 0.4 Bar</span></div><p>Pompa diafragma tekan rendah hanya mengisi ruang pelampung karburator.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-green">2. EFI PFI (Port Injection)</span><span class="ref-val">3.0 – 3.8 Bar</span></div><p>Injektor menyemprot ke intake port di depan katup isap.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-gold">3. GDI (Direct Injection Bensin)</span><span class="ref-val">35 – 200 Bar</span></div><p>Pompa rendah dari tangki (4 Bar) disuplai ke pompa tekanan tinggi di noken as.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-red">4. CRDI (Common Rail Diesel)</span><span class="ref-val">250 – 2000 Bar</span></div><p>Tekanan ekstrem; pembukaan pipa rail saat hidup sangat berbahaya.</p></div>
+                </div>
+                <div class="wc-pitfall">
+                  <strong>[JEBAKAN PITFALL TEKNISI]</strong>
+                  <p>
+                    Dilarang keras mengendurkan mur pipa injektor CRDI / GDI untuk membuang angin palsu
+                    dengan tangan kosong saat mesin diputar! Semburan solar/bensin 300–1800 Bar dapat
+                    menembus kulit manusia dan menyebabkan cedera serius. Selalu gunakan data tekanan
+                    FRP dari scanner OBD-II dan tunggu tekanan turun ke 0 Bar sebelum membuka sambungan.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PANEL 3: INJEKTOR & DURASI ==================== -->
+      <div class="wc-panel" data-wc-panel="3" role="tabpanel">
+        <div class="wc-grid">
+          <div class="wc-left">
+            <div class="wc-block-label">Kalkulator Flow Rate, Potensi Tenaga &amp; Duty Cycle Injektor (4-Tak):</div>
+            <div class="wc-inputs-2">
+              <div class="wc-field">
+                <label for="inj-cc">Kapasitas Flow Injektor</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="inj-cc" step="5" min="50" value="210" />
+                  <span class="wc-unit">cc/min</span>
+                </div>
+              </div>
+              <div class="wc-field">
+                <label for="inj-cyl">Jumlah Silinder Mesin</label>
+                <input type="number" id="inj-cyl" step="1" min="1" max="12" value="4" />
+              </div>
+              <div class="wc-field">
+                <label for="inj-rpm">Putaran Mesin (RPM)</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="inj-rpm" step="100" min="200" max="12000" value="3000" />
+                  <span class="wc-unit">RPM</span>
+                </div>
+              </div>
+              <div class="wc-field">
+                <label for="inj-pw">Durasi Semprot (Pulse Width)</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="inj-pw" step="0.1" min="0" max="100" value="8.5" />
+                  <span class="wc-unit">ms</span>
+                </div>
+              </div>
+              <div class="wc-field">
+                <label for="inj-bsfc">Target BSFC (N/A ~0.50 | Turbo ~0.60)</label>
+                <input type="number" id="inj-bsfc" step="0.02" min="0.35" max="0.80" value="0.50" />
+              </div>
+            </div>
+
+            <div class="wc-result-box">
+              <div class="wc-result-head">HASIL PERHITUNGAN KAPASITAS &amp; DUTY CYCLE:</div>
+              <div class="wc-kv-grid">
+                <div class="wc-kv">
+                  <span>Flow (lb/hr &amp; L/jam)</span>
+                  <strong id="inj-out-flow">20.00 lb/hr (12.60 L/jam)</strong>
+                </div>
+                <div class="wc-kv">
+                  <span>Potensi Max HP (@80% Duty)</span>
+                  <strong id="inj-out-hp">128.0 HP</strong>
+                </div>
+                <div class="wc-kv">
+                  <span>Waktu 1 Siklus 720° CA</span>
+                  <strong id="inj-out-cycle">40.00 ms</strong>
+                </div>
+                <div class="wc-kv">
+                  <span>Injector Duty Cycle (IDC)</span>
+                  <strong id="inj-out-idc">21.3%</strong>
+                </div>
+              </div>
+              <div id="inj-verdict" class="wc-verdict is-ok">[AMAN] Kapasitas semprotan injektor masih sangat ideal.</div>
+            </div>
+
+            <div class="wc-presets-wrap">
+              <div class="wc-block-label">Preset Injektor OEM Populer Indonesia:</div>
+              <div class="wc-presets">
+                <button type="button" class="wc-chip" data-inj-preset="155,4">Avanza 1.3 (155 cc/min)</button>
+                <button type="button" class="wc-chip" data-inj-preset="195,4">Avanza 1.5 (195 cc/min)</button>
+                <button type="button" class="wc-chip" data-inj-preset="240,4">Innova 2.0 (240 cc/min)</button>
+                <button type="button" class="wc-chip" data-inj-preset="145,4">Brio 1.2 (145 cc/min)</button>
+                <button type="button" class="wc-chip" data-inj-preset="380,4">Civic Turbo (380 cc/min)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="wc-right">
+            <div class="wc-ref-box">
+              <div class="wc-subtabs" role="tablist">
+                <button type="button" class="wc-subtab active" data-sub-group="inj" data-sub-idx="0">Durasi Scanner</button>
+                <button type="button" class="wc-subtab" data-sub-group="inj" data-sub-idx="1">Status ECT</button>
+                <button type="button" class="wc-subtab" data-sub-group="inj" data-sub-idx="2">Kontras Tipe &amp; Pitfall</button>
+              </div>
+
+              <div class="wc-subpanel active" data-sub-panel="inj-0">
+                <div class="wc-ref-list">
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-green">Idle Hangat (750–800 RPM, AC OFF)</span><span class="ref-val">PFI: 2.0–3.2 ms | GDI: 0.5–1.0 ms</span></div><p>Jika PFI &gt;4.0 ms saat hangat: indikasi injektor kotor atau tekanan bensin lemah.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">Cranking Dingin (@25°C)</span><span class="ref-val">8.0 – 18.0 ms</span></div><p>Pengayaan starter awal agar bahan bakar mudah menguap.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">Akselerasi Sedang (2500 RPM)</span><span class="ref-val">4.5 – 7.5 ms</span></div><p>Mengikuti bukaan TPS dan massa udara MAF / MAP.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-gold">WOT / Gas Penuh</span><span class="ref-val">11.0 – 18.0 ms</span></div><p>Open-loop enrichment; pastikan IDC tidak melampaui 85%.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-green">Deceleration Fuel Cut (DFCO)</span><span class="ref-val">0.0 ms</span></div><p>Saat lepas gas di atas ~1500 RPM, ECU memutus bensin total untuk efisiensi.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">Idle dengan Beban AC ON</span><span class="ref-val">2.6 – 3.8 ms</span></div><p>Kenaikan durasi ~0.4–0.7 ms untuk mengimbangi beban kompresor.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-gold">GDI Multi-Pulse Stratification</span><span class="ref-val">2–3× 0.35 ms</span></div><p>Sistem Direct Injection menyemprot 2–3 kali dalam satu langkah isap/kompresi.</p></div>
+                </div>
+              </div>
+
+              <div class="wc-subpanel" data-sub-panel="inj-1">
+                <div class="wc-inputs-2" style="margin-bottom:0.85rem;">
+                  <div class="wc-field">
+                    <label for="ect-c">Suhu Coolant ECT (°C)</label>
+                    <div class="wc-input-unit">
+                      <input type="number" id="ect-c" step="1" min="-30" max="150" value="90" />
+                      <span class="wc-unit">°C</span>
+                    </div>
+                  </div>
+                  <div class="wc-field">
+                    <label>Konversi Fahrenheit &amp; Kelvin</label>
+                    <div class="wc-readonly-val" id="ect-out-fk">194.0 °F | 363.2 K</div>
+                  </div>
+                </div>
+                <div class="wc-ref-list" id="ect-stages">
+                  <div class="wc-ref-item" data-ect-stage="0"><div class="wc-ref-top"><span class="ref-name c-blue">&lt; 20°C — Cold Start Enrichment</span><span class="ref-val">Open Loop</span></div><p>Campuran sangat kaya, idle tinggi (1300–1600 RPM).</p></div>
+                  <div class="wc-ref-item" data-ect-stage="1"><div class="wc-ref-top"><span class="ref-name c-blue">20°C – 69°C — Fase Warm-Up</span><span class="ref-val">Transisi</span></div><p>Pengayaan bahan bakar berangsur turun mengikuti kurva termistor ECT.</p></div>
+                  <div class="wc-ref-item is-active" data-ect-stage="2"><div class="wc-ref-top"><span class="ref-name c-green">70°C – 95°C — Suhu Kerja Ideal</span><span class="ref-val">Closed Loop</span></div><p>STFT/LTFT aktif mengunci AFR ke 14.7:1. Thermoswitch bekerja optimal.</p></div>
+                  <div class="wc-ref-item" data-ect-stage="3"><div class="wc-ref-top"><span class="ref-name c-gold">96°C – 104°C — Fan Radiator Aktif</span><span class="ref-val">Cooling High</span></div><p>Kipas pendingin hidup penuh untuk menjaga temperatur stabil.</p></div>
+                  <div class="wc-ref-item" data-ect-stage="4"><div class="wc-ref-top"><span class="ref-name c-red">&gt;= 105°C — Peringatan Overheat!</span><span class="ref-val">Limp / Retard</span></div><p>Risiko detonasi &amp; melengkungnya cylinder head; segera cek radiator/thermostat.</p></div>
+                </div>
+              </div>
+
+              <div class="wc-subpanel" data-sub-panel="inj-2">
+                <div class="wc-ref-list">
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">High-Z Saturated (PFI Standar)</span><span class="ref-val">12–16 Ω @ 12V</span></div><p>Aman disambung langsung ke driver ECU tanpa resistor eksternal.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-gold">Low-Z Peak &amp; Hold</span><span class="ref-val">2–4 Ω + Ballast</span></div><p>Respon buka jarum sangat cepat; butuh driver pembatas arus.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-red">GDI Solenoid / Piezo</span><span class="ref-val">1.5–2.5 Ω @ 65V Boost</span></div><p>Digerakkan kapasitor boost internal ECU/EDU dengan pulsa mikrodetik.</p></div>
+                </div>
+                <div class="wc-pitfall">
+                  <strong>[JEBAKAN FATAL MEKANIK]</strong>
+                  <p>
+                    Dilarang keras mengetes injektor GDI/CRDI dengan menjumper langsung ke aki 12V secara
+                    terus-menerus! Hambatan koil GDI hanya 1.5–2.5 Ohm; arus akan melonjak &gt;5 Ampere dan
+                    membakar kumparan injektor dalam hitungan detik. Gunakan pulser khusus atau ultrasonic tester.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PANEL 4: KOMPRESI & BOCOR ==================== -->
+      <div class="wc-panel" data-wc-panel="4" role="tabpanel">
+        <div class="wc-grid">
+          <div class="wc-left">
+            <div class="wc-block-label">Kalkulator Rasio Kompresi Statis (Static CR) &amp; Volume Silinder:</div>
+            <div class="wc-inputs-2">
+              <div class="wc-field">
+                <label for="cr-bore">Diameter Piston / Bore</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="cr-bore" step="0.1" min="20" value="72.5" />
+                  <span class="wc-unit">mm</span>
+                </div>
+              </div>
+              <div class="wc-field">
+                <label for="cr-stroke">Langkah Piston / Stroke</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="cr-stroke" step="0.1" min="20" value="80.5" />
+                  <span class="wc-unit">mm</span>
+                </div>
+              </div>
+              <div class="wc-field">
+                <label for="cr-cyl">Jumlah Silinder</label>
+                <input type="number" id="cr-cyl" step="1" min="1" max="12" value="4" />
+              </div>
+              <div class="wc-field">
+                <label for="cr-vc">Volume Ruang Bakar Head (Vc)</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="cr-vc" step="0.1" min="1" value="31.6" />
+                  <span class="wc-unit">cc</span>
+                </div>
+              </div>
+              <div class="wc-field">
+                <label for="cr-gasket">Tebal Packing / Gasket Head</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="cr-gasket" step="0.05" min="0" value="0.8" />
+                  <span class="wc-unit">mm</span>
+                </div>
+              </div>
+              <div class="wc-field">
+                <label for="cr-deck">Piston Deck Clearance</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="cr-deck" step="0.05" min="-3" value="0.2" />
+                  <span class="wc-unit">mm</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="wc-result-box">
+              <div class="wc-result-head">HASIL PERHITUNGAN KOMPRESI &amp; GEOMETRI:</div>
+              <div class="wc-kv-grid">
+                <div class="wc-kv">
+                  <span>Rasio Kompresi (CR)</span>
+                  <strong id="cr-out-ratio">10.30 : 1</strong>
+                </div>
+                <div class="wc-kv">
+                  <span>Kapasitas Total Mesin</span>
+                  <strong id="cr-out-cc">1329.3 cc</strong>
+                </div>
+                <div class="wc-kv">
+                  <span>Volume Bawah (Vd) / Ruang Sisa</span>
+                  <strong id="cr-out-vol">332.3 cc / 35.7 cc</strong>
+                </div>
+                <div class="wc-kv">
+                  <span>Karakter Bore/Stroke</span>
+                  <strong id="cr-out-char">0.90 (Under-Square)</strong>
+                </div>
+              </div>
+              <div id="cr-ron" class="wc-verdict is-ok">Rekomendasi BBM: RON 92 (Pertamax) — Kompresi 9.5–10.5 : 1.</div>
+            </div>
+          </div>
+
+          <div class="wc-right">
+            <div class="wc-ref-box">
+              <div class="wc-subtabs" role="tablist">
+                <button type="button" class="wc-subtab active" data-sub-group="cr" data-sub-idx="0">Preset Mesin OEM</button>
+                <button type="button" class="wc-subtab" data-sub-group="cr" data-sub-idx="1">Uji Bocor Silinder (Leakdown)</button>
+              </div>
+
+              <div class="wc-subpanel active" data-sub-panel="cr-0">
+                <p class="wc-sub-note">Klik salah satu spesifikasi mesin pabrikan untuk mengisi parameter Bore, Stroke, dan Vc otomatis:</p>
+                <div class="wc-presets-col">
+                  <button type="button" class="wc-preset-row" data-cr-preset="72.5,80.5,4,31.6,0.8,0.2">
+                    <span>Avanza / Xenia 1.3 (1NR-VE)</span><small>72.5 × 80.5 mm • 4 Sil</small>
+                  </button>
+                  <button type="button" class="wc-preset-row" data-cr-preset="86.0,86.0,4,52.6,0.9,0.3">
+                    <span>Innova 2.0 Bensin (1TR-FE)</span><small>86.0 × 86.0 mm • Square</small>
+                  </button>
+                  <button type="button" class="wc-preset-row" data-cr-preset="73.0,71.6,4,29.5,0.7,0.2">
+                    <span>Honda Brio 1.2 (L12B)</span><small>73.0 × 71.6 mm • Over-Square</small>
+                  </button>
+                  <button type="button" class="wc-preset-row" data-cr-preset="73.0,89.5,4,35.8,0.8,0.2">
+                    <span>Civic Turbo 1.5 (L15B7)</span><small>73.0 × 89.5 mm • 4 Sil</small>
+                  </button>
+                  <button type="button" class="wc-preset-row" data-cr-preset="71.0,84.0,3,38.6,0.8,0.2">
+                    <span>Rocky / Raize 1.0T (1KR-VET)</span><small>71.0 × 84.0 mm • 3 Sil</small>
+                  </button>
+                  <button type="button" class="wc-preset-row" data-cr-preset="74.0,85.0,4,34.5,0.8,0.2">
+                    <span>Suzuki Ertiga 1.5 (K15B)</span><small>74.0 × 85.0 mm • 4 Sil</small>
+                  </button>
+                  <button type="button" class="wc-preset-row" data-cr-preset="75.0,84.8,4,35.4,0.8,0.2">
+                    <span>Xpander 1.5 (4A91 MIVEC)</span><small>75.0 × 84.8 mm • 4 Sil</small>
+                  </button>
+                </div>
+              </div>
+
+              <div class="wc-subpanel" data-sub-panel="cr-1">
+                <div class="wc-ref-list">
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-green">Kebocoran &lt; 5%</span><span class="ref-val">Mesin Baru / Prima</span></div><p>Penyekatan ring piston dan dudukan klep sangat rapat.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-green">Kebocoran 5% – 10%</span><span class="ref-val">Normal Harian</span></div><p>Masih dalam batas keausan wajar untuk mesin operasional.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-gold">Kebocoran 11% – 20%</span><span class="ref-val">Mulai Aus</span></div><p>Perhatikan gejala tenaga turun, asap tipis, atau konsumsi oli naik.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-red">Kebocoran &gt; 20%</span><span class="ref-val">Wajib Overhaul / Skir</span></div><p>Kompresi hilang signifikan; mesin bergetar / pincang saat idle.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">Desis Udara di Intake / Throttle</span><span class="ref-val">Katup Hisap Bocor</span></div><p>Klep intake tidak menutup rapat akibat kerak karbon atau setelan terlalu rapat.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">Desis di Knalpot / Tutup Oli</span><span class="ref-val">Katup Buang / Ring Piston</span></div><p>Knalpot berdesis = klep buang bocor; tutup oli/dipstick berdesis = ring piston aus.</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PANEL 5: LAMBDA & AFR ==================== -->
+      <div class="wc-panel" data-wc-panel="5" role="tabpanel">
+        <div class="wc-grid">
+          <div class="wc-left">
+            <div class="wc-block-label">Konverter Lambda ↔ Air-Fuel Ratio (AFR) &amp; Analisis Fuel Trim:</div>
+            <div class="wc-inputs-2">
+              <div class="wc-field">
+                <label for="la-fuel">Jenis Bahan Bakar Referensi</label>
+                <select id="la-fuel">
+                  <option value="0" selected>Bensin Murni (Stoich 14.70 : 1)</option>
+                  <option value="1">Bensin E10 / Pertamax Green (14.04 : 1)</option>
+                  <option value="2">Bioetanol E85 (9.76 : 1)</option>
+                  <option value="3">Solar / Diesel (14.50 : 1)</option>
+                  <option value="4">LPG / Gas (15.50 : 1)</option>
+                </select>
+              </div>
+              <div class="wc-field">
+                <label for="la-lambda">Nilai Lambda (λ)</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="la-lambda" step="0.01" min="0.5" max="2.0" value="1.00" />
+                  <span class="wc-unit">λ</span>
+                </div>
+              </div>
+              <div class="wc-field">
+                <label for="la-afr">Air-Fuel Ratio (AFR)</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="la-afr" step="0.1" min="4" max="30" value="14.70" />
+                  <span class="wc-unit">: 1</span>
+                </div>
+              </div>
+              <div class="wc-field">
+                <label>Karakter Campuran (λ)</label>
+                <div class="wc-readonly-val" id="la-mix-status">Stoikiometri Ideal (λ = 1.00)</div>
+              </div>
+            </div>
+
+            <div class="wc-block-label" style="margin-top:0.6rem;">Kalkulator Koreksi Bahan Bakar Scanner (STFT + LTFT):</div>
+            <div class="wc-inputs-2">
+              <div class="wc-field">
+                <label for="la-stft">Short Term Fuel Trim (STFT)</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="la-stft" step="0.5" min="-40" max="40" value="1.5" />
+                  <span class="wc-unit">%</span>
+                </div>
+              </div>
+              <div class="wc-field">
+                <label for="la-ltft">Long Term Fuel Trim (LTFT)</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="la-ltft" step="0.5" min="-40" max="40" value="3.2" />
+                  <span class="wc-unit">%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="wc-result-box">
+              <div class="wc-result-head">HASIL ANALISIS TOTAL FUEL TRIM:</div>
+              <div class="wc-kv-grid">
+                <div class="wc-kv">
+                  <span>Total Koreksi (STFT + LTFT)</span>
+                  <strong id="la-out-total">+4.7%</strong>
+                </div>
+                <div class="wc-kv">
+                  <span>Arah Koreksi ECU</span>
+                  <strong id="la-out-dir">Normal / Seimbang</strong>
+                </div>
+              </div>
+              <div id="la-verdict" class="wc-verdict is-ok">SANGAT NORMAL — Sistem suplai bahan bakar dan udara dalam kondisi presisi.</div>
+            </div>
+
+            <div class="wc-presets-wrap">
+              <div class="wc-block-label">Preset Kasus Scanner Lapangan (STFT / LTFT):</div>
+              <div class="wc-presets">
+                <button type="button" class="wc-chip" data-la-preset="0,1">Idle Ideal (0% / +1%)</button>
+                <button type="button" class="wc-chip" data-la-preset="18,8">Vacuum Leak (+18% / +8%)</button>
+                <button type="button" class="wc-chip" data-la-preset="6,12">MAF Kotor (+6% / +12%)</button>
+                <button type="button" class="wc-chip" data-la-preset="-11,-9">Injektor Bocor (-11% / -9%)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="wc-right">
+            <div class="wc-ref-box">
+              <div class="wc-ref-title">Panduan Analisis Gas Buang Emisi (4-Gas Analyzer):</div>
+              <div class="wc-ref-list">
+                <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-gold">CO (Karbon Monoksida)</span><span class="ref-val">&lt; 0.5% (Injeksi) | &lt; 1.5% (Karbu)</span></div><p>CO tinggi berarti campuran terlalu kaya (rich) karena pembakaran kurang oksigen.</p></div>
+                <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-red">HC (Hidrokarbon)</span><span class="ref-val">&lt; 100 – 200 ppm</span></div><p>Bensin mentah yang tidak terbakar. Melonjak tinggi saat busi mati/misfire atau bocor klep.</p></div>
+                <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-green">CO₂ (Karbon Dioksida)</span><span class="ref-val">13.5% – 15.5%</span></div><p>Indikator efisiensi pembakaran sempurna. Semakin mendekati 15%, mesin makin sehat.</p></div>
+                <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">O₂ (Oksigen Sisa)</span><span class="ref-val">0.5% – 2.0%</span></div><p>O₂ &gt;3% sering disebabkan knalpot bocor atau campuran terlalu kurus (lean misfire).</p></div>
+                <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-green">Lambda (λ) Emisi</span><span class="ref-val">0.98 – 1.02</span></div><p>Area kerja ideal 3-Way Catalytic Converter dalam mereduksi polutan.</p></div>
+                <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-gold">NOx (Nitrogen Oksida)</span><span class="ref-val">&lt; 500 ppm @ Beban</span></div><p>Terbentuk saat suhu ruang bakar &gt;1370°C akibat campuran terlalu kurus atau EGR mampet.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PANEL 6: VISKOSITAS & OLI ==================== -->
+      <div class="wc-panel" data-wc-panel="6" role="tabpanel">
+        <div class="wc-grid">
+          <div class="wc-left">
+            <div class="wc-block-label">Estimator Viskositas Oli Aktual (Efek Suhu &amp; Fuel Dilution):</div>
+            <div class="wc-inputs-2">
+              <div class="wc-field">
+                <label for="oil-grade">Grade Viskositas Oli (SAE)</label>
+                <select id="oil-grade">
+                  <option value="0">SAE 0W-16 / 0W-20 (Low Visc ~7.2 cSt)</option>
+                  <option value="1" selected>SAE 5W-30 (Standar Modern ~8.4 cSt)</option>
+                  <option value="2">SAE 10W-30 / 10W-40 (~10.5 cSt)</option>
+                  <option value="3">SAE 15W-40 (Diesel / Heavy ~14.2 cSt)</option>
+                  <option value="4">SAE 20W-50 (Mesin Klasik ~19.1 cSt)</option>
+                </select>
+              </div>
+              <div class="wc-field">
+                <label for="oil-app">Aplikasi Mesin</label>
+                <select id="oil-app">
+                  <option value="0" selected>Mesin Bensin Harian / LCGC</option>
+                  <option value="1">Mesin Turbo GDI / Direct Inj</option>
+                  <option value="2">Mesin Diesel Common Rail (CRDI)</option>
+                </select>
+              </div>
+              <div class="wc-field">
+                <label for="oil-temp">Suhu Oli Kerja (°C)</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="oil-temp" step="5" min="20" max="150" value="100" />
+                  <span class="wc-unit">°C</span>
+                </div>
+              </div>
+              <div class="wc-field">
+                <label for="oil-dilution">Kontaminasi BBM / Fuel Dilution (%)</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="oil-dilution" step="0.5" min="0" max="25" value="0" />
+                  <span class="wc-unit">%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="wc-result-box">
+              <div class="wc-result-head">HASIL ESTIMASI KONDISI PELUMAS:</div>
+              <div class="wc-kv-grid">
+                <div class="wc-kv">
+                  <span>Viskositas Kinetik Aktual</span>
+                  <strong id="oil-out-visc">8.40 cSt</strong>
+                </div>
+                <div class="wc-kv">
+                  <span>Estimasi Titik Nyala (Flash Point)</span>
+                  <strong id="oil-out-flash">225.0 °C</strong>
+                </div>
+              </div>
+              <div id="oil-verdict" class="wc-verdict is-ok">[OK] Viskositas lapisan oli masih dalam batas perlindungan aman.</div>
+            </div>
+          </div>
+
+          <div class="wc-right">
+            <div class="wc-ref-box">
+              <div class="wc-ref-title">Standar Pelumas Global &amp; Sistem Pelumasan Modern:</div>
+              <div class="wc-ref-list">
+                <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-green">API SP / ILSAC GF-6</span><span class="ref-val">Anti-LSPI</span></div><p>Wajib untuk mesin bensin Turbo GDI kecil agar mencegah Low-Speed Pre-Ignition dan aus rantai keteng.</p></div>
+                <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-gold">ACEA C2 / C3 (Low SAPS)</span><span class="ref-val">Diesel DPF / GPF</span></div><p>Kandungan abu sulfat rendah agar filter partikulat knalpot (DPF) tidak cepat tersumbat.</p></div>
+                <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">SAE 0W-16 / 0W-20</span><span class="ref-val">Celah Ketat Modern</span></div><p>Jangan menaikkan kekentalan ke 20W-50 pada mesin baru karena jalur oli VVT sempit.</p></div>
+                <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">Denso ND-OIL 11 (POE)</span><span class="ref-val">Kompresor AC EV/Hybrid</span></div><p>Oli dielektrik non-konduktif. Oli kompresor PAG biasa bisa menyebabkan korsleting tegangan tinggi!</p></div>
+                <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">Toyota ATF-WS / CVT Fluid</span><span class="ref-val">Transmisi Otomatis</span></div><p>Pengecekan level ATF-WS modern harus dilakukan saat suhu oli transmisi 35–45°C via scanner.</p></div>
+                <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-gold">Tekanan Oli Hidrolik VVT/OCV</span><span class="ref-val">0.8 – 3.5 Bar</span></div><p>Oli berlumpur (sludge) menyumbat filter OCV dan memicu kode error P0011/P0014.</p></div>
+                <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">Pompa Oli Variabel 2-Stage</span><span class="ref-val">Solenoid ECU</span></div><p>Mengatur tekanan rendah (~1.5 Bar) saat cruise dan tinggi (~4.0 Bar) saat beban penuh.</p></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PANEL 7: TIMING & DWELL ==================== -->
+      <div class="wc-panel" data-wc-panel="7" role="tabpanel">
+        <div class="wc-grid">
+          <div class="wc-left">
+            <div class="wc-block-label">Kalkulator Waktu Pengisian Koil (Dwell Time), Arus Puncak &amp; Energi Percikan:</div>
+            <div class="wc-inputs-2">
+              <div class="wc-field">
+                <label for="ig-rpm">Putaran Mesin (RPM)</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="ig-rpm" step="100" min="150" max="10000" value="800" />
+                  <span class="wc-unit">RPM</span>
+                </div>
+              </div>
+              <div class="wc-field">
+                <label for="ig-dwell">Dwell Time (Durasi Charge Koil)</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="ig-dwell" step="0.1" min="0.2" max="15" value="2.80" />
+                  <span class="wc-unit">ms</span>
+                </div>
+              </div>
+              <div class="wc-field">
+                <label for="ig-batt">Tegangan Sistem / Aki</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="ig-batt" step="0.1" min="6" max="18" value="14.0" />
+                  <span class="wc-unit">V</span>
+                </div>
+              </div>
+              <div class="wc-field">
+                <label for="ig-ind">Induktansi Primer Koil (L)</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="ig-ind" step="0.1" min="0.5" max="20" value="3.5" />
+                  <span class="wc-unit">mH</span>
+                </div>
+              </div>
+              <div class="wc-field">
+                <label for="ig-res">Resistansi Primer Koil (R)</label>
+                <div class="wc-input-unit">
+                  <input type="number" id="ig-res" step="0.05" min="0.1" max="5" value="0.55" />
+                  <span class="wc-unit">Ω</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="wc-result-box">
+              <div class="wc-result-head">HASIL ANALISIS SATURASI KOIL PENGAPIAN:</div>
+              <div class="wc-kv-grid">
+                <div class="wc-kv">
+                  <span>Sudut Dwell (Crank Angle)</span>
+                  <strong id="ig-out-deg">13.44° CA</strong>
+                </div>
+                <div class="wc-kv">
+                  <span>Coil Duty Cycle (4-Tak)</span>
+                  <strong id="ig-out-duty">1.87%</strong>
+                </div>
+                <div class="wc-kv">
+                  <span>Arus Puncak Koil (I Peak)</span>
+                  <strong id="ig-out-ipeak">7.50 A</strong>
+                </div>
+                <div class="wc-kv">
+                  <span>Energi Percikan (Spark Energy)</span>
+                  <strong id="ig-out-mj">98.4 mJ</strong>
+                </div>
+              </div>
+              <div id="ig-verdict" class="wc-verdict is-ok">[SANGAT NORMAL] Saturasi koil optimal &amp; aman bagi driver igniter.</div>
+            </div>
+
+            <div class="wc-presets-wrap">
+              <div class="wc-block-label">Preset Skenario Koil &amp; Tegangan:</div>
+              <div class="wc-presets">
+                <button type="button" class="wc-chip" data-ig-preset="2.6,14.0,3.5,0.55">Smart Coil Denso (2.6 ms @ 14V)</button>
+                <button type="button" class="wc-chip" data-ig-preset="5.8,9.5,3.5,0.55">Cranking Dingin (5.8 ms @ 9.5V)</button>
+                <button type="button" class="wc-chip" data-ig-preset="3.8,14.0,6.2,1.20">Distributor Jadul (3.8 ms @ 14V)</button>
+                <button type="button" class="wc-chip" data-ig-preset="3.2,14.0,2.8,0.45">Koil Racing (3.2 ms @ 14V)</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="wc-right">
+            <div class="wc-ref-box">
+              <div class="wc-subtabs" role="tablist">
+                <button type="button" class="wc-subtab active" data-sub-group="ig" data-sub-idx="0">Live Scanner (BTDC)</button>
+                <button type="button" class="wc-subtab" data-sub-group="ig" data-sub-idx="1">Variasi Pabrikan &amp; Pitfall</button>
+              </div>
+
+              <div class="wc-subpanel active" data-sub-panel="ig-0">
+                <div class="wc-ref-list">
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-green">Idle Hangat (AC OFF)</span><span class="ref-val">6° – 12° BTDC</span></div><p>Bergerak dinamis oleh ECU untuk menjaga kestabilan RPM idle.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">Cranking / Saat Starter</span><span class="ref-val">0° – 5° BTDC</span></div><p>Mundur mendekati TMA agar piston tidak tendang balik saat putaran rendah.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-green">Cruise Kecepatan Konstan</span><span class="ref-val">25° – 38° BTDC</span></div><p>Timing dimajukan maksimal untuk mengejar efisiensi termal saat beban ringan.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-gold">WOT / Gas Penuh (N/A)</span><span class="ref-val">22° – 32° BTDC</span></div><p>Timing optimal mendekati MBT tanpa memicu knocking.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-red">WOT / Gas Penuh (Turbo)</span><span class="ref-val">10° – 18° BTDC</span></div><p>Jauh lebih mundur dibanding mesin N/A untuk menahan tekanan &amp; suhu boost tinggi.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-gold">Koreksi Knock Sensor Retard</span><span class="ref-val">-2° s/d -10°</span></div><p>Jika sering muncul angka minus saat akselerasi: cek oktan BBM atau kerak piston.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">Camshaft VVT-i Saat Idle</span><span class="ref-val">0° Cam Advance</span></div><p>Harus kembali ke 0° penuh; jika nyangkut di 15° mesin akan pincang atau mati.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">Deceleration (Lepas Gas)</span><span class="ref-val">15° – 25° BTDC</span></div><p>Disesuaikan ECU untuk kehalusan engine brake &amp; transisi fuel cut.</p></div>
+                </div>
+              </div>
+
+              <div class="wc-subpanel" data-sub-panel="ig-1">
+                <div class="wc-ref-list">
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">Toyota / Daihatsu Smart COP</span><span class="ref-val">4-Pin (+12V, IGT, IGF, GND)</span></div><p>Jika sinyal umpan balik IGF tidak diterima ECU setelah pemantikan, injektor akan diputus (cut-off).</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-green">Honda i-VTEC COP</span><span class="ref-val">3-Pin (+12V, Pulse, GND)</span></div><p>Igniter menyatu di kepala koil. Busi celah terlalu lebar mempercepat jebolnya transistor koil.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-gold">Nissan Direct Ignition</span><span class="ref-val">3-Pin (+12V, Signal, GND)</span></div><p>Sensitif terhadap rembesan oli seal cover busi yang menyebabkan loncatan api ke blok.</p></div>
+                  <div class="wc-ref-item"><div class="wc-ref-top"><span class="ref-name c-blue">Suzuki Dual-Spark / Waste Spark</span><span class="ref-val">1 Koil 2 Silinder</span></div><p>Jika kabel busi atau koil lemah, dua silinder berpasangan akan langsung kehilangan tenaga.</p></div>
+                </div>
+                <div class="wc-pitfall">
+                  <strong>[PITFALL FATAL PENGAPIAN MESIN TURBO vs N/A]</strong>
+                  <p>
+                    Jangan menyamakan target angka ignition advance mesin Turbo (10–18° BTDC) dengan mesin
+                    Naturally Aspirated (24–32° BTDC) atau menambah dwell melebihi 4.5 ms terus-menerus.
+                    Over-advance di mesin turbo memicu detonasi destruktif, sementara dwell berlebih membakar koil.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer SOP Golden Rule Banner -->
+      <div class="wc-sop-banner" role="note">
+        <Icon name="alert-triangle" size={18} />
+        <div>
+          <strong>[SOP BENGKEL RESMI — ANTI-GENERALISASI SPESIFIKASI]</strong>
+          <span>
+            Tidak ada "One Size Fits All". Seluruh angka di kalkulator ini adalah benchmark arsitektur umum.
+            Wajib verifikasi spesifikasi toleransi di Factory Service Manual (FSM) kode mesin spesifik sebelum eksekusi perbaikan!
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .wc-shell {
+    padding: 1.5rem;
+    border: 1px solid rgba(59, 130, 246, 0.25);
+    background: var(--bg-2);
+  }
+  .wc-header {
+    padding-bottom: 1.15rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1.1rem;
+  }
+  .wc-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.7rem;
+    border-radius: 6px;
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: var(--green);
+    font-family: var(--font-head);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+  }
+  .wc-title {
+    margin: 0.65rem 0 0.35rem;
+    font-size: clamp(1.35rem, 2.4vw, 1.8rem);
+    color: var(--text-1);
+  }
+  .wc-subtitle {
+    margin: 0;
+    color: var(--text-2);
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  /* Tabs */
+  .wc-tabs {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin-bottom: 1.25rem;
+  }
+  .wc-tab {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    padding: 0.6rem 0.5rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-3);
+    border: 1px solid rgba(59, 130, 246, 0.22);
+    color: var(--text-2);
+    font-family: var(--font-head);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--ease), border-color var(--ease), color var(--ease);
+    white-space: nowrap;
+  }
+  .wc-tab:hover {
+    background: var(--bg-4);
+    color: var(--text-1);
+    border-color: rgba(59, 130, 246, 0.5);
+  }
+  .wc-tab.active {
+    background: rgba(34, 197, 94, 0.18);
+    border-color: var(--green);
+    color: var(--text-1);
+    box-shadow: inset 0 -2px 0 var(--green);
+  }
+
+  /* Panels */
+  .wc-panel { display: none; }
+  .wc-panel.active { display: block; }
+  .wc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    gap: 1.25rem;
+    align-items: start;
+  }
+  .wc-block-label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--blue-lt);
+    margin-bottom: 0.65rem;
+  }
+
+  /* Radio Pills */
+  .wc-radio-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+  }
+  .wc-radio-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 999px;
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    font-size: 0.83rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .wc-radio-pill:has(input:checked) {
+    background: rgba(59, 130, 246, 0.16);
+    border-color: var(--blue);
+    color: var(--text-1);
+  }
+  .wc-radio-pill input {
+    accent-color: var(--green);
+    margin: 0;
+  }
+
+  /* Inputs */
+  .wc-inputs-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+  .wc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .wc-field.hidden { display: none; }
+  .wc-field label {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .wc-field input,
+  .wc-field select {
+    width: 100%;
+    padding: 0.58rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-1);
+    border: 1px solid rgba(59, 130, 246, 0.28);
+    color: var(--text-1);
+    font-family: var(--font-body);
+    font-size: 0.92rem;
+    font-weight: 600;
+  }
+  .wc-field input:focus,
+  .wc-field select:focus {
+    outline: 2px solid var(--blue);
+    outline-offset: 1px;
+  }
+  .wc-input-unit {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .wc-input-unit input {
+    padding-right: 3.8rem;
+  }
+  .wc-unit {
+    position: absolute;
+    right: 0.7rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--blue-lt);
+    pointer-events: none;
+  }
+  .wc-readonly-val {
+    padding: 0.58rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: rgba(59, 130, 246, 0.08);
+    border: 1px solid rgba(59, 130, 246, 0.22);
+    color: var(--text-1);
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  /* Result Box */
+  .wc-result-box {
+    background: var(--bg-1);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    border-radius: var(--radius);
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+  .wc-result-head {
+    font-family: var(--font-head);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: var(--blue-lt);
+    margin-bottom: 0.7rem;
+  }
+  .wc-kv-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem 1rem;
+  }
+  .wc-kv {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+  .wc-kv span {
+    font-size: 0.77rem;
+    color: var(--text-3);
+  }
+  .wc-kv strong {
+    font-family: var(--font-head);
+    font-size: 0.98rem;
+    color: var(--text-1);
+  }
+  .wc-fuse-line {
+    margin-top: 0.8rem;
+    padding-top: 0.7rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.87rem;
+    color: var(--text-2);
+  }
+  .text-green { color: var(--green); }
+
+  .wc-verdict {
+    margin-top: 0.8rem;
+    padding: 0.65rem 0.8rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    font-weight: 600;
+    line-height: 1.45;
+    border: 1px solid transparent;
+  }
+  .wc-verdict.is-ok {
+    background: rgba(34, 197, 94, 0.12);
+    border-color: rgba(34, 197, 94, 0.35);
+    color: #86efac;
+  }
+  .wc-verdict.is-warn {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.38);
+    color: #fcd34d;
+  }
+  .wc-verdict.is-bad {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(239, 68, 68, 0.42);
+    color: #fca5a5;
+  }
+
+  /* Presets */
+  .wc-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+  }
+  .wc-chip {
+    padding: 0.38rem 0.68rem;
+    border-radius: 999px;
+    background: var(--bg-3);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: var(--text-2);
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--ease), color var(--ease), border-color var(--ease);
+  }
+  .wc-chip:hover {
+    background: rgba(34, 197, 94, 0.15);
+    border-color: var(--green);
+    color: var(--text-1);
+  }
+  .wc-presets-col {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .wc-preset-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    padding: 0.58rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    color: var(--text-1);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+  .wc-preset-row:hover {
+    background: var(--bg-4);
+    border-color: var(--blue);
+  }
+  .wc-preset-row small {
+    color: var(--blue-lt);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* Reference Panels & Subtabs */
+  .wc-ref-box {
+    background: var(--bg-1);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem;
+  }
+  .wc-ref-title {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 0.75rem;
+  }
+  .wc-subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.85rem;
+    padding-bottom: 0.65rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .wc-subtab {
+    padding: 0.38rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-3);
+    border: 1px solid var(--border);
+    color: var(--text-2);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .wc-subtab.active {
+    background: rgba(59, 130, 246, 0.2);
+    border-color: var(--blue);
+    color: var(--text-1);
+  }
+  .wc-subpanel { display: none; }
+  .wc-subpanel.active { display: block; }
+  .wc-sub-note {
+    font-size: 0.8rem;
+    color: var(--text-3);
+    margin: 0 0 0.65rem;
+  }
+
+  .wc-ref-list {
+    display: grid;
+    gap: 0.55rem;
+    max-height: 430px;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+  }
+  .wc-ref-item {
+    padding: 0.55rem 0.7rem;
+    border-radius: var(--radius-sm);
+    background: rgba(10, 30, 53, 0.55);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+  }
+  .wc-ref-item.is-active {
+    border-color: var(--green);
+    background: rgba(34, 197, 94, 0.12);
+  }
+  .wc-ref-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 0.2rem;
+  }
+  .ref-name {
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+  .c-blue { color: var(--blue-lt); }
+  .c-green { color: var(--green); }
+  .c-gold { color: var(--gold); }
+  .c-red { color: #f87171; }
+  .ref-val {
+    font-family: var(--font-head);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-1);
+  }
+  .wc-ref-item p {
+    margin: 0;
+    font-size: 0.79rem;
+    color: var(--text-2);
+    line-height: 1.45;
+  }
+
+  .wc-pitfall {
+    margin-top: 0.85rem;
+    padding: 0.75rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    font-size: 0.8rem;
+    color: #fecaca;
+    line-height: 1.5;
+  }
+  .wc-pitfall strong {
+    display: block;
+    color: #f87171;
+    margin-bottom: 0.25rem;
+  }
+  .wc-pitfall p { margin: 0; }
+
+  /* SOP Banner */
+  .wc-sop-banner {
+    margin-top: 1.25rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius-sm);
+    background: rgba(245, 158, 11, 0.08);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    color: #fde68a;
+    font-size: 0.84rem;
+    line-height: 1.5;
+  }
+  .wc-sop-banner :global(svg) {
+    color: var(--gold);
+    flex-shrink: 0;
+    margin-top: 0.15rem;
+  }
+  .wc-sop-banner strong {
+    display: block;
+    color: var(--gold);
+    font-size: 0.82rem;
+    margin-bottom: 0.15rem;
+  }
+
+  @media (max-width: 1120px) {
+    .wc-tabs {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 900px) {
+    .wc-grid {
+      grid-template-columns: 1fr;
+    }
+    .wc-tabs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 560px) {
+    .wc-shell { padding: 1rem; }
+    .wc-inputs-2,
+    .wc-kv-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  function initWorkshopCalculator() {
+    const root = document.getElementById('kalkulator-bengkel');
+    if (!root || root.dataset.init === '1') return;
+    root.dataset.init = '1';
+
+    const tabs = root.querySelectorAll<HTMLButtonElement>('[data-wc-tab]');
+    const panels = root.querySelectorAll<HTMLElement>('[data-wc-panel]');
+
+    tabs.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = btn.dataset.wcTab;
+        tabs.forEach((t) => {
+          const on = t.dataset.wcTab === idx;
+          t.classList.toggle('active', on);
+          t.setAttribute('aria-selected', on ? 'true' : 'false');
+        });
+        panels.forEach((p) => {
+          p.classList.toggle('active', p.dataset.wcPanel === idx);
+        });
+      });
+    });
+
+    // Sub-tabs (Tab 2, 3, 4, 7)
+    root.querySelectorAll<HTMLButtonElement>('[data-sub-group]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const grp = btn.dataset.subGroup;
+        const idx = btn.dataset.subIdx;
+        root.querySelectorAll<HTMLButtonElement>(`[data-sub-group="${grp}"]`).forEach((b) => {
+          b.classList.toggle('active', b.dataset.subIdx === idx);
+        });
+        root.querySelectorAll<HTMLElement>(`[data-sub-panel^="${grp}-"]`).forEach((p) => {
+          p.classList.toggle('active', p.dataset.subPanel === `${grp}-${idx}`);
+        });
+      });
+    });
+
+    // Helper
+    const num = (id: string, fallback = 0): number => {
+      const el = document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null;
+      if (!el) return fallback;
+      const v = parseFloat(el.value);
+      return Number.isFinite(v) ? v : fallback;
+    };
+    const setText = (id: string, txt: string) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = txt;
+    };
+    const setVerdict = (id: string, cls: 'is-ok' | 'is-warn' | 'is-bad', txt: string) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = `wc-verdict ${cls}`;
+      el.textContent = txt;
+    };
+
+    // ==================== 0. OHM & DAYA ====================
+    let ohmV = 12.6, ohmI = 0.93, ohmR = 13.5, ohmP = 11.76;
+    const ohmInA = document.getElementById('ohm-input-a') as HTMLInputElement | null;
+    const ohmInB = document.getElementById('ohm-input-b') as HTMLInputElement | null;
+
+    const getOhmMode = () => {
+      const checked = root.querySelector<HTMLInputElement>('input[name="ohm-mode"]:checked');
+      return checked ? parseInt(checked.value, 10) : 0;
+    };
+
+    const syncOhmLabels = (mode: number, loadValues: boolean) => {
+      if (!ohmInA || !ohmInB) return;
+      if (mode === 0) {
+        setText('ohm-label-a', 'Arus Listrik (I) — Ampere');
+        setText('ohm-unit-a', 'A');
+        setText('ohm-label-b', 'Tahanan Beban (R) — Ohm');
+        setText('ohm-unit-b', 'Ω');
+        if (loadValues) {
+          ohmInA.value = ohmI.toFixed(2);
+          ohmInB.value = ohmR.toFixed(2);
+        }
+      } else if (mode === 1) {
+        setText('ohm-label-a', 'Tegangan Sumber (V) — Volt');
+        setText('ohm-unit-a', 'V');
+        setText('ohm-label-b', 'Tahanan Beban (R) — Ohm');
+        setText('ohm-unit-b', 'Ω');
+        if (loadValues) {
+          ohmInA.value = ohmV.toFixed(2);
+          ohmInB.value = ohmR.toFixed(2);
+        }
+      } else if (mode === 2) {
+        setText('ohm-label-a', 'Tegangan Sumber (V) — Volt');
+        setText('ohm-unit-a', 'V');
+        setText('ohm-label-b', 'Arus Beban (I) — Ampere');
+        setText('ohm-unit-b', 'A');
+        if (loadValues) {
+          ohmInA.value = ohmV.toFixed(2);
+          ohmInB.value = ohmI.toFixed(2);
+        }
+      } else {
+        setText('ohm-label-a', 'Tegangan Sumber (V) — Volt');
+        setText('ohm-unit-a', 'V');
+        setText('ohm-label-b', 'Daya Beban (P) — Watt');
+        setText('ohm-unit-b', 'W');
+        if (loadValues) {
+          ohmInA.value = ohmV.toFixed(2);
+          ohmInB.value = ohmP.toFixed(2);
+        }
+      }
+    };
+
+    const calcOhm = () => {
+      if (!ohmInA || !ohmInB) return;
+      const mode = getOhmMode();
+      const a = Math.max(0, parseFloat(ohmInA.value) || 0);
+      const b = Math.max(0, parseFloat(ohmInB.value) || 0);
+      if (mode === 0) {
+        ohmI = a; ohmR = b;
+        ohmV = ohmI * ohmR;
+        ohmP = ohmV * ohmI;
+      } else if (mode === 1) {
+        ohmV = a; ohmR = b;
+        ohmI = ohmR > 0.0001 ? ohmV / ohmR : 0;
+        ohmP = ohmV * ohmI;
+      } else if (mode === 2) {
+        ohmV = a; ohmI = b;
+        ohmR = ohmI > 0.0001 ? ohmV / ohmI : 0;
+        ohmP = ohmV * ohmI;
+      } else {
+        ohmV = a; ohmP = b;
+        if (ohmV > 0.0001) {
+          ohmI = ohmP / ohmV;
+          ohmR = (ohmV * ohmV) / (ohmP > 0.0001 ? ohmP : 1);
+        } else {
+          ohmI = 0; ohmR = 0;
+        }
+      }
+
+      setText('ohm-out-v', `${ohmV.toFixed(2)} Volt`);
+      setText('ohm-out-r', `${ohmR.toFixed(2)} Ohm`);
+      setText('ohm-out-i', `${ohmI.toFixed(2)} A (${Math.round(ohmI * 1000)} mA)`);
+      setText('ohm-out-p', `${ohmP.toFixed(2)} Watt`);
+
+      const recFuse = ohmI * 1.35;
+      let fuseTxt = '30A (Hijau)';
+      if (recFuse <= 5) fuseTxt = '5A (Coklat)';
+      else if (recFuse <= 7.5) fuseTxt = '7.5A (Coklat Tua)';
+      else if (recFuse <= 10) fuseTxt = '10A (Merah)';
+      else if (recFuse <= 15) fuseTxt = '15A (Biru)';
+      else if (recFuse <= 20) fuseTxt = '20A (Kuning)';
+      else if (recFuse <= 25) fuseTxt = '25A (Bening)';
+      setText('ohm-out-fuse', `${recFuse.toFixed(1)} A → Sekring ${fuseTxt}`);
+    };
+
+    root.querySelectorAll<HTMLInputElement>('input[name="ohm-mode"]').forEach((r) => {
+      r.addEventListener('change', () => {
+        syncOhmLabels(getOhmMode(), true);
+        calcOhm();
+      });
+    });
+    ohmInA?.addEventListener('input', calcOhm);
+    ohmInB?.addEventListener('input', calcOhm);
+
+    root.querySelectorAll<HTMLButtonElement>('[data-ohm-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const parts = (btn.dataset.ohmPreset || '').split(',').map(Number);
+        const [m, a, b] = parts;
+        const radio = root.querySelector<HTMLInputElement>(`input[name="ohm-mode"][value="${m}"]`);
+        if (radio) radio.checked = true;
+        syncOhmLabels(m, false);
+        if (ohmInA) ohmInA.value = String(a);
+        if (ohmInB) ohmInB.value = String(b);
+        calcOhm();
+      });
+    });
+    calcOhm();
+
+    // ==================== 1. DROP VOLTAGE ====================
+    const mOhmPerM = [0.815, 2.06, 8.28, 20.9];
+    const dvAwgEl = document.getElementById('dv-awg') as HTMLSelectElement | null;
+    const dvLenWrap = document.getElementById('dv-len-wrap');
+    const dvResWrap = document.getElementById('dv-res-wrap');
+
+    const calcDropVoltage = () => {
+      const amps = Math.max(0, num('dv-amps', 15));
+      const awgIdx = parseInt(dvAwgEl?.value || '2', 10);
+      const isManual = awgIdx === 4;
+      dvLenWrap?.classList.toggle('hidden', isManual);
+      dvResWrap?.classList.toggle('hidden', !isManual);
+
+      const len = Math.max(0.05, num('dv-len', 2.0));
+      const manualRes = Math.max(0, num('dv-res', 0.08));
+      const totalRes = isManual ? manualRes : (mOhmPerM[awgIdx] || 8.28) * 0.001 * len;
+      const dropV = amps * totalRes;
+      const dropMv = dropV * 1000;
+      const lossW = amps * amps * totalRes;
+      const effV = Math.max(0, 12.6 - dropV);
+
+      setText('dv-out-mv', `${dropMv.toFixed(1)} mV (${dropV.toFixed(3)} V)`);
+      setText('dv-out-ohm', `${totalRes.toFixed(4)} Ohm`);
+      setText('dv-out-watt', `${lossW.toFixed(2)} Watt`);
+      setText('dv-out-eff', `${effV.toFixed(2)} V`);
+
+      if (dropMv <= 50) {
+        setVerdict('dv-verdict', 'is-ok', '[SANGAT BAIK] Sambungan bersih & kapasitas kabel memadai.');
+      } else if (dropMv <= 200) {
+        setVerdict('dv-verdict', 'is-warn', '[WASPADA] Ada resistansi berlebih / penampang kabel menipis.');
+      } else {
+        setVerdict('dv-verdict', 'is-bad', '[RUSAK / BAHAYA] Segera cek korosi, skun kendor, atau ganti kabel.');
+      }
+    };
+
+    ['dv-amps', 'dv-len', 'dv-res'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', calcDropVoltage);
+    });
+    dvAwgEl?.addEventListener('change', calcDropVoltage);
+    root.querySelectorAll<HTMLButtonElement>('[data-dv-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [a, mode, res] = (btn.dataset.dvPreset || '').split(',');
+        const aEl = document.getElementById('dv-amps') as HTMLInputElement | null;
+        const rEl = document.getElementById('dv-res') as HTMLInputElement | null;
+        if (aEl) aEl.value = a;
+        if (dvAwgEl) dvAwgEl.value = mode;
+        if (rEl) rEl.value = res;
+        calcDropVoltage();
+      });
+    });
+    calcDropVoltage();
+
+    // ==================== 2. TEKANAN & OLI ====================
+    const prBarEl = document.getElementById('pr-bar') as HTMLInputElement | null;
+    const prPsiEl = document.getElementById('pr-psi') as HTMLInputElement | null;
+
+    const renderPressure = (bar: number) => {
+      setText('pr-out-kpa', `${(bar * 100).toFixed(1)} kPa`);
+      setText('pr-out-kgcm2', `${(bar * 1.01972).toFixed(2)} kg/cm²`);
+      setText('pr-out-inhg', `${(bar * 29.530).toFixed(2)} inHg`);
+      setText('pr-out-mmhg', `${(bar * 750.06).toFixed(1)} mmHg`);
+
+      if (bar < -0.2) {
+        setVerdict('pr-status', 'is-ok', 'Area Vakum Intake Manifold (Normal Idle sekitar -0.60 s/d -0.75 Bar).');
+      } else if (bar <= 1.5) {
+        setVerdict('pr-status', 'is-ok', 'Area Oli Idle Panas, Vakum Rendah, atau Boost Turbo Ringan.');
+      } else if (bar <= 4.5) {
+        setVerdict('pr-status', 'is-ok', 'Area Fuel Rail EFI PFI (3.0–3.8 Bar) / Tekanan Oli Kerja (2.5–4.5 Bar).');
+      } else if (bar <= 35) {
+        setVerdict('pr-status', 'is-warn', 'Area Kompresi Silinder (Bensin 11–14 Bar, Diesel 24–32 Bar) / AC High Side.');
+      } else {
+        setVerdict('pr-status', 'is-bad', 'TEKANAN EKSTREM GDI / CRDI COMMON RAIL! Gunakan prosedur scanner aman.');
+      }
+    };
+
+    prBarEl?.addEventListener('input', () => {
+      const bar = Math.max(-1, parseFloat(prBarEl.value) || 0);
+      if (prPsiEl) prPsiEl.value = (bar * 14.5038).toFixed(2);
+      renderPressure(bar);
+    });
+    prPsiEl?.addEventListener('input', () => {
+      const psi = Math.max(-14.7, parseFloat(prPsiEl.value) || 0);
+      const bar = psi / 14.5038;
+      if (prBarEl) prBarEl.value = bar.toFixed(2);
+      renderPressure(bar);
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-pr-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const bar = parseFloat(btn.dataset.prPreset || '3.5');
+        if (prBarEl) prBarEl.value = String(bar);
+        if (prPsiEl) prPsiEl.value = (bar * 14.5038).toFixed(2);
+        renderPressure(bar);
+      });
+    });
+    renderPressure(3.5);
+
+    // ==================== 3. INJEKTOR & DURASI + ECT ====================
+    const calcInjector = () => {
+      const cc = Math.max(10, num('inj-cc', 210));
+      const cyl = Math.max(1, Math.min(12, Math.round(num('inj-cyl', 4))));
+      const rpm = Math.max(100, num('inj-rpm', 3000));
+      const pw = Math.max(0, num('inj-pw', 8.5));
+      const bsfc = Math.max(0.3, num('inj-bsfc', 0.50));
+
+      const lbHr = cc / 10.5;
+      const litHr = (cc * 60) / 1000;
+      const hp = (lbHr / bsfc) * 0.80 * cyl;
+      const cycleMs = rpm > 100 ? 120000 / rpm : 120;
+      const idc = Math.min(100, (pw / cycleMs) * 100);
+
+      setText('inj-out-flow', `${lbHr.toFixed(2)} lb/hr (${litHr.toFixed(2)} L/jam)`);
+      setText('inj-out-hp', `${hp.toFixed(1)} HP`);
+      setText('inj-out-cycle', `${cycleMs.toFixed(2)} ms`);
+      setText('inj-out-idc', `${idc.toFixed(1)}%`);
+
+      if (idc <= 75) {
+        setVerdict('inj-verdict', 'is-ok', '[AMAN] Kapasitas semprotan injektor masih sangat ideal.');
+      } else if (idc <= 85) {
+        setVerdict('inj-verdict', 'is-warn', '[BATAS MAKSIMAL] Mendekati limit kerja aman harian injektor (85%).');
+      } else {
+        setVerdict('inj-verdict', 'is-bad', '[BAHAYA OVERLOAD] Risiko injektor macet / lean berbahaya pada RPM tinggi!');
+      }
+    };
+
+    ['inj-cc', 'inj-cyl', 'inj-rpm', 'inj-pw', 'inj-bsfc'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', calcInjector);
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-inj-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [cc, cyl] = (btn.dataset.injPreset || '').split(',');
+        const ccEl = document.getElementById('inj-cc') as HTMLInputElement | null;
+        const cylEl = document.getElementById('inj-cyl') as HTMLInputElement | null;
+        if (ccEl) ccEl.value = cc;
+        if (cylEl) cylEl.value = cyl;
+        calcInjector();
+      });
+    });
+    calcInjector();
+
+    const calcEct = () => {
+      const c = num('ect-c', 90);
+      const f = (c * 9) / 5 + 32;
+      const k = c + 273.15;
+      setText('ect-out-fk', `${f.toFixed(1)} °F | ${k.toFixed(1)} K`);
+      let stage = 2;
+      if (c < 20) stage = 0;
+      else if (c < 70) stage = 1;
+      else if (c <= 95) stage = 2;
+      else if (c < 105) stage = 3;
+      else stage = 4;
+
+      root.querySelectorAll<HTMLElement>('[data-ect-stage]').forEach((el) => {
+        el.classList.toggle('is-active', Number(el.dataset.ectStage) === stage);
+      });
+    };
+    document.getElementById('ect-c')?.addEventListener('input', calcEct);
+    calcEct();
+
+    // ==================== 4. KOMPRESI & BOCOR ====================
+    const calcCompression = () => {
+      const bore = Math.max(10, num('cr-bore', 72.5));
+      const stroke = Math.max(10, num('cr-stroke', 80.5));
+      const cyl = Math.max(1, Math.min(12, Math.round(num('cr-cyl', 4))));
+      const vc = Math.max(1, num('cr-vc', 31.6));
+      const gasket = Math.max(0, num('cr-gasket', 0.8));
+      const deck = num('cr-deck', 0.2);
+
+      const rCm = bore * 0.05;
+      const area = Math.PI * rCm * rCm;
+      const vd = area * (stroke * 0.1);
+      const vGasket = area * (gasket * 0.1);
+      const vDeck = area * (deck * 0.1);
+      const vClear = Math.max(0.5, vc + vGasket + vDeck);
+      const vTotal = vd + vClear;
+      const cr = vTotal / vClear;
+      const totalCc = vd * cyl;
+      const bs = stroke > 0 ? bore / stroke : 1;
+
+      let charTxt = 'Square';
+      if (bs > 1.05) charTxt = 'Over-Square';
+      else if (bs < 0.95) charTxt = 'Under-Square';
+
+      setText('cr-out-ratio', `${cr.toFixed(2)} : 1`);
+      setText('cr-out-cc', `${totalCc.toFixed(1)} cc`);
+      setText('cr-out-vol', `${vd.toFixed(1)} cc / ${vClear.toFixed(1)} cc`);
+      setText('cr-out-char', `${bs.toFixed(2)} (${charTxt})`);
+
+      if (cr < 9.5) {
+        setVerdict('cr-ron', 'is-ok', 'Rekomendasi BBM: RON 90 (Pertalite / Subsidi) — Kompresi rendah (< 9.5 : 1).');
+      } else if (cr <= 10.5) {
+        setVerdict('cr-ron', 'is-ok', 'Rekomendasi BBM: RON 92 (Pertamax) — Kompresi harian (9.5 – 10.5 : 1).');
+      } else if (cr <= 11.5) {
+        setVerdict('cr-ron', 'is-warn', 'Rekomendasi BBM: RON 95 (Pertamax Green / Plus) — Kompresi tinggi (10.5 – 11.5 : 1).');
+      } else {
+        setVerdict('cr-ron', 'is-bad', 'Rekomendasi BBM: RON 98+ (Pertamax Turbo) — Kompresi sangat tinggi (> 11.5 : 1), rawan ngelitik!');
+      }
+    };
+
+    ['cr-bore', 'cr-stroke', 'cr-cyl', 'cr-vc', 'cr-gasket', 'cr-deck'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', calcCompression);
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-cr-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const vals = (btn.dataset.crPreset || '').split(',');
+        const ids = ['cr-bore', 'cr-stroke', 'cr-cyl', 'cr-vc', 'cr-gasket', 'cr-deck'];
+        ids.forEach((id, i) => {
+          const el = document.getElementById(id) as HTMLInputElement | null;
+          if (el && vals[i] !== undefined) el.value = vals[i];
+        });
+        calcCompression();
+      });
+    });
+    calcCompression();
+
+    // ==================== 5. LAMBDA & AFR + FUEL TRIM ====================
+    const stoichTable = [14.7, 14.04, 9.76, 14.5, 15.5];
+    const laFuelEl = document.getElementById('la-fuel') as HTMLSelectElement | null;
+    const laLambdaEl = document.getElementById('la-lambda') as HTMLInputElement | null;
+    const laAfrEl = document.getElementById('la-afr') as HTMLInputElement | null;
+
+    const getStoich = () => stoichTable[parseInt(laFuelEl?.value || '0', 10)] || 14.7;
+    const renderLambdaStatus = (lam: number) => {
+      let msg = `Stoikiometri Ideal (λ = ${lam.toFixed(2)})`;
+      if (lam < 0.85) msg = `Sangat Kaya / WOT Power (λ = ${lam.toFixed(2)})`;
+      else if (lam <= 0.96) msg = `Kaya / Akselerasi (λ = ${lam.toFixed(2)})`;
+      else if (lam <= 1.03) msg = `Stoikiometri Ideal (λ = ${lam.toFixed(2)})`;
+      else if (lam <= 1.15) msg = `Kurus / Ekonomis (λ = ${lam.toFixed(2)})`;
+      else msg = `Sangat Kurus / Bahaya Knock (λ = ${lam.toFixed(2)})`;
+      setText('la-mix-status', msg);
+    };
+
+    laLambdaEl?.addEventListener('input', () => {
+      const lam = Math.max(0.4, parseFloat(laLambdaEl.value) || 1.0);
+      if (laAfrEl) laAfrEl.value = (lam * getStoich()).toFixed(2);
+      renderLambdaStatus(lam);
+    });
+    laAfrEl?.addEventListener('input', () => {
+      const afr = Math.max(3, parseFloat(laAfrEl.value) || 14.7);
+      const lam = afr / getStoich();
+      if (laLambdaEl) laLambdaEl.value = lam.toFixed(2);
+      renderLambdaStatus(lam);
+    });
+    laFuelEl?.addEventListener('change', () => {
+      const lam = Math.max(0.4, parseFloat(laLambdaEl?.value || '1.0') || 1.0);
+      if (laAfrEl) laAfrEl.value = (lam * getStoich()).toFixed(2);
+      renderLambdaStatus(lam);
+    });
+
+    const calcFuelTrim = () => {
+      const stft = num('la-stft', 1.5);
+      const ltft = num('la-ltft', 3.2);
+      const total = stft + ltft;
+      const absTot = Math.abs(total);
+      const sign = total > 0 ? '+' : '';
+      setText('la-out-total', `${sign}${total.toFixed(1)}%`);
+
+      if (total > 5) setText('la-out-dir', 'ECU Menambah Bensin (Indikasi Lean)');
+      else if (total < -5) setText('la-out-dir', 'ECU Mengurangi Bensin (Indikasi Rich)');
+      else setText('la-out-dir', 'Normal / Seimbang');
+
+      if (absTot <= 5) {
+        setVerdict('la-verdict', 'is-ok', 'SANGAT NORMAL — Sistem bahan bakar & udara presisi.');
+      } else if (absTot <= 10) {
+        setVerdict('la-verdict', 'is-ok', 'NORMAL TOLERANSI — Masih dalam batas kompensasi sehat ECU.');
+      } else if (absTot <= 15) {
+        setVerdict('la-verdict', 'is-warn', 'WASPADA — Mulai terjadi penyimpangan campuran; bersihkan MAF/throttle atau cek tekanan bensin.');
+      } else if (total > 15) {
+        setVerdict('la-verdict', 'is-bad', 'DTC P0171 POTENSI (System Too Lean) — Cek vacuum leak intake, MAF kotor, atau fuel pump lemah!');
+      } else {
+        setVerdict('la-verdict', 'is-bad', 'DTC P0172 POTENSI (System Too Rich) — Cek injektor bocor, regulator bensin, atau filter udara mampet!');
+      }
+    };
+
+    ['la-stft', 'la-ltft'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', calcFuelTrim);
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-la-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [st, lt] = (btn.dataset.laPreset || '').split(',');
+        const stEl = document.getElementById('la-stft') as HTMLInputElement | null;
+        const ltEl = document.getElementById('la-ltft') as HTMLInputElement | null;
+        if (stEl) stEl.value = st;
+        if (ltEl) ltEl.value = lt;
+        calcFuelTrim();
+      });
+    });
+    renderLambdaStatus(1.0);
+    calcFuelTrim();
+
+    // ==================== 6. VISKOSITAS & OLI ====================
+    const oilBase100 = [7.2, 8.4, 10.5, 14.2, 19.1];
+    const calcOil = () => {
+      const grade = parseInt((document.getElementById('oil-grade') as HTMLSelectElement | null)?.value || '1', 10);
+      const tempC = Math.max(10, Math.min(160, num('oil-temp', 100)));
+      const dilution = Math.max(0, Math.min(30, num('oil-dilution', 0)));
+
+      const base = oilBase100[grade] || 8.4;
+      const tempRatio = Math.max(0.4, 1 + (100 - tempC) * 0.032);
+      const actVisc = Math.max(1, base * tempRatio * (1 - dilution * 0.035));
+      const flashPt = 225 - dilution * 6.5;
+
+      setText('oil-out-visc', `${actVisc.toFixed(2)} cSt`);
+      setText('oil-out-flash', `${flashPt.toFixed(1)} °C`);
+
+      if (dilution >= 10) {
+        setVerdict('oil-verdict', 'is-bad', '[CRITICAL] Oli tercemar BBM parah! Lapisan pelindung rusak — ganti oli segera & cek injektor/ring.');
+      } else if (dilution >= 5) {
+        setVerdict('oil-verdict', 'is-warn', '[PERHATIAN] Terindikasi fuel dilution — periksa bau bensin di dipstick dan evaluasi jarak tempuh pendek.');
+      } else {
+        setVerdict('oil-verdict', 'is-ok', '[OK] Viskositas lapisan oli masih dalam batas perlindungan aman.');
+      }
+    };
+
+    ['oil-grade', 'oil-app', 'oil-temp', 'oil-dilution'].forEach((id) => {
+      const el = document.getElementById(id);
+      el?.addEventListener('input', calcOil);
+      el?.addEventListener('change', calcOil);
+    });
+    calcOil();
+
+    // ==================== 7. TIMING & DWELL ====================
+    const calcIgnition = () => {
+      const rpm = Math.max(100, num('ig-rpm', 800));
+      const dwell = Math.max(0.1, num('ig-dwell', 2.8));
+      const batt = Math.max(5, num('ig-batt', 14.0));
+      const lMh = Math.max(0.2, num('ig-ind', 3.5));
+      const res = Math.max(0.05, num('ig-res', 0.55));
+
+      const degPerMs = (rpm * 360) / 60000;
+      const dwellDeg = dwell * degPerMs;
+      const cycle4Ms = rpm > 50 ? 120000 / rpm : 1200;
+      const dutyPct = Math.min(100, (dwell / cycle4Ms) * 100);
+      const tauSec = (lMh * 0.001) / res;
+      const maxSteady = batt / res;
+      const iPeak = Math.min(7.5, maxSteady * (1 - Math.exp(-(dwell * 0.001) / Math.max(0.0001, tauSec))));
+      const sparkMj = 0.5 * (lMh * 0.001) * iPeak * iPeak * 1000;
+
+      setText('ig-out-deg', `${dwellDeg.toFixed(2)}° CA`);
+      setText('ig-out-duty', `${dutyPct.toFixed(2)}%`);
+      setText('ig-out-ipeak', `${iPeak.toFixed(2)} A`);
+      setText('ig-out-mj', `${sparkMj.toFixed(1)} mJ`);
+
+      if (dwell < 1.8 && batt > 12) {
+        setVerdict('ig-verdict', 'is-warn', '[UNDERCHARGED] Waktu pengisian singkat — percikan berisiko lemah / misfire saat akselerasi.');
+      } else if (dwell <= 3.5) {
+        setVerdict('ig-verdict', 'is-ok', '[SANGAT NORMAL] Saturasi koil optimal & aman bagi driver igniter.');
+      } else if (dwell <= 4.5) {
+        setVerdict('ig-verdict', 'is-warn', '[WASPADA] Durasi pengisian cukup panjang — pantau suhu kepala koil saat idle lama.');
+      } else {
+        setVerdict('ig-verdict', 'is-bad', '[BAHAYA OVERHEAT] Dwell terlalu tinggi (>4.5 ms) — risiko koil / igniter ECU terbakar!');
+      }
+    };
+
+    ['ig-rpm', 'ig-dwell', 'ig-batt', 'ig-ind', 'ig-res'].forEach((id) => {
+      document.getElementById(id)?.addEventListener('input', calcIgnition);
+    });
+    root.querySelectorAll<HTMLButtonElement>('[data-ig-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const [dw, v, l, r] = (btn.dataset.igPreset || '').split(',');
+        const dwEl = document.getElementById('ig-dwell') as HTMLInputElement | null;
+        const vEl = document.getElementById('ig-batt') as HTMLInputElement | null;
+        const lEl = document.getElementById('ig-ind') as HTMLInputElement | null;
+        const rEl = document.getElementById('ig-res') as HTMLInputElement | null;
+        if (dwEl) dwEl.value = dw;
+        if (vEl) vEl.value = v;
+        if (lEl) lEl.value = l;
+        if (rEl) rEl.value = r;
+        calcIgnition();
+      });
+    });
+    calcIgnition();
+  }
+
+  document.addEventListener('astro:page-load', initWorkshopCalculator);
+  if (document.readyState !== 'loading') {
+    initWorkshopCalculator();
+  }
+</script>
+
