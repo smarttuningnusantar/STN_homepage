@@ -111,10 +111,23 @@ const quickWaUrl = buildWhatsAppUrl(
     <>
       <script async src={`https://www.googletagmanager.com/gtag/js?id=${site.gaMeasurementId}`} />
       <script is:inline define:vars={{ gaId: site.gaMeasurementId }}>
-        window.dataLayer = window.dataLayer || [];
-        function gtag(){dataLayer.push(arguments);}
-        gtag('js', new Date());
-        gtag('config', gaId);
+        (function () {
+          if (window.__stnGaInit) return;
+          window.__stnGaInit = true;
+          window.dataLayer = window.dataLayer || [];
+          window.gtag = function () {
+            window.dataLayer.push(arguments);
+          };
+          window.gtag('js', new Date());
+          window.gtag('config', gaId, { send_page_view: false });
+          document.addEventListener('astro:page-load', function () {
+            window.gtag('event', 'page_view', {
+              page_title: document.title,
+              page_location: window.location.href,
+              page_path: window.location.pathname,
+            });
+          });
+        })();
       </script>
     </>
   )}

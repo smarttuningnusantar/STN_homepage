@@ -11,7 +11,7 @@ export const site = {
   logo: '/images/logo-stn.webp',
   ogImage: '/images/og-stn-banner.jpg',
   googleSiteVerification: 'b20axJulQkwmP8K0hr4BL89TQLWanItgWGJ4RzwvazM',
-  gaMeasurementId: '' as string,
+  gaMeasurementId: 'G-3RVYRBXER5' as string,
   cloudflareBeaconToken: '' as string,
   sameAs: [] as string[],
   legalitas: {
