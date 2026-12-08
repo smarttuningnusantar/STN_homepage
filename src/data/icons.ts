@@ -36,5 +36,7 @@ export type IconName =
   | 'locate'
   | 'wrench'
   | 'alert-triangle'
-  | 'zoom-in';
+  | 'zoom-in'
+  | 'maximize'
+  | 'refresh';
 

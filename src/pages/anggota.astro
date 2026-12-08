@@ -53,8 +53,30 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
         <h2 class="section-title">Peta Sebaran <span class="text-accent">Bengkel Anggota</span></h2>
         <div class="title-bar center"></div>
         <p class="section-desc">
-          Klik titik lokasi untuk melihat detail bengkel, nomor kontak, dan rute Google Maps.
+          Pilih wilayah atau klik klaster peta untuk meninjau jaringan bengkel anggota Yayasan STN,
+          cek tampilan satelit, dan buka rute Google Maps.
         </p>
+      </div>
+
+      <div class="region-bar" role="tablist" aria-label="Filter wilayah bengkel">
+        <button type="button" class="region-btn active" data-region="all" role="tab" aria-selected="true">
+          Semua Indonesia <span class="reg-cnt" data-reg-count="all">{anggotaData.length}</span>
+        </button>
+        <button type="button" class="region-btn" data-region="jabar" role="tab" aria-selected="false">
+          Jawa Barat <span class="reg-cnt" data-reg-count="jabar">0</span>
+        </button>
+        <button type="button" class="region-btn" data-region="jabodetabek" role="tab" aria-selected="false">
+          Jabodetabek &amp; Banten <span class="reg-cnt" data-reg-count="jabodetabek">0</span>
+        </button>
+        <button type="button" class="region-btn" data-region="jateng-jatim" role="tab" aria-selected="false">
+          Jateng &amp; Jatim <span class="reg-cnt" data-reg-count="jateng-jatim">0</span>
+        </button>
+        <button type="button" class="region-btn" data-region="sumatera" role="tab" aria-selected="false">
+          Sumatera <span class="reg-cnt" data-reg-count="sumatera">0</span>
+        </button>
+        <button type="button" class="region-btn" data-region="lainnya" role="tab" aria-selected="false">
+          Luar Jawa-Sumatera <span class="reg-cnt" data-reg-count="lainnya">0</span>
+        </button>
       </div>
 
       <div class="nearest-box" id="nearestBox" hidden aria-live="polite">
@@ -67,12 +89,71 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
         <div class="nearest-grid" id="nearestList"></div>
       </div>
 
-      <div class="map-wrap">
-        <div id="stnMap" aria-label="Peta sebaran bengkel anggota STN"></div>
-        <div class="map-legend">
-          <span class="map-legend-dot" aria-hidden="true"></span>
-          <span>Lokasi Bengkel Terpetakan</span>
-          <span class="map-legend-count" id="mapCount">{totalMapped}</span>
+      <div class="locator-shell">
+        <aside class="locator-sidebar" aria-label="Pencarian bengkel pada peta">
+          <div class="locator-search-wrap">
+            <label class="locator-search" for="locatorSearch">
+              <Icon name="search" size={16} />
+              <input
+                type="search"
+                id="locatorSearch"
+                placeholder="Cari bengkel, kota, atau pemilik..."
+                aria-label="Filter bengkel pada peta"
+              />
+            </label>
+            <div class="locator-summary" id="locatorSummary">
+              Memuat {anggotaData.length} bengkel · {totalMapped} terpetakan
+            </div>
+          </div>
+          <div class="locator-list" id="locatorList"></div>
+        </aside>
+
+        <div class="locator-map-stage" id="mapStage">
+          <div class="map-layer-switch" role="group" aria-label="Pilih tampilan peta">
+            <button type="button" class="ml-btn active" data-layer="dark">Gelap</button>
+            <button type="button" class="ml-btn" data-layer="osm">Peta Jalan</button>
+            <button type="button" class="ml-btn" data-layer="sat">Satelit</button>
+          </div>
+
+          <div class="map-hud-controls" role="group" aria-label="Kontrol navigasi peta">
+            <button
+              type="button"
+              class="hud-btn"
+              id="btnMapReset"
+              aria-label="Reset tampilan seluruh Indonesia"
+              title="Reset Tampilan Indonesia"
+            >
+              <Icon name="refresh" size={16} />
+            </button>
+            <button
+              type="button"
+              class="hud-btn"
+              id="btnMapLocate"
+              aria-label="Cari bengkel terdekat dari lokasi GPS saya"
+              title="Lokasi Saya &amp; Bengkel Terdekat"
+            >
+              <Icon name="locate" size={16} />
+            </button>
+            <button
+              type="button"
+              class="hud-btn"
+              id="btnMapFullscreen"
+              aria-label="Mode layar penuh peta"
+              title="Layar Penuh"
+            >
+              <Icon name="maximize" size={16} />
+            </button>
+          </div>
+
+          <div id="stnMap" aria-label="Peta sebaran bengkel anggota STN"></div>
+
+          <div class="map-legend">
+            <span class="map-legend-dot" aria-hidden="true"></span>
+            <span class="map-legend-text">
+              Klik klaster biru untuk memperbesar · Zoom dekat menampilkan nama bengkel
+            </span>
+            <span class="map-legend-count" id="mapCount">{totalMapped}</span>
+          </div>
         </div>
       </div>
     </div>
@@ -165,6 +246,8 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
 <script>
   import { formatWaHref, parseSheetCSV, type AnggotaItem } from '../utils/anggotaCsv';
 
+  type RegionKey = 'all' | 'jabar' | 'jabodetabek' | 'jateng-jatim' | 'sumatera' | 'lainnya';
+
   let anggotaCleanup: (() => void) | null = null;
 
   document.addEventListener('astro:before-swap', () => {
@@ -178,16 +261,23 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
 
     const sectionEl = document.getElementById('daftar-anggota');
     const mapEl = document.getElementById('stnMap');
+    const mapStage = document.getElementById('mapStage');
     const seedEl = document.getElementById('anggota-seed');
-    if (!sectionEl || !mapEl || !seedEl) return;
+    if (!sectionEl || !mapEl || !mapStage || !seedEl) return;
 
     const ac = new AbortController();
     let mapLazyObserver: IntersectionObserver | null = null;
     let mapResizeObserver: IntersectionObserver | null = null;
     let mapInstance: any = null;
+    let markerLayer: any = null;
+    let useCluster = false;
+    let baseLayers: Record<string, any> = {};
+    let currentBaseKey: 'dark' | 'osm' | 'sat' = 'dark';
     let leafletStarted = false;
     let userCoords: { lat: number; lng: number } | null = null;
     let pendingFocus: { lat: number; lng: number; nama: string } | null = null;
+    let activeRegion: RegionKey = 'all';
+    let selectedLocatorKey = '';
 
     let anggotaList: AnggotaItem[] = [];
     try {
@@ -226,11 +316,21 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
     const searchEl = document.getElementById('anggotaSearch') as HTMLInputElement | null;
     const countEl = document.getElementById('anggotaCountInfo');
     const loadMoreEl = document.getElementById('anggotaLoadMoreBtn') as HTMLButtonElement | null;
+
     const btnFindNearest = document.getElementById('btnFindNearest') as HTMLButtonElement | null;
     const nearestBox = document.getElementById('nearestBox');
     const nearestStatus = document.getElementById('nearestStatus');
     const nearestList = document.getElementById('nearestList');
     const btnCloseNearest = document.getElementById('btnCloseNearest');
+
+    const regionBtns = document.querySelectorAll<HTMLButtonElement>('.region-btn');
+    const locatorSearchEl = document.getElementById('locatorSearch') as HTMLInputElement | null;
+    const locatorSummaryEl = document.getElementById('locatorSummary');
+    const locatorListEl = document.getElementById('locatorList');
+    const layerBtns = document.querySelectorAll<HTMLButtonElement>('.ml-btn');
+    const btnMapReset = document.getElementById('btnMapReset');
+    const btnMapLocate = document.getElementById('btnMapLocate');
+    const btnMapFullscreen = document.getElementById('btnMapFullscreen');
 
     const PAGE_SIZE = 20;
     let visibleCount = PAGE_SIZE;
@@ -255,6 +355,80 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
     const markerKey = (lat: number, lng: number, nama: string) =>
       `${lat.toFixed(5)}_${lng.toFixed(5)}_${nama.trim().toLowerCase()}`;
 
+    const itemKey = (a: AnggotaItem, idx: number) =>
+      `${idx}_${(a.nama || '').trim().toLowerCase()}`;
+
+    function getRegion(a: AnggotaItem): Exclude<RegionKey, 'all'> {
+      const addr = (a.alamat || '').toLowerCase();
+      if (
+        /\b(jakarta|depok|bogor|tangerang|bekasi|banten|serang|cilegon|cikarang|cibubur|karawaci|tangsel|pamulang|ciputat|pondok\s+aren|jatiuwung|cikupa|rangkas|pandeglang|lebak|jaksel|jaktim|jakbar|jakut|jakpus|priok|ciracas|pulo\s+gadung)\b/.test(
+          addr
+        )
+      ) {
+        return 'jabodetabek';
+      }
+      if (
+        /\b(jawa\s*barat|jawabarat|jabar|cirebon|kuningan|indramayu|majalengka|ciamis|tasikmalaya|garut|bandung|sumedang|subang|purwakarta|karawang|sukabumi|cianjur|pangandaran|banjar|cimahi|soreang|lembang|ngamprah|cikampek|kemantren|sumber|nusaherang)\b/.test(
+          addr
+        )
+      ) {
+        return 'jabar';
+      }
+      if (
+        /\b(jawa\s*tengah|jateng|jawa\s*timur|jatim|semarang|surabaya|yogyakarta|jogja|sleman|bantul|kulon\s*progo|gunung\s*kidul|solo|surakarta|purworejo|kutoarjo|bener|batang|wonotunggal|pekalongan|tegal|brebes|cilacap|banyumas|purwokerto|kebumen|magelang|klaten|boyolali|sragen|wonogiri|karanganyar|sukoharjo|kudus|jepara|pati|rembang|blora|demak|kendal|salatiga|temanggung|wonosobo|banjarnegara|purbalingga|malang|jember|sidoarjo|gresik|mojokerto|kediri|blitar|tulungagung|nganjuk|madiun|ngawi|ponorogo|pacitan|trenggalek|pasuruan|probolinggo|lumajang|banyuwangi|bondowoso|situbondo|jombang|lamongan|tuban|bojonegoro|bangkalan|sampang|pamekasan|sumenep|batu|kalipare|kaliwates)\b/.test(
+          addr
+        )
+      ) {
+        return 'jateng-jatim';
+      }
+      if (
+        /\b(sumatera|sumatra|aceh|takengon|medan|riau|duri|bengkalis|mandau|pekanbaru|dumai|jambi|palembang|lampung|bengkulu|padang|payakumbuh|tanah\s*datar|lima\s*kaum|bukittinggi|pariaman|solok|batam|kepri|bangka|belitung|nias|deli\s*serdang|binjai|pematang|siantar|asahan|labuhanbatu|tapanuli|lhokseumawe|langsa|aceh\s*timur)\b/.test(
+          addr
+        )
+      ) {
+        return 'sumatera';
+      }
+      if (typeof a.lat === 'number' && typeof a.lng === 'number') {
+        if (a.lat >= -6 && a.lat <= 6 && a.lng >= 94.5 && a.lng <= 106.2) return 'sumatera';
+        if (a.lat >= -6.8 && a.lat <= -5.8 && a.lng >= 105.0 && a.lng <= 107.2) return 'jabodetabek';
+        if (a.lat >= -7.85 && a.lat <= -5.85 && a.lng >= 106.3 && a.lng <= 108.85) return 'jabar';
+        if (a.lat >= -8.8 && a.lat <= -6.4 && a.lng > 108.85 && a.lng <= 114.6) return 'jateng-jatim';
+      }
+      return 'lainnya';
+    }
+
+    function getLocatorFiltered(): AnggotaItem[] {
+      const q = locatorSearchEl ? locatorSearchEl.value.trim().toLowerCase() : '';
+      return anggotaList.filter((a) => {
+        if (activeRegion !== 'all' && getRegion(a) !== activeRegion) return false;
+        if (!q) return true;
+        return (
+          (a.nama || '').toLowerCase().includes(q) ||
+          (a.pemilik || '').toLowerCase().includes(q) ||
+          (a.alamat || '').toLowerCase().includes(q) ||
+          (a.kontak || '').toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function renderRegionCounts() {
+      const counts: Record<RegionKey, number> = {
+        all: anggotaList.length,
+        jabar: 0,
+        jabodetabek: 0,
+        'jateng-jatim': 0,
+        sumatera: 0,
+        lainnya: 0,
+      };
+      anggotaList.forEach((a) => {
+        counts[getRegion(a)] += 1;
+      });
+      (Object.keys(counts) as RegionKey[]).forEach((key) => {
+        const badge = document.querySelector(`[data-reg-count="${key}"]`);
+        if (badge) badge.textContent = String(counts[key]);
+      });
+    }
+
     let userLayer: any = null;
     const drawUserMarkerAndFit = (topItems: Array<AnggotaItem & { distKm: number }>) => {
       const L = window.L;
@@ -264,13 +438,15 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
       }
       userLayer.clearLayers();
       L.circleMarker([userCoords.lat, userCoords.lng], {
-        radius: 8,
+        radius: 9,
         color: '#ffffff',
-        weight: 2,
+        weight: 2.5,
         fillColor: '#22c55e',
         fillOpacity: 0.95,
       })
-        .bindPopup('<strong>Lokasi Anda Saat Ini</strong>')
+        .bindPopup('<div class="map-popup"><h4>Lokasi Anda Saat Ini</h4></div>', {
+          className: 'stn-dark-popup',
+        })
         .addTo(userLayer);
 
       const pts: Array<[number, number]> = [[userCoords.lat, userCoords.lng]];
@@ -280,20 +456,138 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
         }
       });
       if (pts.length > 1) {
-        mapInstance.fitBounds(pts, { padding: [45, 45], maxZoom: 13 });
+        mapInstance.fitBounds(pts, { padding: [50, 50], maxZoom: 13 });
       }
     };
 
-    const focusWorkshopOnMap = (lat: number, lng: number, nama: string) => {
-      document.getElementById('peta')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const showMarkerPopup = (mk: any, lat: number, lng: number) => {
+      if (!mapInstance || !mk) return;
+      if (useCluster && markerLayer && typeof markerLayer.zoomToShowLayer === 'function') {
+        markerLayer.zoomToShowLayer(mk, () => {
+          mapInstance.panTo([lat, lng], { animate: true });
+          mk.openPopup();
+        });
+      } else {
+        mapInstance.flyTo([lat, lng], 15, { duration: 0.65 });
+        mk.openPopup();
+      }
+    };
+
+    const setRegionUI = (region: RegionKey) => {
+      activeRegion = region;
+      regionBtns.forEach((btn) => {
+        const active = btn.dataset.region === region;
+        btn.classList.toggle('active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+    };
+
+    let renderMapMarkers: ((list: AnggotaItem[], fitToList?: boolean) => void) | null = null;
+
+    const refreshLocator = (fitMap = true) => {
+      renderRegionCounts();
+      const filtered = getLocatorFiltered();
+      const mappedCount = filtered.filter(
+        (a) => typeof a.lat === 'number' && typeof a.lng === 'number'
+      ).length;
+
+      if (locatorSummaryEl) {
+        locatorSummaryEl.textContent = `Menampilkan ${filtered.length} bengkel · ${mappedCount} terpetakan`;
+      }
+
+      if (locatorListEl) {
+        locatorListEl.innerHTML = '';
+        if (!filtered.length) {
+          const emptyDiv = document.createElement('div');
+          emptyDiv.className = 'locator-empty';
+          emptyDiv.textContent = 'Tidak ada bengkel pada wilayah atau kata kunci ini.';
+          locatorListEl.appendChild(emptyDiv);
+        } else {
+          filtered.forEach((a, idx) => {
+            const hasPin = typeof a.lat === 'number' && typeof a.lng === 'number';
+            const key = itemKey(a, idx);
+            const gmaps = hasPin
+              ? `https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}`
+              : '';
+            const waHref = formatWaHref(a.kontak);
+
+            const card = document.createElement('div');
+            card.className = 'loc-card' + (key === selectedLocatorKey ? ' selected' : '');
+            card.innerHTML =
+              `<div class="loc-top">` +
+              `<strong class="loc-name">${esc(a.nama)}</strong>` +
+              `<span class="loc-badge ${hasPin ? 'mapped' : 'unmapped'}">${hasPin ? 'Di Peta' : 'Data Alamat'}</span>` +
+              `</div>` +
+              `<p class="loc-addr">${esc(a.alamat || 'Alamat belum lengkap')}</p>` +
+              `<div class="loc-meta">${a.pemilik ? `Pemilik: ${esc(a.pemilik)}` : ''}</div>` +
+              `<div class="loc-actions">` +
+              (hasPin ? `<button type="button" class="n-btn n-focus">Lihat di Peta</button>` : '') +
+              (hasPin
+                ? `<a class="n-btn n-route" href="${gmaps}" target="_blank" rel="noopener">Rute Maps</a>`
+                : '') +
+              (waHref ? `<a class="n-btn n-wa" href="${waHref}" target="_blank" rel="noopener">WA</a>` : '') +
+              `</div>`;
+
+            if (hasPin) {
+              card.querySelector('.n-focus')?.addEventListener(
+                'click',
+                (ev) => {
+                  ev.stopPropagation();
+                  selectedLocatorKey = key;
+                  locatorListEl
+                    .querySelectorAll('.loc-card.selected')
+                    .forEach((el) => el.classList.remove('selected'));
+                  card.classList.add('selected');
+                  focusWorkshopOnMap(a.lat as number, a.lng as number, a.nama, true);
+                },
+                { signal: ac.signal }
+              );
+              card.addEventListener(
+                'click',
+                (ev) => {
+                  if ((ev.target as HTMLElement).closest('a, button')) return;
+                  selectedLocatorKey = key;
+                  locatorListEl
+                    .querySelectorAll('.loc-card.selected')
+                    .forEach((el) => el.classList.remove('selected'));
+                  card.classList.add('selected');
+                  focusWorkshopOnMap(a.lat as number, a.lng as number, a.nama, true);
+                },
+                { signal: ac.signal }
+              );
+            }
+
+            locatorListEl.appendChild(card);
+          });
+        }
+      }
+
+      if (renderMapMarkers) {
+        renderMapMarkers(filtered, fitMap);
+      }
+    };
+
+    const focusWorkshopOnMap = (lat: number, lng: number, nama: string, fromLocator = false) => {
+      if (!fromLocator && !markerMap.has(markerKey(lat, lng, nama))) {
+        if (activeRegion !== 'all' || (locatorSearchEl && locatorSearchEl.value.trim())) {
+          setRegionUI('all');
+          if (locatorSearchEl) locatorSearchEl.value = '';
+          refreshLocator(false);
+        }
+      }
+
+      mapStage.scrollIntoView({ behavior: 'smooth', block: 'center' });
       if (!mapInstance) {
         pendingFocus = { lat, lng, nama };
         loadLeaflet();
         return;
       }
-      mapInstance.setView([lat, lng], 15, { animate: true });
       const mk = markerMap.get(markerKey(lat, lng, nama));
-      mk?.openPopup();
+      if (mk) {
+        showMarkerPopup(mk, lat, lng);
+      } else {
+        mapInstance.flyTo([lat, lng], 15, { duration: 0.65 });
+      }
     };
 
     const distanceKm = (lat1: number, lng1: number, lat2: number, lng2: number) => {
@@ -358,58 +652,117 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
       drawUserMarkerAndFit(mapped);
     };
 
-    btnFindNearest?.addEventListener(
-      'click',
-      () => {
-        if (!('geolocation' in navigator)) {
+    const triggerNearestSearch = () => {
+      if (!('geolocation' in navigator)) {
+        if (nearestBox && nearestStatus && nearestList) {
+          nearestBox.hidden = false;
+          nearestStatus.textContent = 'Browser Anda tidak mendukung fitur lokasi GPS.';
+          nearestList.innerHTML = '';
+        }
+        return;
+      }
+
+      const labelSpan = btnFindNearest?.querySelector('span');
+      if (btnFindNearest) btnFindNearest.disabled = true;
+      if (labelSpan) labelSpan.textContent = 'Mencari Lokasi GPS...';
+      if (nearestBox && nearestStatus) {
+        nearestBox.hidden = false;
+        nearestStatus.textContent = 'Mengambil koordinat lokasi Anda (mohon izinkan akses lokasi)...';
+      }
+
+      loadLeaflet();
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          if (btnFindNearest) btnFindNearest.disabled = false;
+          if (labelSpan) labelSpan.textContent = 'Cari Bengkel Terdekat';
+          userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          setRegionUI('all');
+          if (locatorSearchEl) locatorSearchEl.value = '';
+          refreshLocator(false);
+          document.getElementById('peta')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          renderNearest();
+        },
+        (err) => {
+          if (btnFindNearest) btnFindNearest.disabled = false;
+          if (labelSpan) labelSpan.textContent = 'Cari Bengkel Terdekat';
           if (nearestBox && nearestStatus && nearestList) {
             nearestBox.hidden = false;
-            nearestStatus.textContent = 'Browser Anda tidak mendukung fitur lokasi GPS.';
             nearestList.innerHTML = '';
+            nearestStatus.textContent =
+              err.code === 1
+                ? 'Izin akses lokasi ditolak. Aktifkan izin lokasi di browser lalu coba lagi.'
+                : 'Gagal membaca koordinat GPS (timeout). Pastikan GPS aktif atau berada di area terbuka.';
           }
-          return;
-        }
+        },
+        { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
+      );
+    };
 
-        const labelSpan = btnFindNearest.querySelector('span');
-        btnFindNearest.disabled = true;
-        if (labelSpan) labelSpan.textContent = 'Mencari Lokasi GPS...';
-        if (nearestBox && nearestStatus) {
-          nearestBox.hidden = false;
-          nearestStatus.textContent = 'Mengambil koordinat lokasi Anda (mohon izinkan akses lokasi)...';
-        }
-
-        loadLeaflet();
-
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            btnFindNearest.disabled = false;
-            if (labelSpan) labelSpan.textContent = 'Cari Bengkel Terdekat';
-            userCoords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-            document.getElementById('peta')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            renderNearest();
-          },
-          (err) => {
-            btnFindNearest.disabled = false;
-            if (labelSpan) labelSpan.textContent = 'Cari Bengkel Terdekat';
-            if (nearestBox && nearestStatus && nearestList) {
-              nearestBox.hidden = false;
-              nearestList.innerHTML = '';
-              nearestStatus.textContent =
-                err.code === 1
-                  ? 'Izin akses lokasi ditolak. Aktifkan izin lokasi di browser lalu coba lagi.'
-                  : 'Gagal membaca koordinat GPS (timeout). Pastikan GPS aktif atau berada di area terbuka.';
-            }
-          },
-          { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
-        );
-      },
-      { signal: ac.signal }
-    );
+    btnFindNearest?.addEventListener('click', triggerNearestSearch, { signal: ac.signal });
+    btnMapLocate?.addEventListener('click', triggerNearestSearch, { signal: ac.signal });
 
     btnCloseNearest?.addEventListener(
       'click',
       () => {
         if (nearestBox) nearestBox.hidden = true;
+      },
+      { signal: ac.signal }
+    );
+
+    regionBtns.forEach((btn) => {
+      btn.addEventListener(
+        'click',
+        () => {
+          const region = (btn.dataset.region as RegionKey) || 'all';
+          setRegionUI(region);
+          refreshLocator(true);
+        },
+        { signal: ac.signal }
+      );
+    });
+
+    locatorSearchEl?.addEventListener('input', () => refreshLocator(true), { signal: ac.signal });
+
+    btnMapReset?.addEventListener(
+      'click',
+      () => {
+        setRegionUI('all');
+        if (locatorSearchEl) locatorSearchEl.value = '';
+        userCoords = null;
+        if (userLayer) userLayer.clearLayers();
+        if (nearestBox) nearestBox.hidden = true;
+        refreshLocator(true);
+      },
+      { signal: ac.signal }
+    );
+
+    const toggleFullscreen = () => {
+      if (document.fullscreenElement === mapStage) {
+        document.exitFullscreen().catch(() => {});
+        return;
+      }
+      if (mapStage.classList.contains('is-pseudo-fullscreen')) {
+        mapStage.classList.remove('is-pseudo-fullscreen');
+        window.setTimeout(() => mapInstance?.invalidateSize(), 180);
+        return;
+      }
+      if (typeof mapStage.requestFullscreen === 'function') {
+        mapStage.requestFullscreen().catch(() => {
+          mapStage.classList.add('is-pseudo-fullscreen');
+          window.setTimeout(() => mapInstance?.invalidateSize(), 180);
+        });
+      } else {
+        mapStage.classList.add('is-pseudo-fullscreen');
+        window.setTimeout(() => mapInstance?.invalidateSize(), 180);
+      }
+    };
+
+    btnMapFullscreen?.addEventListener('click', toggleFullscreen, { signal: ac.signal });
+    document.addEventListener(
+      'fullscreenchange',
+      () => {
+        window.setTimeout(() => mapInstance?.invalidateSize(), 180);
       },
       { signal: ac.signal }
     );
@@ -437,7 +790,7 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
         if (hasPin) {
           tr.querySelector('.tbl-map-btn')?.addEventListener(
             'click',
-            () => focusWorkshopOnMap(a.lat as number, a.lng as number, a.nama),
+            () => focusWorkshopOnMap(a.lat as number, a.lng as number, a.nama, false),
             { signal: ac.signal }
           );
         }
@@ -476,9 +829,11 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
       }
     }
 
+    refreshLocator(false);
     applyFilter(true);
     onAnggotaUpdate(() => {
       applyFilter(true);
+      refreshLocator(!userCoords);
       if (userCoords) renderNearest();
     });
     searchEl?.addEventListener('input', () => applyFilter(true), { signal: ac.signal });
@@ -492,15 +847,43 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
     );
 
     function initMap() {
-      const L = window.L;
+      const L = window.L as any;
       const container = document.getElementById('stnMap');
       if (!container || !L || mapInstance) return;
+
+      const darkLayer = L.tileLayer(
+        'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
+        {
+          subdomains: 'abcd',
+          maxZoom: 19,
+          attribution:
+            '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        }
+      );
+      const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap contributors',
+      });
+      const satGroup = L.layerGroup([
+        L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+          { maxZoom: 19, attribution: 'Tiles &copy; Esri' }
+        ),
+        L.tileLayer(
+          'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',
+          { maxZoom: 19 }
+        ),
+      ]);
+
+      baseLayers = { dark: darkLayer, osm: osmLayer, sat: satGroup };
+      currentBaseKey = 'dark';
 
       const map = L.map('stnMap', {
         center: [-2.5, 118.0],
         zoom: 5,
         minZoom: 4,
-        maxZoom: 18,
+        maxZoom: 19,
+        layers: [darkLayer],
         scrollWheelZoom: false,
       });
       mapInstance = map;
@@ -508,15 +891,20 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
       map.on('focus', () => map.scrollWheelZoom.enable());
       map.on('blur', () => map.scrollWheelZoom.disable());
 
-      L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-        {
-          maxZoom: 18,
-          maxNativeZoom: 16,
-          attribution:
-            'Tiles &copy; Esri &mdash; &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        }
-      ).addTo(map);
+      layerBtns.forEach((btn) => {
+        btn.addEventListener(
+          'click',
+          () => {
+            const key = (btn.dataset.layer as 'dark' | 'osm' | 'sat') || 'dark';
+            if (key === currentBaseKey || !baseLayers[key]) return;
+            map.removeLayer(baseLayers[currentBaseKey]);
+            baseLayers[key].addTo(map);
+            currentBaseKey = key;
+            layerBtns.forEach((b) => b.classList.toggle('active', b === btn));
+          },
+          { signal: ac.signal }
+        );
+      });
 
       const makeIcon = (nama: string) =>
         L.divIcon({
@@ -526,56 +914,90 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
             '<span class="stn-pin-ico"><img src="/images/marker-stn.png" alt="" width="24" height="24"></span>' +
             `<span class="stn-pin-label">${esc(nama)}</span>` +
             '</div>',
-          iconSize: [26, 26],
-          iconAnchor: [13, 13],
-          popupAnchor: [0, -14],
+          iconSize: [28, 28],
+          iconAnchor: [14, 14],
+          popupAnchor: [0, -16],
         });
 
-      const markerLayer = L.layerGroup().addTo(map);
+      useCluster = typeof L.markerClusterGroup === 'function';
+      markerLayer = useCluster
+        ? L.markerClusterGroup({
+            maxClusterRadius: 48,
+            spiderfyOnMaxZoom: true,
+            showCoverageOnHover: false,
+            zoomToBoundsOnClick: true,
+            iconCreateFunction: (cluster: any) => {
+              const cnt = cluster.getChildCount();
+              const tier = cnt >= 20 ? 'lg' : cnt >= 8 ? 'md' : 'sm';
+              return L.divIcon({
+                html: `<div class="stn-cluster stn-cluster-${tier}"><span>${cnt}</span></div>`,
+                className: 'stn-cluster-wrap',
+                iconSize: [42, 42],
+              });
+            },
+          }).addTo(map)
+        : L.layerGroup().addTo(map);
+
       const mapCountEl = document.getElementById('mapCount');
 
-      const renderMarkers = (list: AnggotaItem[]) => {
+      renderMapMarkers = (list: AnggotaItem[], fitToList = true) => {
         markerLayer.clearLayers();
         markerMap.clear();
         const bounds: Array<[number, number]> = [];
         list.forEach((a) => {
           if (typeof a.lat !== 'number' || typeof a.lng !== 'number') return;
           const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${a.lat},${a.lng}`;
-          let popup = `<div class="map-popup"><h4>${esc(a.nama)}</h4>`;
-          if (a.alamat) popup += `<p><strong>Alamat:</strong> ${esc(a.alamat)}</p>`;
-          if (a.pemilik) popup += `<p><strong>Pemilik:</strong> ${esc(a.pemilik)}</p>`;
-          if (a.kontak) popup += `<p><strong>Kontak:</strong> ${formatWaLink(a.kontak)}</p>`;
-          popup += `<a class="map-route-btn" href="${gmaps}" target="_blank" rel="noopener">Buka Rute Google Maps</a></div>`;
+          const waHref = formatWaHref(a.kontak);
+          let popup = `<div class="map-popup"><span class="mp-badge">Anggota Resmi STN</span><h4>${esc(a.nama)}</h4>`;
+          if (a.alamat) popup += `<p class="mp-row"><strong>Alamat:</strong> ${esc(a.alamat)}</p>`;
+          if (a.pemilik) popup += `<p class="mp-row"><strong>Pemilik:</strong> ${esc(a.pemilik)}</p>`;
+          popup += `<div class="mp-actions">`;
+          popup += `<a class="mp-btn mp-route" href="${gmaps}" target="_blank" rel="noopener">Rute Google Maps</a>`;
+          if (waHref) {
+            popup += `<a class="mp-btn mp-wa" href="${waHref}" target="_blank" rel="noopener">Chat WA</a>`;
+          }
+          popup += `</div></div>`;
 
           const mk = L.marker([a.lat, a.lng], { icon: makeIcon(a.nama), title: a.nama })
-            .addTo(markerLayer)
-            .bindPopup(popup);
+            .bindTooltip(esc(a.nama), {
+              direction: 'top',
+              offset: [0, -14],
+              className: 'stn-tooltip',
+            })
+            .bindPopup(popup, {
+              className: 'stn-dark-popup',
+              maxWidth: 290,
+              minWidth: 230,
+            });
+          markerLayer.addLayer(mk);
           markerMap.set(markerKey(a.lat, a.lng, a.nama), mk);
           bounds.push([a.lat, a.lng]);
         });
 
-        if (!userCoords && !pendingFocus) {
+        if (fitToList && !pendingFocus) {
           if (bounds.length > 1) {
-            map.fitBounds(bounds, { padding: [40, 40], maxZoom: 12 });
+            map.fitBounds(bounds, { padding: [45, 45], maxZoom: 12 });
           } else if (bounds.length === 1) {
-            map.setView(bounds[0], 11);
+            map.flyTo(bounds[0], 13, { duration: 0.65 });
+          } else {
+            map.setView([-2.5, 118.0], 5);
           }
         }
 
         if (mapCountEl) mapCountEl.textContent = String(bounds.length);
       };
 
-      const updateMarkerScale = () => {
+      const updateZoomUI = () => {
         const z = map.getZoom();
-        const s = Math.max(0.85, Math.min(1 + (z - 5) * 0.1, 1.5));
+        container.classList.toggle('show-pin-labels', z >= 11);
+        const s = Math.max(0.85, Math.min(1 + (z - 5) * 0.08, 1.35));
         container.style.setProperty('--mk-scale', s.toFixed(2));
       };
 
-      map.on('zoomend', updateMarkerScale);
-      updateMarkerScale();
+      map.on('zoomend', updateZoomUI);
+      updateZoomUI();
 
-      renderMarkers(anggotaList);
-      onAnggotaUpdate(renderMarkers);
+      renderMapMarkers(getLocatorFiltered(), true);
 
       if (userCoords) {
         renderNearest();
@@ -583,7 +1005,7 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
       if (pendingFocus) {
         const target = pendingFocus;
         pendingFocus = null;
-        focusWorkshopOnMap(target.lat, target.lng, target.nama);
+        focusWorkshopOnMap(target.lat, target.lng, target.nama, false);
       }
 
       mapResizeObserver = new IntersectionObserver(
@@ -595,9 +1017,42 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
       mapResizeObserver.observe(container);
     }
 
+    function ensureClusterAndInit() {
+      const L = window.L as any;
+      if (!L) return;
+      if (typeof L.markerClusterGroup === 'function') {
+        initMap();
+        return;
+      }
+
+      if (!document.querySelector('link[href*="leaflet.markercluster@1.5.3"]')) {
+        const mcCss = document.createElement('link');
+        mcCss.rel = 'stylesheet';
+        mcCss.href = 'https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css';
+        mcCss.crossOrigin = '';
+        document.head.appendChild(mcCss);
+      }
+
+      const existingMc = document.querySelector<HTMLScriptElement>(
+        'script[src*="leaflet.markercluster@1.5.3"]'
+      );
+      if (existingMc) {
+        existingMc.addEventListener('load', initMap, { once: true, signal: ac.signal });
+        existingMc.addEventListener('error', initMap, { once: true, signal: ac.signal });
+        return;
+      }
+
+      const mcJs = document.createElement('script');
+      mcJs.src = 'https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js';
+      mcJs.crossOrigin = '';
+      mcJs.addEventListener('load', initMap, { once: true, signal: ac.signal });
+      mcJs.addEventListener('error', initMap, { once: true, signal: ac.signal });
+      document.head.appendChild(mcJs);
+    }
+
     function loadLeaflet() {
       if (window.L) {
-        initMap();
+        ensureClusterAndInit();
         return;
       }
       if (leafletStarted) return;
@@ -614,7 +1069,7 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
 
       const existingScript = document.querySelector<HTMLScriptElement>('script[src*="leaflet@1.9.4"]');
       if (existingScript) {
-        existingScript.addEventListener('load', initMap, { once: true, signal: ac.signal });
+        existingScript.addEventListener('load', ensureClusterAndInit, { once: true, signal: ac.signal });
         return;
       }
 
@@ -622,7 +1077,7 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
       js.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
       js.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
       js.crossOrigin = '';
-      js.addEventListener('load', initMap, { once: true, signal: ac.signal });
+      js.addEventListener('load', ensureClusterAndInit, { once: true, signal: ac.signal });
       document.head.appendChild(js);
     }
 
@@ -645,11 +1100,17 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
       ac.abort();
       mapLazyObserver?.disconnect();
       mapResizeObserver?.disconnect();
+      if (document.fullscreenElement === mapStage) {
+        document.exitFullscreen().catch(() => {});
+      }
+      mapStage.classList.remove('is-pseudo-fullscreen');
       if (mapInstance) {
         mapInstance.remove();
         mapInstance = null;
       }
+      markerLayer = null;
       userLayer = null;
+      renderMapMarkers = null;
     };
   });
 </script>
@@ -813,17 +1274,284 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
     color: #ffffff;
   }
 
-  .map-wrap {
+  .region-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 1.4rem;
+  }
+
+  .region-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.48rem 0.9rem;
+    border-radius: 999px;
+    border: 1px solid var(--border-2);
+    background: var(--bg-3);
+    color: var(--text-2);
+    font-family: var(--font-head);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition), color var(--transition);
+  }
+
+  .region-btn:hover,
+  .region-btn.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #ffffff;
+  }
+
+  .reg-cnt {
+    padding: 0.08rem 0.45rem;
+    border-radius: 999px;
+    background: rgba(2, 11, 22, 0.45);
+    font-size: 0.72rem;
+    color: inherit;
+  }
+
+  .locator-shell {
+    display: grid;
+    grid-template-columns: 350px minmax(0, 1fr);
+    gap: 1.15rem;
+    align-items: stretch;
+  }
+
+  .locator-sidebar {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-3);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    height: 626px;
+  }
+
+  .locator-search-wrap {
+    padding: 0.85rem;
+    background: var(--bg-2);
+    border-bottom: 1px solid var(--border-2);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .locator-search {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.52rem 0.75rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-0);
+    border: 1px solid var(--border-2);
+    color: var(--text-3);
+  }
+
+  .locator-search:focus-within {
+    border-color: var(--blue);
+  }
+
+  .locator-search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text-1);
+    font-family: var(--font-body);
+    font-size: 0.86rem;
+  }
+
+  .locator-summary {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: var(--blue-lt);
+  }
+
+  .locator-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.55rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  :global(.locator-empty) {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--text-3);
+    font-size: 0.86rem;
+  }
+
+  :global(.loc-card) {
+    padding: 0.8rem 0.85rem;
+    border-radius: var(--radius-sm);
+    background: var(--bg-1);
+    border: 1px solid var(--border-1);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    cursor: pointer;
+    transition: border-color var(--transition), background var(--transition);
+  }
+
+  :global(.loc-card:hover) {
+    border-color: var(--border-accent);
+    background: var(--bg-2);
+  }
+
+  :global(.loc-card.selected) {
+    border-color: var(--blue);
+    background: rgba(59, 130, 246, 0.14);
+  }
+
+  :global(.loc-top) {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  :global(.loc-name) {
+    font-family: var(--font-head);
+    font-size: 0.88rem;
+    color: var(--text-1);
+    line-height: 1.3;
+  }
+
+  :global(.loc-badge) {
+    flex-shrink: 0;
+    padding: 0.12rem 0.48rem;
+    border-radius: 999px;
+    font-size: 0.66rem;
+    font-weight: 700;
+  }
+
+  :global(.loc-badge.mapped) {
+    background: rgba(59, 130, 246, 0.18);
+    color: var(--blue-lt);
+  }
+
+  :global(.loc-badge.unmapped) {
+    background: rgba(100, 116, 139, 0.2);
+    color: var(--text-3);
+  }
+
+  :global(.loc-addr) {
+    font-size: 0.77rem;
+    color: var(--text-2);
+    line-height: 1.4;
+    margin: 0;
+  }
+
+  :global(.loc-meta) {
+    font-size: 0.74rem;
+    color: var(--text-3);
+  }
+
+  :global(.loc-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-top: 0.25rem;
+  }
+
+  .locator-map-stage {
     position: relative;
+    z-index: 1;
     border-radius: var(--radius-lg);
     overflow: hidden;
     border: 1px solid var(--border-accent);
-    background: var(--bg-0);
+    background: #061322;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .locator-map-stage.is-pseudo-fullscreen,
+  .locator-map-stage:fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    border-radius: 0;
+    border: none;
+  }
+
+  .locator-map-stage.is-pseudo-fullscreen #stnMap,
+  .locator-map-stage:fullscreen #stnMap {
+    flex: 1;
+    height: auto;
+  }
+
+  .map-layer-switch {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.85rem;
+    z-index: 450;
+    display: inline-flex;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--border-accent);
+    background: rgba(4, 17, 31, 0.9);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 20px rgba(2, 11, 22, 0.65);
+  }
+
+  .ml-btn {
+    padding: 0.42rem 0.72rem;
+    border: none;
+    background: transparent;
+    color: var(--text-2);
+    font-family: var(--font-head);
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .ml-btn:hover {
+    color: var(--text-1);
+  }
+
+  .ml-btn.active {
+    background: var(--blue);
+    color: #ffffff;
+  }
+
+  .map-hud-controls {
+    position: absolute;
+    right: 0.85rem;
+    bottom: 3.6rem;
+    z-index: 450;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+
+  .hud-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-accent);
+    background: rgba(4, 17, 31, 0.92);
+    color: var(--text-1);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(2, 11, 22, 0.65);
+  }
+
+  .hud-btn:hover {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #ffffff;
   }
 
   #stnMap {
     width: 100%;
-    height: 480px;
+    height: 580px;
     background: #061322;
   }
 
@@ -831,11 +1559,11 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    padding: 0.75rem 1.2rem;
+    padding: 0.72rem 1.15rem;
     background: var(--bg-3);
     border-top: 1px solid var(--border-2);
-    font-size: 0.88rem;
-    color: var(--text-1);
+    font-size: 0.82rem;
+    color: var(--text-2);
   }
 
   .map-legend-dot {
@@ -844,6 +1572,7 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
     border-radius: 50%;
     background: var(--blue);
     box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.25);
+    flex-shrink: 0;
   }
 
   .map-legend-count {
@@ -856,6 +1585,43 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
     font-weight: 700;
   }
 
+  :global(.stn-cluster-wrap) {
+    background: transparent;
+    border: none;
+  }
+
+  :global(.stn-cluster) {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(59, 130, 246, 0.95) 0%, rgba(29, 78, 216, 0.92) 100%);
+    border: 2px solid #93c5fd;
+    box-shadow: 0 0 0 6px rgba(59, 130, 246, 0.24), 0 8px 18px rgba(2, 11, 22, 0.75);
+    color: #ffffff;
+    font-family: var(--font-head);
+    font-weight: 800;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  :global(.stn-cluster-md) {
+    width: 46px;
+    height: 46px;
+    font-size: 14px;
+    box-shadow: 0 0 0 8px rgba(59, 130, 246, 0.28), 0 10px 22px rgba(2, 11, 22, 0.8);
+  }
+
+  :global(.stn-cluster-lg) {
+    width: 52px;
+    height: 52px;
+    font-size: 15px;
+    border-color: #fde68a;
+    background: radial-gradient(circle, rgba(37, 99, 235, 0.98) 0%, rgba(15, 23, 42, 0.95) 100%);
+    box-shadow: 0 0 0 9px rgba(59, 130, 246, 0.32), 0 12px 26px rgba(2, 11, 22, 0.85);
+  }
+
   :global(.stn-logo-marker) {
     background: transparent;
     border: none;
@@ -866,16 +1632,17 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
     align-items: center;
     gap: 5px;
     transform: scale(var(--mk-scale, 1));
-    transform-origin: center left;
+    transform-origin: center center;
     white-space: nowrap;
   }
 
   :global(.stn-pin-ico) {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
     background: #04111f;
     border: 2px solid #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -890,37 +1657,125 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
   }
 
   :global(.stn-pin-label) {
-    padding: 2px 7px;
+    display: none;
+    padding: 2px 8px;
     border-radius: 999px;
-    background: rgba(4, 17, 31, 0.9);
-    border: 1px solid rgba(59, 130, 246, 0.45);
+    background: rgba(4, 17, 31, 0.92);
+    border: 1px solid rgba(59, 130, 246, 0.5);
     color: #f0f6ff;
     font-size: 11px;
     font-weight: 600;
   }
 
+  :global(#stnMap.show-pin-labels .stn-pin-label) {
+    display: inline-block;
+  }
+
+  :global(.stn-tooltip) {
+    background: #04111f;
+    border: 1px solid rgba(59, 130, 246, 0.5);
+    color: #f0f6ff;
+    font-family: var(--font-head);
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 6px;
+    padding: 3px 8px;
+    box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6);
+  }
+
+  :global(.stn-dark-popup .leaflet-popup-content-wrapper) {
+    background: #071626;
+    color: #f0f6ff;
+    border: 1px solid rgba(59, 130, 246, 0.45);
+    border-radius: 12px;
+    box-shadow: 0 18px 40px rgba(2, 11, 22, 0.85);
+  }
+
+  :global(.stn-dark-popup .leaflet-popup-tip) {
+    background: #071626;
+    border: 1px solid rgba(59, 130, 246, 0.35);
+  }
+
+  :global(.stn-dark-popup .leaflet-popup-close-button) {
+    color: #94a3b8;
+    padding: 6px 8px 0 0;
+  }
+
+  :global(.stn-dark-popup .leaflet-popup-close-button:hover) {
+    color: #ffffff;
+  }
+
+  :global(.mp-badge) {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.16);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #86efac;
+    font-size: 10px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
   :global(.map-popup h4) {
     margin: 0 0 6px;
-    font-size: 14px;
-    color: #04111f;
+    font-family: var(--font-head);
+    font-size: 14.5px;
+    color: #f0f6ff;
   }
 
-  :global(.map-popup p) {
+  :global(.map-popup .mp-row) {
     margin: 3px 0;
-    font-size: 12.5px;
-    color: #334155;
+    font-size: 12px;
+    line-height: 1.45;
+    color: #94a3b8;
   }
 
-  :global(.map-route-btn) {
-    display: inline-block;
-    margin-top: 8px;
+  :global(.map-popup .mp-row strong) {
+    color: #cbd5e1;
+  }
+
+  :global(.mp-actions) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  :global(.mp-btn) {
+    display: inline-flex;
+    align-items: center;
     padding: 6px 10px;
     border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 700;
+    text-decoration: none !important;
+  }
+
+  :global(.mp-route) {
     background: #2563eb;
     color: #ffffff !important;
-    font-size: 12px;
-    font-weight: 600;
-    text-decoration: none;
+  }
+
+  :global(.mp-wa) {
+    background: rgba(34, 197, 94, 0.2);
+    border: 1px solid rgba(34, 197, 94, 0.45);
+    color: #86efac !important;
+  }
+
+  @media (max-width: 980px) {
+    .locator-shell {
+      grid-template-columns: 1fr;
+    }
+
+    .locator-sidebar {
+      order: 2;
+      height: 360px;
+    }
+
+    .locator-map-stage {
+      order: 1;
+    }
   }
 
   .anggota-tools {
