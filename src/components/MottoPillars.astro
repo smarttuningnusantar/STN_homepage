@@ -1,0 +1,291 @@
+---
+import Icon from './Icon.astro';
+import { mottoPillars, workshopStandards } from '../data/filosofi';
+
+interface Props {
+  variant?: 'full' | 'compact';
+  showStandards?: boolean;
+}
+
+const { variant = 'full', showStandards = false } = Astro.props;
+---
+
+{variant === 'compact' ? (
+  <div class="motto-flow reveal" aria-label="Alur metodologi By Data, By Fakta, By Rasa">
+    {mottoPillars.map((p, idx) => (
+      <>
+        <div class:list={['flow-step', `tone-${p.tone}`]}>
+          <span class="flow-icon">
+            <Icon name={p.icon} size={16} />
+          </span>
+          <div>
+            <span class="flow-motto">{p.num} · {p.motto}</span>
+            <span class="flow-short">{p.short}</span>
+          </div>
+        </div>
+        {idx < mottoPillars.length - 1 && (
+          <span class="flow-arrow" aria-hidden="true">
+            <Icon name="chevron-right" size={16} />
+          </span>
+        )}
+      </>
+    ))}
+  </div>
+) : (
+  <div class="motto-wrapper">
+    <div class="motto-grid">
+      {mottoPillars.map((p, idx) => (
+        <article
+          class:list={['card', 'motto-card', `tone-${p.tone}`, 'reveal']}
+          style={`--reveal-delay: ${idx * 80}ms`}
+        >
+          <div class="motto-top">
+            <span class="motto-icon">
+              <Icon name={p.icon} size={22} />
+            </span>
+            <span class="motto-step">{p.num}</span>
+          </div>
+          <div class="motto-label">{p.motto}</div>
+          <h3>{p.headline}</h3>
+          <p>{p.description}</p>
+        </article>
+      ))}
+    </div>
+
+    {showStandards && (
+      <div class="standards-strip reveal" style="--reveal-delay: 140ms">
+        <div class="standards-head">
+          <Icon name="shield" size={16} />
+          <span>Tersertifikasi &amp; Dikawal Standar Smart Tuning Nusantara</span>
+        </div>
+        <div class="standards-pills">
+          {workshopStandards.map((s) => (
+            <span class="std-pill">
+              <Icon name={s.icon} size={15} />
+              <span>{s.label}</span>
+            </span>
+          ))}
+        </div>
+      </div>
+    )}
+  </div>
+)}
+
+<style>
+  .motto-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+
+  .motto-card {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .motto-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+  }
+
+  .motto-card.tone-blue::before {
+    background: var(--blue);
+  }
+
+  .motto-card.tone-green::before {
+    background: var(--green);
+  }
+
+  .motto-card.tone-gold::before {
+    background: var(--gold);
+  }
+
+  .motto-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .motto-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: var(--radius-md);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .tone-blue .motto-icon,
+  .tone-blue .flow-icon {
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    color: var(--blue-lt);
+  }
+
+  .tone-green .motto-icon,
+  .tone-green .flow-icon {
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #86efac;
+  }
+
+  .tone-gold .motto-icon,
+  .tone-gold .flow-icon {
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #fcd34d;
+  }
+
+  .motto-step {
+    font-family: var(--font-head);
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: var(--text-3);
+  }
+
+  .motto-label {
+    display: inline-block;
+    font-family: var(--font-head);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.35rem;
+  }
+
+  .tone-blue .motto-label,
+  .tone-blue .flow-motto {
+    color: var(--blue-lt);
+  }
+
+  .tone-green .motto-label,
+  .tone-green .flow-motto {
+    color: #86efac;
+  }
+
+  .tone-gold .motto-label,
+  .tone-gold .flow-motto {
+    color: #fcd34d;
+  }
+
+  .motto-card h3 {
+    font-size: 1.15rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .motto-card p {
+    font-size: 0.92rem;
+  }
+
+  /* 5 Standar Bengkel */
+  .standards-strip {
+    margin-top: 1.75rem;
+    padding: 1.35rem 1.5rem;
+    border-radius: var(--radius-md);
+    background: linear-gradient(145deg, rgba(10, 30, 53, 0.92), rgba(4, 17, 31, 0.96));
+    border: 1px solid rgba(245, 158, 11, 0.3);
+    text-align: center;
+  }
+
+  .standards-head {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-head);
+    font-size: 0.86rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #fcd34d;
+    margin-bottom: 0.95rem;
+  }
+
+  .standards-pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.6rem;
+  }
+
+  .std-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.48rem 0.9rem;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.32);
+    color: #dcfce7;
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  /* Compact flow variant */
+  .motto-flow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding: 0.95rem 1.2rem;
+    border-radius: var(--radius-md);
+    background: var(--bg-3);
+    border: 1px solid var(--border-2);
+  }
+
+  .flow-step {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+  }
+
+  .flow-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-sm);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .flow-motto {
+    display: block;
+    font-family: var(--font-head);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+
+  .flow-short {
+    display: block;
+    font-size: 0.84rem;
+    color: var(--text-2);
+  }
+
+  .flow-arrow {
+    color: var(--text-3);
+    display: inline-flex;
+  }
+
+  @media (max-width: 900px) {
+    .motto-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .motto-flow {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .flow-arrow {
+      display: none;
+    }
+  }
+</style>
+

@@ -28,6 +28,10 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
         Temukan bengkel anggota resmi Yayasan Smart Tuning Nusantara di seluruh Indonesia melalui
         peta interaktif dan direktori pencarian.
       </p>
+      <div class="cert-motto-pill">
+        <Icon name="shield" size={15} />
+        <span>Tersertifikasi &amp; Dikawal Standar STN · By Data · By Fakta · By Rasa</span>
+      </div>
       <div class="hero-links">
         <a href="#peta" class="btn btn-primary btn-sm">
           <Icon name="map-pin" size={16} />
@@ -954,7 +958,7 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
 
           const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${origLat},${origLng}`;
           const waHref = formatWaHref(a.kontak);
-          let popup = `<div class="map-popup"><span class="mp-badge">Anggota Resmi STN</span><h4>${esc(a.nama)}</h4>`;
+          let popup = `<div class="map-popup"><span class="mp-badge">Anggota Resmi STN · By Data · Fakta · Rasa</span><h4>${esc(a.nama)}</h4>`;
           if (a.alamat) popup += `<p class="mp-row"><strong>Alamat:</strong> ${esc(a.alamat)}</p>`;
           if (a.pemilik) popup += `<p class="mp-row"><strong>Pemilik:</strong> ${esc(a.pemilik)}</p>`;
           popup += `<div class="mp-actions">`;
@@ -1089,6 +1093,21 @@ const totalMapped = (anggotaData as AnggotaItem[]).filter(
 </script>
 
 <style>
+  .cert-motto-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.48rem;
+    margin-top: 1.15rem;
+    padding: 0.38rem 0.85rem;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.34);
+    color: #fde68a;
+    font-family: var(--font-head);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
   .hero-links {
     display: flex;
     flex-wrap: wrap;

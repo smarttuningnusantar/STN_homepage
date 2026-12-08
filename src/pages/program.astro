@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import DiagnosticQuiz from '../components/DiagnosticQuiz.astro';
+import MottoPillars from '../components/MottoPillars.astro';
 import type { IconName } from '../data/icons';
 import { site, buildWhatsAppUrl } from '../data/site';
 import programData from '../data/program.json';
@@ -35,6 +36,10 @@ const waDaftarUrl = buildWhatsAppUrl(
         <div class="section-tag">5 Modul Teknis</div>
         <h2 class="section-title">Materi Pembelajaran <span class="text-accent">Terstruktur</span></h2>
         <div class="title-bar"></div>
+      </div>
+
+      <div class="program-motto-wrap">
+        <MottoPillars variant="compact" />
       </div>
 
       <div class="modules-grid">
@@ -154,6 +159,10 @@ const waDaftarUrl = buildWhatsAppUrl(
 </BaseLayout>
 
 <style>
+  .program-motto-wrap {
+    margin-bottom: 1.75rem;
+  }
+
   .modules-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

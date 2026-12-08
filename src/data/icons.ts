@@ -38,5 +38,7 @@ export type IconName =
   | 'alert-triangle'
   | 'zoom-in'
   | 'maximize'
-  | 'refresh';
+  | 'refresh'
+  | 'gauge'
+  | 'leaf';
 

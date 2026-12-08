@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LegalCard from '../components/LegalCard.astro';
+import MottoPillars from '../components/MottoPillars.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../data/site';
 import pengurusData from '../data/pengurus.json';
@@ -94,8 +95,27 @@ const galleryImages = Object.entries(galleryModules)
     </div>
   </section>
 
-  <!-- STRUKTUR ORGANISASI -->
+  <!-- STANDAR BENGKEL RESMI & MOTO -->
   <section class="sect">
+    <div class="container">
+      <div class="section-header-center reveal">
+        <div class="section-tag">Standar Bengkel Resmi</div>
+        <h2 class="section-title">
+          Filosofi <span class="text-accent">By Data · By Fakta · By Rasa</span>
+        </h2>
+        <div class="title-bar center"></div>
+        <p class="section-desc">
+          Setiap bengkel tersertifikasi Yayasan Smart Tuning Nusantara mengawal mutu pengerjaan melalui
+          tiga pilar kerja terukur dan lima komitmen layanan resmi.
+        </p>
+      </div>
+
+      <MottoPillars variant="full" showStandards={true} />
+    </div>
+  </section>
+
+  <!-- STRUKTUR ORGANISASI -->
+  <section class="sect-alt">
     <div class="container">
       <div class="section-header-center">
         <div class="section-tag">Tim Pengurus</div>
@@ -131,7 +151,7 @@ const galleryImages = Object.entries(galleryModules)
   </section>
 
   <!-- GALERI DOKUMENTASI -->
-  <section class="sect-alt">
+  <section class="sect">
     <div class="container">
       <div class="section-header-center">
         <div class="section-tag">Galeri Kegiatan</div>

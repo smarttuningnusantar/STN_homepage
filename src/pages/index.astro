@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import LegalCard from '../components/LegalCard.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import EcuStreamPanel from '../components/EcuStreamPanel.astro';
+import MottoPillars from '../components/MottoPillars.astro';
 import Icon from '../components/Icon.astro';
 import type { IconName } from '../data/icons';
 import { site, buildWhatsAppUrl } from '../data/site';
@@ -49,6 +50,14 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
             mandiri dan presisi.
           </p>
 
+          <div class="hero-motto-strip hero-stagger" style="--stagger: 185ms" aria-label="Moto Yayasan STN">
+            <span><i class="m-dot m-blue" aria-hidden="true"></i>BY DATA</span>
+            <span class="m-sep" aria-hidden="true">·</span>
+            <span><i class="m-dot m-green" aria-hidden="true"></i>BY FAKTA</span>
+            <span class="m-sep" aria-hidden="true">·</span>
+            <span><i class="m-dot m-gold" aria-hidden="true"></i>BY RASA</span>
+          </div>
+
           <div class="hero-actions hero-stagger" style="--stagger: 220ms">
             <a href="/program" class="btn btn-primary">
               <Icon name="graduation-cap" size={18} />
@@ -84,6 +93,25 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
           <span class="stat-label">Yayasan Resmi Kemenkumham</span>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- 3 PILAR METODOLOGI STN -->
+  <section class="sect-alt">
+    <div class="container">
+      <div class="section-header-center reveal">
+        <div class="section-tag">Filosofi Kerja STN</div>
+        <h2 class="section-title">
+          Metodologi <span class="text-accent">By Data · By Fakta · By Rasa</span>
+        </h2>
+        <div class="title-bar center"></div>
+        <p class="section-desc">
+          Standar kerja wajib seluruh teknisi dan bengkel jaringan Smart Tuning Nusantara untuk
+          menghasilkan diagnosa yang akurat, terukur, dan memuaskan pemilik kendaraan.
+        </p>
+      </div>
+
+      <MottoPillars variant="full" />
     </div>
   </section>
 
@@ -385,6 +413,41 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
   .hero-subtitle strong {
     color: var(--text-1);
   }
+
+  .hero-motto-strip {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin-top: 1.15rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radius-sm);
+    background: rgba(10, 30, 53, 0.72);
+    border: 1px solid var(--border-2);
+    font-family: var(--font-head);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: var(--text-1);
+  }
+
+  .hero-motto-strip span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+  }
+
+  .m-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .m-blue { background: var(--blue); }
+  .m-green { background: var(--green); }
+  .m-gold { background: var(--gold); }
+  .m-sep { color: var(--text-3); }
 
   .hero-actions {
     display: flex;

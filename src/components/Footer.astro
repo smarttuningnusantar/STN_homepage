@@ -22,6 +22,13 @@ import Icon from './Icon.astro';
           </div>
         </a>
         <p class="footer-tagline">{site.tagline}</p>
+        <div class="footer-motto" aria-label="Moto Kerja STN">
+          <span><i class="fm-dot fm-blue" aria-hidden="true"></i>BY DATA</span>
+          <span class="fm-sep" aria-hidden="true">·</span>
+          <span><i class="fm-dot fm-green" aria-hidden="true"></i>BY FAKTA</span>
+          <span class="fm-sep" aria-hidden="true">·</span>
+          <span><i class="fm-dot fm-gold" aria-hidden="true"></i>BY RASA</span>
+        </div>
         <div class="legal-pill">
           <Icon name="check-circle" size={16} />
           <span>SK Kemenkumham RI · {site.legalitas.skKemenkumham}</span>
@@ -126,6 +133,37 @@ import Icon from './Icon.astro';
     color: var(--text-2);
     max-width: 340px;
   }
+
+  .footer-motto {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.8rem;
+    font-family: var(--font-head);
+    font-size: 0.76rem;
+    font-weight: 800;
+    letter-spacing: 0.07em;
+    color: var(--text-1);
+  }
+
+  .footer-motto span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.34rem;
+  }
+
+  .fm-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .fm-blue { background: var(--blue); }
+  .fm-green { background: var(--green); }
+  .fm-gold { background: var(--gold); }
+  .fm-sep { color: var(--text-3); }
 
   .legal-pill {
     display: inline-flex;
