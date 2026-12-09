@@ -21,6 +21,8 @@ Data berikut **WAJIB persis** dan **dilarang diubah** tanpa konfirmasi eksplisit
   * **WhatsApp Support:**
     * `+62 822-9943-4398` (`https://wa.me/6282299434398`)
     * `+62 821-2455-2687` (`https://wa.me/6282124552687`)
+    * `+62 852-1567-6765` (`https://wa.me/6285215676765`)
+    * `+62 822-4020-1933` (`https://wa.me/6282240201933`)
 * **Struktur Pengurus:**
   * **Dewan Pembina:** `Junisra Syam` (Former International Trainer · TTA International BV · JPM Automotive Education Center)
   * **Ketua Yayasan:** `Bambang Tri Saputra`

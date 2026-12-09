@@ -35,6 +35,16 @@ export const site = {
         href: 'https://wa.me/6282124552687',
         number: '6282124552687',
       },
+      {
+        label: '+62 852-1567-6765',
+        href: 'https://wa.me/6285215676765',
+        number: '6285215676765',
+      },
+      {
+        label: '+62 822-4020-1933',
+        href: 'https://wa.me/6282240201933',
+        number: '6282240201933',
+      },
     ],
   },
   /**
@@ -53,7 +63,7 @@ export const site = {
   ],
 } as const;
 
-export function buildWhatsAppUrl(message: string, index: 0 | 1 = 0): string {
+export function buildWhatsAppUrl(message: string, index: number = 0): string {
   const target = site.kontak.whatsapp[index] ?? site.kontak.whatsapp[0];
   return `${target.href}?text=${encodeURIComponent(message)}`;
 }

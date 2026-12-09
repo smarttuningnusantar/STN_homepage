@@ -11,6 +11,14 @@ const waKemitraanUrl = buildWhatsAppUrl(
   'Halo Yayasan STN, saya ingin menghubungi pengurus terkait kerja sama atau informasi bengkel anggota.',
   1
 );
+const waSupport3Url = buildWhatsAppUrl(
+  'Halo Sekretariat Yayasan STN, saya ingin berkonsultasi dengan tim WhatsApp Support STN.',
+  2
+);
+const waSupport4Url = buildWhatsAppUrl(
+  'Halo Sekretariat Yayasan STN, saya ingin berkonsultasi dengan tim WhatsApp Support STN.',
+  3
+);
 ---
 
 <BaseLayout
@@ -62,6 +70,14 @@ const waKemitraanUrl = buildWhatsAppUrl(
             <a href={waKemitraanUrl} target="_blank" rel="noopener" class="btn btn-outline btn-sm">
               <Icon name="whatsapp" size={16} />
               <span>{site.kontak.whatsapp[1].label} (Support &amp; Anggota)</span>
+            </a>
+            <a href={waSupport3Url} target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+              <Icon name="whatsapp" size={16} />
+              <span>{site.kontak.whatsapp[2].label} (WhatsApp Support)</span>
+            </a>
+            <a href={waSupport4Url} target="_blank" rel="noopener" class="btn btn-outline btn-sm">
+              <Icon name="whatsapp" size={16} />
+              <span>{site.kontak.whatsapp[3].label} (WhatsApp Support)</span>
             </a>
           </div>
         </div>
