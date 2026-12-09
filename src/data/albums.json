@@ -1,0 +1,48 @@
+[
+  {
+    "id": "grup-9",
+    "badge": "Grup 9",
+    "latest": true,
+    "title": "Sertifikasi & Ujian Luring — Grup 9",
+    "subtitle": "Dokumentasi ujian praktik & kelulusan peserta Yayasan STN.",
+    "url": "https://photos.app.goo.gl/84W1Hdurc5FFyqHX8",
+    "coverFile": "kegiatan-2026-03-15.webp"
+  },
+  {
+    "id": "grup-7-8",
+    "badge": "Grup 7 & 8",
+    "latest": false,
+    "title": "Sertifikasi & Ujian Luring — Grup 7 & 8",
+    "subtitle": "Dokumentasi ujian praktik & sertifikasi gabungan Grup 7 & 8.",
+    "url": "https://photos.app.goo.gl/9PKovA5cZ5wtXr5c6",
+    "coverFile": "kegiatan-2026-01-17-1.webp"
+  },
+  {
+    "id": "grup-6",
+    "badge": "Grup 6",
+    "latest": false,
+    "title": "Sertifikasi & Ujian Luring — Grup 6",
+    "subtitle": "Dokumentasi praktik diagnosa ECU & sertifikasi Grup 6.",
+    "url": "https://photos.app.goo.gl/RG3Vs9VRg1C1eGMBA",
+    "coverFile": "kegiatan-2026-01-17-2.webp"
+  },
+  {
+    "id": "grup-5",
+    "badge": "Grup 5",
+    "latest": false,
+    "title": "Sertifikasi & Ujian Luring — Grup 5",
+    "subtitle": "Dokumentasi kegiatan sertifikasi & kelulusan Grup 5.",
+    "url": "https://photos.app.goo.gl/EAyAET7tiyVYZ7767",
+    "coverFile": "632309660_25573481275684270_6930132043643547629_n.webp"
+  },
+  {
+    "id": "grup-3-4",
+    "badge": "Grup 3 & 4",
+    "latest": false,
+    "title": "Sertifikasi & Ujian Luring — Grup 3 & 4",
+    "subtitle": "Dokumentasi ujian praktik & sertifikasi gabungan Grup 3 & 4.",
+    "url": "https://photos.app.goo.gl/yae3XLQMXuRTjrV6A",
+    "coverFile": "629643098_25573479802351084_4549281325428369073_n.webp"
+  }
+]
+

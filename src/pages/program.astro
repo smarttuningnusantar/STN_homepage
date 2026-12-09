@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Icon from '../components/Icon.astro';
 import DiagnosticQuiz from '../components/DiagnosticQuiz.astro';
 import MottoPillars from '../components/MottoPillars.astro';
+import CertificationAlbums from '../components/CertificationAlbums.astro';
 import type { IconName } from '../data/icons';
 import { site, buildWhatsAppUrl } from '../data/site';
 import programData from '../data/program.json';
@@ -142,6 +143,8 @@ const programSchema = {
           </article>
         ))}
       </div>
+
+      <CertificationAlbums variant="strip" />
     </div>
   </section>
 
