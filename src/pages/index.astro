@@ -5,6 +5,7 @@ import LegalCard from '../components/LegalCard.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import EcuStreamPanel from '../components/EcuStreamPanel.astro';
 import MottoPillars from '../components/MottoPillars.astro';
+import StnLogoAnimated from '../components/StnLogoAnimated.astro';
 import Icon from '../components/Icon.astro';
 import type { IconName } from '../data/icons';
 import { site, buildWhatsAppUrl } from '../data/site';
@@ -31,6 +32,9 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
   <!-- HERO -->
   <section class="hero">
     <div class="hero-grid-bg" aria-hidden="true"></div>
+    <div class="hero-logo-watermark" aria-hidden="true">
+      <StnLogoAnimated size="watermark" />
+    </div>
     <div class="container hero-inner">
       <div class="hero-layout">
         <div class="hero-copy">
@@ -351,6 +355,23 @@ const coreModules = programData.modules.filter((m) => !m.highlight);
   .hero-inner {
     position: relative;
     z-index: 1;
+  }
+
+  .hero-logo-watermark {
+    position: absolute;
+    left: 48%;
+    top: 50%;
+    transform: translate(-50%, -48%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @media (max-width: 768px) {
+    .hero-logo-watermark {
+      left: 50%;
+      top: 28%;
+      opacity: 0.85;
+    }
   }
 
   .hero-layout {

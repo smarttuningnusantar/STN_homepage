@@ -5,6 +5,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import LegalCard from '../components/LegalCard.astro';
 import MottoPillars from '../components/MottoPillars.astro';
 import CertificationAlbums from '../components/CertificationAlbums.astro';
+import StnLogoAnimated from '../components/StnLogoAnimated.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../data/site';
 import pengurusData from '../data/pengurus.json';
@@ -25,7 +26,10 @@ const galleryImages = Object.entries(galleryModules)
   title={`Tentang Kami & Legalitas | ${site.name}`}
   description={`Profil resmi, dokumen legalitas Kemenkumham RI, visi misi, struktur pengurus, dan dokumentasi kegiatan ${site.name}.`}
 >
-  <section class="subpage-hero">
+  <section class="subpage-hero tentang-hero">
+    <div class="tentang-hero-watermark" aria-hidden="true">
+      <StnLogoAnimated size="watermark" />
+    </div>
     <div class="container">
       <nav class="breadcrumb" aria-label="Breadcrumb">
         <a href="/">Beranda</a>
@@ -347,6 +351,36 @@ const galleryImages = Object.entries(galleryModules)
 </script>
 
 <style>
+  .tentang-hero {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tentang-hero > .container {
+    position: relative;
+    z-index: 1;
+  }
+
+  .tentang-hero-watermark {
+    position: absolute;
+    right: max(2%, calc(50% - 620px));
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .tentang-hero-watermark :global(.stn-anim-logo.is-watermark) {
+    width: clamp(240px, 30vw, 420px);
+  }
+
+  @media (max-width: 768px) {
+    .tentang-hero-watermark {
+      right: -12%;
+      opacity: 0.7;
+    }
+  }
+
   .two-col {
     display: grid;
     grid-template-columns: 1.05fr 0.95fr;

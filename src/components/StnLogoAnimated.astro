@@ -1,18 +1,23 @@
 ---
 interface Props {
-  size?: 'nav' | 'footer';
+  size?: 'nav' | 'footer' | 'watermark';
   className?: string;
 }
 
 const { size = 'nav', className = '' } = Astro.props;
+const isWatermark = size === 'watermark';
 const loadingAttr = size === 'nav' ? 'eager' : 'lazy';
 const priorityAttr = size === 'nav' ? 'high' : 'auto';
+const sizeClass =
+  size === 'watermark' ? 'is-watermark' : size === 'footer' ? 'is-footer' : 'is-nav';
 ---
 
 <span
-  class:list={['stn-anim-logo', size === 'footer' ? 'is-footer' : 'is-nav', className]}
-  role="img"
-  aria-label="Logo Yayasan Smart Tuning Nusantara"
+  class:list={['stn-anim-logo', sizeClass, className]}
+  data-stn-watermark={isWatermark ? '1' : undefined}
+  role={isWatermark ? undefined : 'img'}
+  aria-label={isWatermark ? undefined : 'Logo Yayasan Smart Tuning Nusantara'}
+  aria-hidden={isWatermark ? 'true' : undefined}
 >
   <img
     src="/images/logo-anim/engine.webp"
@@ -107,6 +112,20 @@ const priorityAttr = size === 'nav' ? 'high' : 'auto';
     height: 54px;
   }
 
+  .stn-anim-logo.is-watermark {
+    width: clamp(320px, 46vw, 600px);
+    height: auto;
+    opacity: 0.085;
+    pointer-events: none;
+  }
+
+  .stn-anim-logo.is-watermark.is-paused *,
+  .stn-anim-logo.is-watermark.is-paused .stn-needle,
+  .stn-anim-logo.is-watermark.is-paused .stn-leaves,
+  .stn-anim-logo.is-watermark.is-paused .stn-rpm {
+    animation-play-state: paused !important;
+  }
+
   .stn-layer {
     position: absolute;
     inset: 0;
@@ -146,6 +165,27 @@ const priorityAttr = size === 'nav' ? 'high' : 'auto';
 
   .is-footer .stn-needle {
     animation: stnNeedleIdle 3.2s ease-in-out infinite;
+  }
+
+  .is-watermark .stn-needle {
+    animation: stnNeedleAmbient 10s ease-in-out infinite;
+  }
+
+  .is-watermark .stn-leaves {
+    animation: stnLeafSway 6.5s ease-in-out infinite;
+  }
+
+  .is-watermark .stn-rpm-1 {
+    animation: stnRpmAmbient 10s ease-in-out 0s infinite;
+  }
+  .is-watermark .stn-rpm-2 {
+    animation: stnRpmAmbient 10s ease-in-out 0.7s infinite;
+  }
+  .is-watermark .stn-rpm-3 {
+    animation: stnRpmAmbient 10s ease-in-out 1.4s infinite;
+  }
+  .is-watermark .stn-rpm-4 {
+    animation: stnRpmAmbient 10s ease-in-out 2.1s infinite;
   }
 
   .is-nav .stn-rpm-1 {
@@ -204,6 +244,17 @@ const priorityAttr = size === 'nav' ? 'high' : 'auto';
     50% { transform: rotate(1.5deg); }
   }
 
+  @keyframes stnNeedleAmbient {
+    0%, 100% { transform: rotate(-18deg); }
+    48% { transform: rotate(76deg); }
+    76% { transform: rotate(12deg); }
+  }
+
+  @keyframes stnRpmAmbient {
+    0%, 100% { opacity: 0.5; }
+    45% { opacity: 1; }
+  }
+
   @keyframes stnRpmZone {
     0% { opacity: 0.28; }
     38% { opacity: 1; }
@@ -239,4 +290,53 @@ const priorityAttr = size === 'nav' ? 'high' : 'auto';
     }
   }
 </style>
+
+<script>
+  let watermarkCleanup: (() => void) | null = null;
+
+  document.addEventListener('astro:before-swap', () => {
+    watermarkCleanup?.();
+    watermarkCleanup = null;
+  });
+
+  document.addEventListener('astro:page-load', () => {
+    watermarkCleanup?.();
+    watermarkCleanup = null;
+
+    const watermarks = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-stn-watermark="1"]')
+    );
+    if (!watermarks.length) return;
+
+    const offscreenSet = new Set<HTMLElement>();
+
+    const syncPause = () => {
+      const tabHidden = document.hidden;
+      watermarks.forEach((el) => {
+        el.classList.toggle('is-paused', tabHidden || offscreenSet.has(el));
+      });
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if ('IntersectionObserver' in window) {
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          const el = entry.target as HTMLElement;
+          if (entry.isIntersecting) offscreenSet.delete(el);
+          else offscreenSet.add(el);
+        });
+        syncPause();
+      });
+      watermarks.forEach((el) => observer?.observe(el));
+    }
+
+    document.addEventListener('visibilitychange', syncPause);
+    syncPause();
+
+    watermarkCleanup = () => {
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', syncPause);
+    };
+  });
+</script>
 
