@@ -21,7 +21,7 @@ interface AlbumItem {
 const { variant = 'cards' } = Astro.props;
 
 const coverModules = import.meta.glob<{ default: ImageMetadata }>(
-  '../assets/dokumentasi/*.webp',
+  '../assets/albums/*.webp',
   { eager: true }
 );
 
@@ -215,6 +215,7 @@ const albums = (albumsData as AlbumItem[]).map((item) => ({
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: center 25%;
     transition: transform 0.35s var(--ease);
   }
 
