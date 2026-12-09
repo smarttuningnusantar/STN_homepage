@@ -1,6 +1,7 @@
 ---
 import { site } from '../data/site';
 import Icon from './Icon.astro';
+import StnLogoAnimated from './StnLogoAnimated.astro';
 ---
 
 <footer class="footer">
@@ -8,14 +9,7 @@ import Icon from './Icon.astro';
     <div class="footer-grid">
       <div class="footer-brand-col">
         <a href="/" class="footer-brand">
-          <img
-            src="/images/logo-stn.webp"
-            alt="Logo Yayasan Smart Tuning Nusantara"
-            width="72"
-            height="53"
-            loading="lazy"
-            decoding="async"
-          />
+          <StnLogoAnimated size="footer" />
           <div>
             <div class="footer-brand-title">{site.name}</div>
             <div class="footer-brand-sub">{site.subtitle}</div>

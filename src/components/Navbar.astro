@@ -1,6 +1,7 @@
 ---
 import { site } from '../data/site';
 import Icon from './Icon.astro';
+import StnLogoAnimated from './StnLogoAnimated.astro';
 
 const pathname = Astro.url.pathname;
 const isActive = (href: string) => {
@@ -12,14 +13,7 @@ const isActive = (href: string) => {
 <header class="navbar" id="navbar">
   <div class="container nav-wrap">
     <a href="/" class="brand" aria-label={site.name}>
-      <img
-        src="/images/logo-stn.webp"
-        alt="Logo Yayasan Smart Tuning Nusantara"
-        class="brand-logo"
-        width="88"
-        height="65"
-        decoding="async"
-      />
+      <StnLogoAnimated size="nav" />
       <div class="brand-name">
         <span class="brand-primary">{site.shortName}</span>
         <span class="brand-secondary">{site.subtitle}</span>
@@ -138,12 +132,6 @@ const isActive = (href: string) => {
     gap: 0.75rem;
     color: var(--text-1);
     flex-shrink: 0;
-  }
-
-  .brand-logo {
-    width: 56px;
-    height: auto;
-    object-fit: contain;
   }
 
   .brand-name {
